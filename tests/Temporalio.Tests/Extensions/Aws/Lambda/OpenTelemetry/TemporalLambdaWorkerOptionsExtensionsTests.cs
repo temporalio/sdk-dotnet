@@ -11,6 +11,9 @@ using TemporalOpenTelemetry = Temporalio.Extensions.OpenTelemetry;
 [Collection(OpenTelemetryEnvironmentDefinition.Name)]
 public class TemporalLambdaWorkerOptionsExtensionsTests
 {
+    private const string OtlpGrpcSkipReason =
+        "The OTLP exporter does not support gRPC by default on .NET Framework, which does not run on Lambda.";
+
     private const string OTelExporterOtlpEndpointEnvironmentVariable =
         TemporalOpenTelemetry.OpenTelemetryConfiguration.OtlpEndpointEnvironmentVariable;
 
@@ -124,6 +127,8 @@ public class TemporalLambdaWorkerOptionsExtensionsTests
     [Fact]
     public void ApplyOpenTelemetryDefaults_PreservesInterceptorsAndAddsTracing()
     {
+        Assert.SkipWhen(TestUtils.IsDotnetFramework, OtlpGrpcSkipReason);
+
         var existingInterceptor = new NoopClientInterceptor();
         var config = new TemporalLambdaWorkerOptions
         {
@@ -145,6 +150,8 @@ public class TemporalLambdaWorkerOptionsExtensionsTests
     [Fact]
     public async Task ApplyOpenTelemetryDefaults_ConfiguresRuntimeAndShutdownHook()
     {
+        Assert.SkipWhen(TestUtils.IsDotnetFramework, OtlpGrpcSkipReason);
+
         var config = new TemporalLambdaWorkerOptions
         {
             ShutdownDeadlineBuffer = TimeSpan.FromMilliseconds(1),

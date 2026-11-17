@@ -275,7 +275,11 @@ public class WorkflowDefinitionTests
     private static void AssertBad<T>(string errContains)
     {
         var err = Assert.ThrowsAny<Exception>(() => WorkflowDefinition.Create(typeof(T)));
-        Assert.Contains(errContains, err.Message);
+        // The message of an aggregate exception omits its inner messages on .NET Framework
+        var messages = err is AggregateException aggregate ?
+            aggregate.InnerExceptions.Select(inner => inner.Message) :
+            new[] { err.Message };
+        Assert.Contains(messages, message => message.Contains(errContains));
     }
 
     private static WorkflowDefinition AssertGood<T>() => WorkflowDefinition.Create(typeof(T));

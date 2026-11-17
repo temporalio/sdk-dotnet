@@ -1,7 +1,6 @@
 namespace Temporalio.Tests.Extensions.Aws.SecretsManager;
 
 using System.Net;
-using System.Net.Sockets;
 using Amazon.SecretsManager;
 using Amazon.SecretsManager.Model;
 using Temporalio.Extensions.Aws.SecretsManager;
@@ -55,7 +54,7 @@ public class FetcherTests
     [Fact]
     public async Task LambdaExtensionFetcher_ConnectionRefused()
     {
-        var fetcher = new LambdaExtensionFetcher(ClosedPort().ToString(), _ => null);
+        var fetcher = new LambdaExtensionFetcher(TestUtils.FreePort().ToString(), _ => null);
         var e = await Assert.ThrowsAnyAsync<Exception>(() => fetcher.FetchAsync("id"));
         Assert.Equal("other", Telemetry.ClassifyFailure(e));
     }
@@ -134,16 +133,7 @@ public class FetcherTests
     {
         using var server = new FakeLambdaExtension(_ => (200, string.Empty));
         Assert.True(Fetchers.Probe(server.Port));
-        Assert.False(Fetchers.Probe(ClosedPort()));
-    }
-
-    private static int ClosedPort()
-    {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        Assert.False(Fetchers.Probe(TestUtils.FreePort()));
     }
 
     /// <summary>
@@ -164,7 +154,7 @@ public class FetcherTests
             // that happens.
             for (var attempt = 1; ; attempt++)
             {
-                Port = ClosedPort();
+                Port = TestUtils.FreePort();
                 listener = new();
                 listener.Prefixes.Add($"http://localhost:{Port}/");
                 try

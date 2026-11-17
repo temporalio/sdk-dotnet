@@ -10,7 +10,7 @@ public static class Program
     {
         if (args.Length > 0 && args[0] == "cloud-namespace")
         {
-            return await CloudNamespaceCommand.RunAsync(args[1..]);
+            return await CloudNamespaceCommand.RunAsync(args.Skip(1).ToArray());
         }
 
         // Runners such as the VSTest adapter behind `dotnet test` also launch this executable,

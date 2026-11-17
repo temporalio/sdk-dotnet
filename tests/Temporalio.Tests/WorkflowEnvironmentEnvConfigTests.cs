@@ -12,10 +12,11 @@ public class WorkflowEnvironmentEnvConfigTests
     public async Task CreateFromEnvConfigAsync_ProfileLoadOptions_UsesConfiguredClientOptions()
     {
         const string Namespace = "envconfig-options-namespace";
-        await using var sourceEnv = await Temporalio.Testing.WorkflowEnvironment.StartLocalAsync(
+        var sourceEnv = await Temporalio.Testing.WorkflowEnvironment.StartLocalAsync(
             new() { Namespace = Namespace });
+        await using var sourceEnvDisposer = new WorkflowEnvironmentDisposer(sourceEnv);
 
-        await using var env = await Temporalio.Testing.WorkflowEnvironment.CreateFromEnvConfigAsync(
+        var env = await Temporalio.Testing.WorkflowEnvironment.CreateFromEnvConfigAsync(
             new()
             {
                 ConfigSource = DataSource.FromUTF8String(
@@ -33,6 +34,7 @@ public class WorkflowEnvironmentEnvConfigTests
                     """),
                 DisableEnv = true,
             });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         var connectionOptions = env.Client.Connection.Options;
         Assert.Equal(sourceEnv.Client.Connection.Options.TargetHost, connectionOptions.TargetHost);

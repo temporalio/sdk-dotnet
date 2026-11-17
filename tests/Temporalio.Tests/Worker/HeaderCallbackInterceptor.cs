@@ -27,6 +27,12 @@ public class HeaderCallbackInterceptor : IClientInterceptor, IWorkerInterceptor
         ActivityInboundInterceptor nextInterceptor) =>
         new ActivityInbound(this, nextInterceptor);
 
+#if !NETCOREAPP3_0_OR_GREATER
+    public NexusOperationInboundInterceptor InterceptNexusOperation(
+        NexusOperationInboundInterceptor nextInterceptor) =>
+        nextInterceptor;
+#endif
+
     private sealed class ClientOutbound : ClientOutboundInterceptor
     {
         private readonly HeaderCallbackInterceptor root;

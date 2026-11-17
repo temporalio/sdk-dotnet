@@ -40,8 +40,9 @@ public class PayloadSizeLimitsTests : TestBase
     [Fact]
     public async Task OversizedPayload_FailsTask_WithErrorLog()
     {
-        await using var env = await WorkflowEnvironment.StartLocalAsync(
+        var env = await WorkflowEnvironment.StartLocalAsync(
             new() { DevServerOptions = new() { ExtraArgs = PayloadLimitsExtraArgs } });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         using var loggerFactory = new TestUtils.LogCaptureFactory(LoggerFactory);
         var client = await TemporalClient.ConnectAsync(new()
@@ -96,8 +97,9 @@ public class PayloadSizeLimitsTests : TestBase
     [Fact]
     public async Task DisablePayloadErrorLimit_SendsToServer()
     {
-        await using var env = await WorkflowEnvironment.StartLocalAsync(
+        var env = await WorkflowEnvironment.StartLocalAsync(
             new() { DevServerOptions = new() { ExtraArgs = PayloadLimitsExtraArgs } });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         var workerOpts = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}")
         {
@@ -127,8 +129,9 @@ public class PayloadSizeLimitsTests : TestBase
     [Fact]
     public async Task PayloadsWarnSize_ProducesWarningLog()
     {
-        await using var env = await WorkflowEnvironment.StartLocalAsync(
+        var env = await WorkflowEnvironment.StartLocalAsync(
             new() { DevServerOptions = new() { ExtraArgs = PayloadLimitsExtraArgs } });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         using var loggerFactory = new TestUtils.LogCaptureFactory(LoggerFactory);
         // The warn threshold is configured on the (worker's) connection and forwarded to core.
@@ -174,8 +177,9 @@ public class PayloadSizeLimitsTests : TestBase
     [Fact]
     public async Task MemoWarnSize_ProducesWarningLog()
     {
-        await using var env = await WorkflowEnvironment.StartLocalAsync(
+        var env = await WorkflowEnvironment.StartLocalAsync(
             new() { DevServerOptions = new() { ExtraArgs = PayloadLimitsExtraArgs } });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         using var loggerFactory = new TestUtils.LogCaptureFactory(LoggerFactory);
         // Only the memo threshold is lowered; the payloads threshold stays at its default so the

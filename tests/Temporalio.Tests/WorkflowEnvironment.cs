@@ -133,7 +133,11 @@ public sealed class WorkflowEnvironment : IAsyncLifetime
             }
             if (env != null)
             {
+#if NETFRAMEWORK
+                await env.ShutdownAsync();
+#else
                 await env.DisposeAsync();
+#endif
             }
         }
     }

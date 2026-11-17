@@ -10,6 +10,15 @@ public class XunitExceptionInterceptor : IWorkerInterceptor
     public WorkflowInboundInterceptor InterceptWorkflow(WorkflowInboundInterceptor nextInterceptor) =>
         new WorkflowInbound(nextInterceptor);
 
+#if !NETCOREAPP3_0_OR_GREATER
+    public ActivityInboundInterceptor InterceptActivity(ActivityInboundInterceptor nextInterceptor) =>
+        nextInterceptor;
+
+    public NexusOperationInboundInterceptor InterceptNexusOperation(
+        NexusOperationInboundInterceptor nextInterceptor) =>
+        nextInterceptor;
+#endif
+
     public class WorkflowInbound : WorkflowInboundInterceptor
     {
         public WorkflowInbound(WorkflowInboundInterceptor next)

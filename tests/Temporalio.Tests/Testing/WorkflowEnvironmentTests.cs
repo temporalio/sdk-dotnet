@@ -61,7 +61,8 @@ public class WorkflowEnvironmentTests : TestBase
     {
         var cache = new Temporalio.Converters.InMemoryPayloadCache();
 
-        await using var env = await WorkflowEnvironment.StartLocalAsync(new() { PayloadCache = cache });
+        var env = await WorkflowEnvironment.StartLocalAsync(new() { PayloadCache = cache });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         Assert.IsType<Temporalio.Converters.MetricsPayloadCache>(
             env.Client.Options.DataConverter.PayloadCache!.Cache);
@@ -71,7 +72,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_SlowWorkflowAutoSkip_ProperlySkips()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddWorkflow<ReallySlowWorkflow>());
@@ -94,7 +96,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_SlowWorkflowManualSkip_ProperlySkips()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddWorkflow<ReallySlowWorkflow>());
@@ -151,7 +154,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_UpdateDuringWorkflow_DoesNotHang()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
@@ -219,7 +223,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_MissesHeartbeatTimeout_TimesOut()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
@@ -253,7 +258,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_AutoTimeSkippingDisabled_SleepsFullTime()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddWorkflow<ShortSleepWorkflow>());
@@ -297,7 +303,8 @@ public class WorkflowEnvironmentTests : TestBase
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_AutoTimeSkippingDisabled_RestoresAfterCall()
     {
-        await using var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        var env = await WorkflowEnvironment.StartTimeSkippingAsync();
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
         using var worker = new TemporalWorker(
             env.Client,
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddWorkflow<LongSleepWorkflow>());
@@ -346,7 +353,8 @@ public class WorkflowEnvironmentTests : TestBase
         };
 
         // Confirm that when used in env without SAs it fails
-        await using var env1 = await WorkflowEnvironment.StartLocalAsync();
+        var env1 = await WorkflowEnvironment.StartLocalAsync();
+        await using var env1Disposer = new WorkflowEnvironmentDisposer(env1);
         var exc = await Assert.ThrowsAsync<RpcException>(
             () => env1.Client.StartWorkflowAsync(
                 "my-workflow",
@@ -358,8 +366,9 @@ public class WorkflowEnvironmentTests : TestBase
         Assert.Contains("no mapping defined", exc.Message);
 
         // Confirm that when used in env with SAs it succeeds
-        await using var env2 = await WorkflowEnvironment.StartLocalAsync(
+        var env2 = await WorkflowEnvironment.StartLocalAsync(
             new() { SearchAttributes = attrs });
+        await using var env2Disposer = new WorkflowEnvironmentDisposer(env2);
         var handle = await env2.Client.StartWorkflowAsync(
             "my-workflow",
             Array.Empty<object?>(),

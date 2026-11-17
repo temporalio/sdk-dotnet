@@ -433,6 +433,15 @@ public class SystemNexusTests : WorkflowEnvironmentTestBase
         public WorkflowInboundInterceptor InterceptWorkflow(WorkflowInboundInterceptor nextInterceptor) =>
             new Inbound(this, nextInterceptor);
 
+#if !NETCOREAPP3_0_OR_GREATER
+        public ActivityInboundInterceptor InterceptActivity(ActivityInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+
+        public NexusOperationInboundInterceptor InterceptNexusOperation(
+            NexusOperationInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+#endif
+
         private sealed class Inbound : WorkflowInboundInterceptor
         {
             private readonly NormalNexusOperationInterceptor root;

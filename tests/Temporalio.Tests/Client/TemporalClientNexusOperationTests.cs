@@ -359,6 +359,7 @@ public class TemporalClientNexusOperationTests : WorkflowEnvironmentTestBase
                         });
                 }
 
+#if NETCOREAPP3_0_OR_GREATER
                 // List and verify
                 await AssertMore.EventuallyAsync(async () =>
                 {
@@ -374,6 +375,7 @@ public class TemporalClientNexusOperationTests : WorkflowEnvironmentTestBase
                         Assert.Equal(NexusOperationExecutionStatus.Completed, op.Status);
                     }
                 });
+#endif
 
                 // Verify count
                 await AssertMore.EventuallyAsync(async () =>

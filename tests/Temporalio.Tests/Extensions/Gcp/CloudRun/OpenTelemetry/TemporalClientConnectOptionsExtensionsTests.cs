@@ -10,6 +10,9 @@ using TemporalOpenTelemetry = Temporalio.Extensions.OpenTelemetry;
 [Collection(OpenTelemetryEnvironmentDefinition.Name)]
 public class TemporalClientConnectOptionsExtensionsTests
 {
+    private const string OtlpGrpcSkipReason =
+        "The OTLP exporter does not support gRPC by default on .NET Framework, which does not run on Cloud Run.";
+
     private const string OTelExporterOtlpEndpointEnvironmentVariable =
         TemporalOpenTelemetry.OpenTelemetryConfiguration.OtlpEndpointEnvironmentVariable;
 
@@ -156,6 +159,8 @@ public class TemporalClientConnectOptionsExtensionsTests
     [Fact]
     public void ApplyGoogleCloudRunOpenTelemetryDefaults_PreservesInterceptorsAndAddsTracing()
     {
+        Assert.SkipWhen(TestUtils.IsDotnetFramework, OtlpGrpcSkipReason);
+
         var existingInterceptor = new NoopClientInterceptor();
         var options = new TemporalClientConnectOptions
         {
@@ -174,6 +179,8 @@ public class TemporalClientConnectOptionsExtensionsTests
     [Fact]
     public async Task ApplyGoogleCloudRunOpenTelemetryDefaults_ConfiguresRuntimeAndReturnsHandle()
     {
+        Assert.SkipWhen(TestUtils.IsDotnetFramework, OtlpGrpcSkipReason);
+
         var options = new TemporalClientConnectOptions();
 
         using var handle = options.ApplyGoogleCloudRunOpenTelemetryDefaults(

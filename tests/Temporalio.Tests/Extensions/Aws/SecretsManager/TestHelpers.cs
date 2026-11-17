@@ -48,9 +48,19 @@ internal static class TestHelpers
             $"CN=aws-secrets-manager-test-{name}", key, HashAlgorithmName.SHA256);
         var now = DateTimeOffset.UtcNow;
         using var cert = request.CreateSelfSigned(now.AddDays(-2), now.AddDays(-1));
+#if NETFRAMEWORK
+        // .NET Framework can't export keys as PEM. The extension only loads the key on .NET 5+, so
+        // here the keys only have to look like PEM and be distinct.
+        var fakeKey = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+        return (
+            $"-----BEGIN CERTIFICATE-----\n{Convert.ToBase64String(cert.RawData)}\n-----END CERTIFICATE-----\n",
+            $"-----BEGIN PRIVATE KEY-----\n{fakeKey}\n-----END PRIVATE KEY-----\n",
+            $"-----BEGIN EC PRIVATE KEY-----\n{fakeKey}\n-----END EC PRIVATE KEY-----\n");
+#else
         return (
             cert.ExportCertificatePem() + "\n",
             key.ExportPkcs8PrivateKeyPem() + "\n",
             key.ExportECPrivateKeyPem() + "\n");
+#endif
     }
 }
