@@ -174,7 +174,8 @@ namespace Temporalio.Worker
                     new IStorageDriverTargetInfo.Workflow(
                         parent.Namespace, parent.WorkflowId, parent.RunId, WorkflowType: null),
 
-                // No Nexus target kind exists yet, so a Nexus operation offloads without one.
+                // System Nexus targets come from pending operation metadata in the store pass.
+                // Ordinary Nexus operations have no workflow or activity destination.
                 WorkflowCommand.VariantOneofCase.ScheduleNexusOperation => null,
 
                 // The remaining commands read their payloads back as the current workflow, or
@@ -251,6 +252,7 @@ namespace Temporalio.Worker
         /// Codec context the completion was encoded with, or null when there is no codec.
         /// </param>
         /// <param name="metrics">Accumulates what was stored.</param>
+        /// <param name="instance">Workflow providing pending Nexus operation targets.</param>
         /// <returns>A task that completes when the completion has been offloaded.</returns>
         internal static Task StoreCompletionPayloadsAsync(
             IExternalStorageRunner externalStorage,
@@ -258,14 +260,20 @@ namespace Temporalio.Worker
             IStorageDriverTargetInfo.Workflow? currentWorkflow,
             WorkflowInfo.ParentInfo? parent,
             WorkflowCodecHelper.WorkflowCodecContext? codecContext,
-            StorageOperationMetricsBuilder metrics) =>
+            StorageOperationMetricsBuilder metrics,
+            IWorkflowInstance? instance = null) =>
             ExternalStorageOperations.StoreAsync(
                 externalStorage,
                 PayloadVisitors.Walk,
                 comp,
                 currentWorkflow,
-                (message, target) => message is WorkflowCommand command ?
-                    StorageTargetForCommand(command, currentWorkflow, parent) : target,
+                (message, target) => message switch
+                {
+                    WorkflowCommand { ScheduleNexusOperation: { } nexus } =>
+                        instance?.GetPendingNexusOperationStorageTarget(nexus.Seq),
+                    WorkflowCommand command => StorageTargetForCommand(command, currentWorkflow, parent),
+                    _ => target,
+                },
                 codecContext?.CodecWorkflowContext,
                 codecContext == null ? null : WorkflowCodecHelper.CompletionCodecs(codecContext),
                 metrics,
@@ -458,7 +466,7 @@ namespace Temporalio.Worker
                     instForTarget.Info.ContinuedRunId == null
                     ? instForTarget.Info.Parent : null;
                 await StoreCompletionPayloadsAsync(
-                    externalStorage, comp, completionTarget, parent, codecContext, uploadMetrics)
+                    externalStorage, comp, completionTarget, parent, codecContext, uploadMetrics, instForTarget)
                     .ConfigureAwait(false);
             }
             catch (Exception e)
