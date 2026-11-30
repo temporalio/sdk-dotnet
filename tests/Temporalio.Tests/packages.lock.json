@@ -461,7 +461,8 @@
         "type": "Project",
         "dependencies": {
           "Amazon.Lambda.Core": "[3.1.0, )",
-          "Temporalio": "[1.22.0, )"
+          "Temporalio": "[1.22.0, )",
+          "Temporalio.Extensions.Aws.SecretsManager": "[1.22.0, )"
         }
       },
       "temporalio.extensions.aws.lambda.opentelemetry": {
@@ -486,6 +487,13 @@
         "dependencies": {
           "AWSSDK.S3": "[4.0.13.1, )",
           "Temporalio.Extensions.Aws.S3Driver": "[1.22.0, )"
+        }
+      },
+      "temporalio.extensions.aws.secretsmanager": {
+        "type": "Project",
+        "dependencies": {
+          "AWSSDK.SecretsManager": "[4.0.3.1, )",
+          "Temporalio": "[1.22.0, )"
         }
       },
       "temporalio.extensions.diagnosticsource": {
@@ -541,6 +549,15 @@
         "requested": "[4.0.13.1, )",
         "resolved": "4.0.13.1",
         "contentHash": "+YDlfV80LsY9Q/+G31SepQW+XqLYIyqlpfkhHtHMAsB18T1dRtIGaiPtqkdYSPxBJpVQ+FaxwZ45bIwLneKrxA==",
+        "dependencies": {
+          "AWSSDK.Core": "[4.0.3.3, 5.0.0)"
+        }
+      },
+      "AWSSDK.SecretsManager": {
+        "type": "CentralTransitive",
+        "requested": "[4.0.3.1, )",
+        "resolved": "4.0.3.1",
+        "contentHash": "Y2Le4tfqHj/xFssW4N87LnnIpeBezsbHou8NxupylzFKOaz3KdLLupj4jcb4WQ+wCD1UHUidf6uTKIQYYfFWyA==",
         "dependencies": {
           "AWSSDK.Core": "[4.0.3.3, 5.0.0)"
         }
