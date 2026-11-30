@@ -242,6 +242,25 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task TerminationDetail_IsOffloadedAndRetrieved()
+    {
+        var client = ClientWithExternalStorage();
+        var handle = await client.StartWorkflowAsync(
+            (ResultWorkflow wf) => wf.RunAsync("hi"),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}"));
+        await handle.TerminateAsync("reason", new() { Details = new object[] { "detail" } });
+
+        var terminated = await FirstEventAsync(
+            handle, e => e.WorkflowExecutionTerminatedEventAttributes != null);
+        AssertReference(terminated.WorkflowExecutionTerminatedEventAttributes.Details);
+
+        var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
+            () => handle.GetResultAsync());
+        var failure = Assert.IsType<TerminatedFailureException>(exception.InnerException);
+        Assert.Equal("detail", failure.Details?.ElementAt<string>(0));
+    }
+
+    [Fact]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires Cloud Nexus endpoint setup and cleanup.")]

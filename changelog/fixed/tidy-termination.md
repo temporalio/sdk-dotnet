@@ -1,1 +1,1 @@
-Fix workflow termination details so GetResultAsync can read them when a payload codec or external storage is configured.
+Fixed `WorkflowHandle.GetResultAsync` to retrieve and decode `TerminatedFailureException.Details` when external storage or a payload codec is configured.
