@@ -134,6 +134,7 @@ public class NexusHandlerCallbackTests : WorkflowEnvironmentTestBase
                     TemporalOperationResult<OnCompleteResponse>.SyncResult(new OnCompleteResponse()));
             }
 
+            Assert.NotNull(input.SourceContext);
             return client.StartActivityAsync<OnCompleteResponse>(
                 "Complete",
                 new object?[] { new ActivityInput(input.SourceContext, success.Value) },

@@ -124,26 +124,27 @@ namespace Temporalio.Api.Common.V1 {
             "aW1lU2tpcHBpbmdDb25maWcSDwoHZW5hYmxlZBgBIAEoCBJGChNmYXN0X2Zv",
             "cndhcmRfY29uZmlnGAIgASgLMikudGVtcG9yYWwuYXBpLmNvbW1vbi52MS5G",
             "YXN0Rm9yd2FyZENvbmZpZxIbChNkaXNhYmxlX3Byb3BhZ2F0aW9uGAMgASgI",
-            "Eh4KFm1heF9zZXNzaW9uX3NraXBfY291bnQYBCABKAUiTAoRRmFzdEZvcndh",
+            "Eh4KFm1heF9zZXNzaW9uX3NraXBfY291bnQYBCABKAUidQoRRmFzdEZvcndh",
             "cmRDb25maWcSCgoCaWQYASABKAkSKwoIZHVyYXRpb24YAiABKAsyGS5nb29n",
-            "bGUucHJvdG9idWYuRHVyYXRpb24itQEKHFRpbWVTa2lwcGluZ1N0YXRlUHJv",
-            "cGFnYXRpb24SOwoYaW5pdGlhbF9za2lwcGVkX2R1cmF0aW9uGAEgASgLMhku",
-            "Z29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEjwKGGZhc3RfZm9yd2FyZF90YXJn",
-            "ZXRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoS",
-            "aW5pdGlhbF9za2lwX2NvdW50GAMgASgFIv4BChBUaW1lU2tpcHBpbmdJbmZv",
-            "EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
-            "c3RhbXASRAoQZWZmZWN0aXZlX2NvbmZpZxgCIAEoCzIqLnRlbXBvcmFsLmFw",
-            "aS5jb21tb24udjEuVGltZVNraXBwaW5nQ29uZmlnEk4KEWZhc3RfZm9yd2Fy",
-            "ZF9pbmZvGAQgASgLMjMudGVtcG9yYWwuYXBpLmNvbW1vbi52MS5UaW1lU2tp",
-            "cHBpbmdGYXN0Rm9yd2FyZEluZm8SIgoaY3VycmVudF9zZXNzaW9uX3NraXBf",
-            "Y291bnQYBiABKAUiuAEKG1RpbWVTa2lwcGluZ0Zhc3RGb3J3YXJkSW5mbxI4",
-            "ChVmYXN0X2ZvcndhcmRfZHVyYXRpb24YASABKAsyGS5nb29nbGUucHJvdG9i",
-            "dWYuRHVyYXRpb24SFwoPZmFzdF9mb3J3YXJkX2lkGAIgASgJEi8KC3Rhcmdl",
-            "dF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1o",
-            "YXNfY29tcGxldGVkGAQgASgIQokBChlpby50ZW1wb3JhbC5hcGkuY29tbW9u",
-            "LnYxQgxNZXNzYWdlUHJvdG9QAVojZ28udGVtcG9yYWwuaW8vYXBpL2NvbW1v",
-            "bi92MTtjb21tb26qAhhUZW1wb3JhbGlvLkFwaS5Db21tb24uVjHqAhtUZW1w",
-            "b3JhbGlvOjpBcGk6OkNvbW1vbjo6VjFiBnByb3RvMw=="));
+            "bGUucHJvdG9idWYuRHVyYXRpb24SJwofZW5hYmxlX2Zhc3RfZm9yd2FyZF9w",
+            "cm9wYWdhdGlvbhgDIAEoCCK1AQocVGltZVNraXBwaW5nU3RhdGVQcm9wYWdh",
+            "dGlvbhI7Chhpbml0aWFsX3NraXBwZWRfZHVyYXRpb24YASABKAsyGS5nb29n",
+            "bGUucHJvdG9idWYuRHVyYXRpb24SPAoYZmFzdF9mb3J3YXJkX3RhcmdldF90",
+            "aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJpbml0",
+            "aWFsX3NraXBfY291bnQYAyABKAUi/gEKEFRpbWVTa2lwcGluZ0luZm8SMAoM",
+            "Y3VycmVudF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFt",
+            "cBJEChBlZmZlY3RpdmVfY29uZmlnGAIgASgLMioudGVtcG9yYWwuYXBpLmNv",
+            "bW1vbi52MS5UaW1lU2tpcHBpbmdDb25maWcSTgoRZmFzdF9mb3J3YXJkX2lu",
+            "Zm8YBCABKAsyMy50ZW1wb3JhbC5hcGkuY29tbW9uLnYxLlRpbWVTa2lwcGlu",
+            "Z0Zhc3RGb3J3YXJkSW5mbxIiChpjdXJyZW50X3Nlc3Npb25fc2tpcF9jb3Vu",
+            "dBgGIAEoBSK4AQobVGltZVNraXBwaW5nRmFzdEZvcndhcmRJbmZvEjgKFWZh",
+            "c3RfZm9yd2FyZF9kdXJhdGlvbhgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5E",
+            "dXJhdGlvbhIXCg9mYXN0X2ZvcndhcmRfaWQYAiABKAkSLwoLdGFyZ2V0X3Rp",
+            "bWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDWhhc19j",
+            "b21wbGV0ZWQYBCABKAhCiQEKGWlvLnRlbXBvcmFsLmFwaS5jb21tb24udjFC",
+            "DE1lc3NhZ2VQcm90b1ABWiNnby50ZW1wb3JhbC5pby9hcGkvY29tbW9uL3Yx",
+            "O2NvbW1vbqoCGFRlbXBvcmFsaW8uQXBpLkNvbW1vbi5WMeoCG1RlbXBvcmFs",
+            "aW86OkFwaTo6Q29tbW9uOjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.EmptyReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Enums.V1.CommonReflection.Descriptor, global::Temporalio.Api.Enums.V1.EventTypeReflection.Descriptor, global::Temporalio.Api.Enums.V1.ResetReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -178,7 +179,7 @@ namespace Temporalio.Api.Common.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.WorkerSelector), global::Temporalio.Api.Common.V1.WorkerSelector.Parser, new[]{ "WorkerInstanceKey" }, new[]{ "Selector" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.OnConflictOptions), global::Temporalio.Api.Common.V1.OnConflictOptions.Parser, new[]{ "AttachRequestId", "AttachCompletionCallbacks", "AttachLinks" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.TimeSkippingConfig), global::Temporalio.Api.Common.V1.TimeSkippingConfig.Parser, new[]{ "Enabled", "FastForwardConfig", "DisablePropagation", "MaxSessionSkipCount" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.FastForwardConfig), global::Temporalio.Api.Common.V1.FastForwardConfig.Parser, new[]{ "Id", "Duration" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.FastForwardConfig), global::Temporalio.Api.Common.V1.FastForwardConfig.Parser, new[]{ "Id", "Duration", "EnableFastForwardPropagation" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.TimeSkippingStatePropagation), global::Temporalio.Api.Common.V1.TimeSkippingStatePropagation.Parser, new[]{ "InitialSkippedDuration", "FastForwardTargetTime", "InitialSkipCount" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.TimeSkippingInfo), global::Temporalio.Api.Common.V1.TimeSkippingInfo.Parser, new[]{ "CurrentTime", "EffectiveConfig", "FastForwardInfo", "CurrentSessionSkipCount" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.TimeSkippingFastForwardInfo), global::Temporalio.Api.Common.V1.TimeSkippingFastForwardInfo.Parser, new[]{ "FastForwardDuration", "FastForwardId", "TargetTime", "HasCompleted" }, null, null, null, null)
@@ -5002,7 +5003,7 @@ namespace Temporalio.Api.Common.V1 {
         ///
         /// There are restrictions on the maxium payload size a single callback can carry, as well as the
         /// total sum of all source context payloads attached to an execution. See dynamic configuration:
-        /// "callback.nexusHandler.sourceContext.maxSize", "callback.nexusHandler.sourceContext.aggregateMaxSize".
+        /// "callback.nexusHandler.sourceContext.maxSize", "callback.totalMaxSizePerExecution".
         /// </summary>
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -9676,6 +9677,7 @@ namespace Temporalio.Api.Common.V1 {
     public FastForwardConfig(FastForwardConfig other) : this() {
       id_ = other.id_;
       duration_ = other.duration_ != null ? other.duration_.Clone() : null;
+      enableFastForwardPropagation_ = other.enableFastForwardPropagation_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -9725,6 +9727,25 @@ namespace Temporalio.Api.Common.V1 {
       }
     }
 
+    /// <summary>Field number for the "enable_fast_forward_propagation" field.</summary>
+    public const int EnableFastForwardPropagationFieldNumber = 3;
+    private bool enableFastForwardPropagation_;
+    /// <summary>
+    /// By default, a fast-forward is confined to the current execution (including its chain of runs) and is not
+    /// propagated to other transitively related executions (e.g. child workflows, or workflows started by a schedule).
+    /// Set this to true to make the fast-forward target time apply to those related executions as well.
+    /// Note that different executions may complete the fast-forward at different physical times, so poll the
+    /// specific execution you are waiting on.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool EnableFastForwardPropagation {
+      get { return enableFastForwardPropagation_; }
+      set {
+        enableFastForwardPropagation_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -9742,6 +9763,7 @@ namespace Temporalio.Api.Common.V1 {
       }
       if (Id != other.Id) return false;
       if (!object.Equals(Duration, other.Duration)) return false;
+      if (EnableFastForwardPropagation != other.EnableFastForwardPropagation) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -9751,6 +9773,7 @@ namespace Temporalio.Api.Common.V1 {
       int hash = 1;
       if (Id.Length != 0) hash ^= Id.GetHashCode();
       if (duration_ != null) hash ^= Duration.GetHashCode();
+      if (EnableFastForwardPropagation != false) hash ^= EnableFastForwardPropagation.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -9777,6 +9800,10 @@ namespace Temporalio.Api.Common.V1 {
         output.WriteRawTag(18);
         output.WriteMessage(Duration);
       }
+      if (EnableFastForwardPropagation != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(EnableFastForwardPropagation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -9795,6 +9822,10 @@ namespace Temporalio.Api.Common.V1 {
         output.WriteRawTag(18);
         output.WriteMessage(Duration);
       }
+      if (EnableFastForwardPropagation != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(EnableFastForwardPropagation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -9810,6 +9841,9 @@ namespace Temporalio.Api.Common.V1 {
       }
       if (duration_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Duration);
+      }
+      if (EnableFastForwardPropagation != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -9831,6 +9865,9 @@ namespace Temporalio.Api.Common.V1 {
           Duration = new global::Google.Protobuf.WellKnownTypes.Duration();
         }
         Duration.MergeFrom(other.Duration);
+      }
+      if (other.EnableFastForwardPropagation != false) {
+        EnableFastForwardPropagation = other.EnableFastForwardPropagation;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -9858,6 +9895,10 @@ namespace Temporalio.Api.Common.V1 {
             input.ReadMessage(Duration);
             break;
           }
+          case 24: {
+            EnableFastForwardPropagation = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -9882,6 +9923,10 @@ namespace Temporalio.Api.Common.V1 {
               Duration = new global::Google.Protobuf.WellKnownTypes.Duration();
             }
             input.ReadMessage(Duration);
+            break;
+          }
+          case 24: {
+            EnableFastForwardPropagation = input.ReadBool();
             break;
           }
         }

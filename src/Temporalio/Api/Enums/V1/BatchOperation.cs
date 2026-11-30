@@ -25,7 +25,7 @@ namespace Temporalio.Api.Enums.V1 {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Cit0ZW1wb3JhbC9hcGkvZW51bXMvdjEvYmF0Y2hfb3BlcmF0aW9uLnByb3Rv",
-            "EhV0ZW1wb3JhbC5hcGkuZW51bXMudjEqwwYKEkJhdGNoT3BlcmF0aW9uVHlw",
+            "EhV0ZW1wb3JhbC5hcGkuZW51bXMudjEq2QcKEkJhdGNoT3BlcmF0aW9uVHlw",
             "ZRIkCiBCQVRDSF9PUEVSQVRJT05fVFlQRV9VTlNQRUNJRklFRBAAEiYKHkJB",
             "VENIX09QRVJBVElPTl9UWVBFX1RFUk1JTkFURRABGgIIARIrCidCQVRDSF9P",
             "UEVSQVRJT05fVFlQRV9URVJNSU5BVEVfV09SS0ZMT1cQDRIjChtCQVRDSF9P",
@@ -44,14 +44,17 @@ namespace Temporalio.Api.Enums.V1 {
             "VF9BQ1RJVklUWRAJEisKJ0JBVENIX09QRVJBVElPTl9UWVBFX1RFUk1JTkFU",
             "RV9BQ1RJVklUWRAKEigKJEJBVENIX09QRVJBVElPTl9UWVBFX0NBTkNFTF9B",
             "Q1RJVklUWRALEigKJEJBVENIX09QRVJBVElPTl9UWVBFX0RFTEVURV9BQ1RJ",
-            "VklUWRAMKqYBChNCYXRjaE9wZXJhdGlvblN0YXRlEiUKIUJBVENIX09QRVJB",
-            "VElPTl9TVEFURV9VTlNQRUNJRklFRBAAEiEKHUJBVENIX09QRVJBVElPTl9T",
-            "VEFURV9SVU5OSU5HEAESIwofQkFUQ0hfT1BFUkFUSU9OX1NUQVRFX0NPTVBM",
-            "RVRFRBACEiAKHEJBVENIX09QRVJBVElPTl9TVEFURV9GQUlMRUQQA0KLAQoY",
-            "aW8udGVtcG9yYWwuYXBpLmVudW1zLnYxQhNCYXRjaE9wZXJhdGlvblByb3Rv",
-            "UAFaIWdvLnRlbXBvcmFsLmlvL2FwaS9lbnVtcy92MTtlbnVtc6oCF1RlbXBv",
-            "cmFsaW8uQXBpLkVudW1zLlYx6gIaVGVtcG9yYWxpbzo6QXBpOjpFbnVtczo6",
-            "VjFiBnByb3RvMw=="));
+            "VklUWRAMEjIKLkJBVENIX09QRVJBVElPTl9UWVBFX1RFUk1JTkFURV9ORVhV",
+            "U19PUEVSQVRJT04QExIvCitCQVRDSF9PUEVSQVRJT05fVFlQRV9DQU5DRUxf",
+            "TkVYVVNfT1BFUkFUSU9OEBQSLworQkFUQ0hfT1BFUkFUSU9OX1RZUEVfREVM",
+            "RVRFX05FWFVTX09QRVJBVElPThAVKqYBChNCYXRjaE9wZXJhdGlvblN0YXRl",
+            "EiUKIUJBVENIX09QRVJBVElPTl9TVEFURV9VTlNQRUNJRklFRBAAEiEKHUJB",
+            "VENIX09QRVJBVElPTl9TVEFURV9SVU5OSU5HEAESIwofQkFUQ0hfT1BFUkFU",
+            "SU9OX1NUQVRFX0NPTVBMRVRFRBACEiAKHEJBVENIX09QRVJBVElPTl9TVEFU",
+            "RV9GQUlMRUQQA0KLAQoYaW8udGVtcG9yYWwuYXBpLmVudW1zLnYxQhNCYXRj",
+            "aE9wZXJhdGlvblByb3RvUAFaIWdvLnRlbXBvcmFsLmlvL2FwaS9lbnVtcy92",
+            "MTtlbnVtc6oCF1RlbXBvcmFsaW8uQXBpLkVudW1zLlYx6gIaVGVtcG9yYWxp",
+            "bzo6QXBpOjpFbnVtczo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Temporalio.Api.Enums.V1.BatchOperationType), typeof(global::Temporalio.Api.Enums.V1.BatchOperationState), }, null, null));
@@ -104,6 +107,9 @@ namespace Temporalio.Api.Enums.V1 {
     [pbr::OriginalName("BATCH_OPERATION_TYPE_TERMINATE_ACTIVITY")] TerminateActivity = 10,
     [pbr::OriginalName("BATCH_OPERATION_TYPE_CANCEL_ACTIVITY")] CancelActivity = 11,
     [pbr::OriginalName("BATCH_OPERATION_TYPE_DELETE_ACTIVITY")] DeleteActivity = 12,
+    [pbr::OriginalName("BATCH_OPERATION_TYPE_TERMINATE_NEXUS_OPERATION")] TerminateNexusOperation = 19,
+    [pbr::OriginalName("BATCH_OPERATION_TYPE_CANCEL_NEXUS_OPERATION")] CancelNexusOperation = 20,
+    [pbr::OriginalName("BATCH_OPERATION_TYPE_DELETE_NEXUS_OPERATION")] DeleteNexusOperation = 21,
   }
 
   public enum BatchOperationState {
