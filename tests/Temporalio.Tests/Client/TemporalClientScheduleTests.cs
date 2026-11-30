@@ -121,6 +121,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             "some result",
             descParams.Actions?.Single()?.Result?.Value?.ToString());
         Assert.Equal(action.Options.ExecutionTimeout, descAction.Options.ExecutionTimeout);
+        Assert.Null(descAction.Options.Priority);
         Assert.Equal(
             "memoval1",
             await Assert.IsType<EncodedRawValue>(descAction.Options.Memo!["memokey1"]).ToValueAsync<string>());
@@ -313,6 +314,54 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             }
             return actualIds.Count;
         });
+    }
+
+    [Fact]
+    public async Task CreateScheduleAsync_Priority_RoundTrips()
+    {
+        var priority = new Priority(priorityKey: 2, fairnessKey: "tenant-a", fairnessWeight: 1.5f);
+        var handle = await CreateScheduleAsync(
+            $"schedule-{Guid.NewGuid()}",
+            new(
+                Action: ScheduleActionStartWorkflow.Create(
+                    "SomeWorkflow",
+                    Array.Empty<object?>(),
+                    new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}")
+                    {
+                        Priority = priority,
+                    }),
+                Spec: new())
+            {
+                State = new() { Paused = true },
+            });
+        var desc = await handle.DescribeAsync();
+        Assert.Equal(
+            priority,
+            Assert.IsType<ScheduleActionStartWorkflow>(desc.Schedule.Action).Options.Priority);
+
+        // An update that does not touch the priority must not drop it
+        await handle.UpdateAsync(input =>
+        {
+            var action = Assert.IsType<ScheduleActionStartWorkflow>(input.Description.Schedule.Action);
+            action.Options.TaskTimeout = TimeSpan.FromMinutes(7);
+            return new(input.Description.Schedule);
+        });
+        desc = await handle.DescribeAsync();
+        Assert.Equal(
+            priority,
+            Assert.IsType<ScheduleActionStartWorkflow>(desc.Schedule.Action).Options.Priority);
+
+        var newPriority = new Priority(fairnessKey: "tenant-b");
+        await handle.UpdateAsync(input =>
+        {
+            var action = Assert.IsType<ScheduleActionStartWorkflow>(input.Description.Schedule.Action);
+            action.Options.Priority = newPriority;
+            return new(input.Description.Schedule);
+        });
+        desc = await handle.DescribeAsync();
+        Assert.Equal(
+            newPriority,
+            Assert.IsType<ScheduleActionStartWorkflow>(desc.Schedule.Action).Options.Priority);
     }
 
     [Fact]
