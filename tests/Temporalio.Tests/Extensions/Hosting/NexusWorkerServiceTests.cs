@@ -242,7 +242,7 @@ public class NexusWorkerServiceTests : WorkflowEnvironmentTestBase
 
         [TemporalOperation]
         public Task<TemporalOperationResult<int>> Increment(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string unused) =>
+            ITemporalNexusClient client, string unused) =>
             Task.FromResult(TemporalOperationResult<int>.SyncResult(counter.Increment()));
     }
 
