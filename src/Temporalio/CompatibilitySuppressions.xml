@@ -3,7 +3,14 @@
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
     <DiagnosticId>CP0001</DiagnosticId>
-    <Target>T:Temporalio.Worker.Interceptors.ScheduleSystemNexusOperationInput</Target>
+    <Target>T:Temporalio.Nexus.TemporalOperationCancelContext</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Nexus.TemporalOperationStartContext</Target>
     <Left>lib/net462/Temporalio.dll</Left>
     <Right>lib/net462/Temporalio.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
@@ -11,8 +18,43 @@
   <Suppression>
     <DiagnosticId>CP0001</DiagnosticId>
     <Target>T:Temporalio.Worker.Interceptors.ScheduleSystemNexusOperationInput</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Nexus.TemporalOperationCancelContext</Target>
     <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
     <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Nexus.TemporalOperationStartContext</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Worker.Interceptors.ScheduleSystemNexusOperationInput</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Nexus.TemporalOperationCancelContext</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Temporalio.Nexus.TemporalOperationStartContext</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
@@ -31,6 +73,48 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``1(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``0}}})</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``2(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,``0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``1}}})</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.#ctor(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,`0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{`1}}})</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelActivityExecutionAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelActivityExecutionInput)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowRunAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowRunInput)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowUpdateAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowUpdateInput)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Temporalio.Worker.Interceptors.WorkflowOutboundInterceptor.ScheduleSystemNexusOperationAsync``1(Temporalio.Worker.Interceptors.ScheduleSystemNexusOperationInput)</Target>
     <Left>lib/net462/Temporalio.dll</Left>
     <Right>lib/net462/Temporalio.dll</Right>
@@ -80,6 +164,48 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``1(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``0}}})</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``2(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,``0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``1}}})</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.#ctor(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,`0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{`1}}})</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelActivityExecutionAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelActivityExecutionInput)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowRunAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowRunInput)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowUpdateAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowUpdateInput)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Temporalio.Worker.Interceptors.WorkflowOutboundInterceptor.ScheduleSystemNexusOperationAsync``1(Temporalio.Worker.Interceptors.ScheduleSystemNexusOperationInput)</Target>
     <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
     <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
@@ -123,6 +249,48 @@
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Temporalio.Nexus.Notifications.OnCompleteRequest`2.#ctor(Temporalio.Nexus.Notifications.OnCompleteRequestResult{`0},`1)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``1(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``0}}})</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``2(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,``0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``1}}})</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.#ctor(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,`0,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{`1}}})</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelActivityExecutionAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelActivityExecutionInput)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowRunAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowRunInput)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowUpdateAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowUpdateInput)</Target>
     <Left>lib/netstandard2.0/Temporalio.dll</Left>
     <Right>lib/netstandard2.0/Temporalio.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>

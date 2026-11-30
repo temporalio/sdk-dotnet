@@ -77,7 +77,7 @@ namespace Temporalio.Nexus
             var resultType = NoValue.IsVoidType(opDef.OutputType) ? typeof(NoValue) : opDef.OutputType;
 
             // Expected: Task<TemporalOperationResult<TResult>> Method(
-            //     TemporalOperationStartContext, ITemporalNexusClient[, TInput])
+            //     ITemporalNexusClient[, TInput])
             var expectedReturn = typeof(Task<>).MakeGenericType(
                 typeof(TemporalOperationResult<>).MakeGenericType(resultType));
             if (method.ReturnType != expectedReturn)
@@ -88,15 +88,14 @@ namespace Temporalio.Nexus
             }
 
             var parameters = method.GetParameters();
-            var expectedParamCount = hasInputParam ? 3 : 2;
+            var expectedParamCount = hasInputParam ? 2 : 1;
             if (parameters.Length != expectedParamCount ||
-                parameters[0].ParameterType != typeof(TemporalOperationStartContext) ||
-                parameters[1].ParameterType != typeof(ITemporalNexusClient) ||
-                (hasInputParam && parameters[2].ParameterType != inputType))
+                parameters[0].ParameterType != typeof(ITemporalNexusClient) ||
+                (hasInputParam && parameters[1].ParameterType != inputType))
             {
                 var expected = hasInputParam
-                    ? $"(TemporalOperationStartContext, ITemporalNexusClient, {FormatTypeName(inputType)})"
-                    : "(TemporalOperationStartContext, ITemporalNexusClient)";
+                    ? $"(ITemporalNexusClient, {FormatTypeName(inputType)})"
+                    : "(ITemporalNexusClient)";
                 throw new ArgumentException(
                     $"[TemporalOperation] method {method.DeclaringType}.{method.Name} must accept " +
                     $"parameters {expected}");
@@ -118,10 +117,9 @@ namespace Temporalio.Nexus
             Type expectedReturn,
             bool hasInputParam)
         {
-            // Func<TemporalOperationStartContext, ITemporalNexusClient, TInput,
+            // Func<ITemporalNexusClient, TInput,
             //     Task<TemporalOperationResult<TResult>>>
-            var startFuncType = typeof(Func<,,,>).MakeGenericType(
-                typeof(TemporalOperationStartContext),
+            var startFuncType = typeof(Func<,,>).MakeGenericType(
                 typeof(ITemporalNexusClient),
                 inputType,
                 expectedReturn);
@@ -134,17 +132,16 @@ namespace Temporalio.Nexus
 
             // instance => WrapAsGenericHandler(
             //     new TemporalOperationHandler<TInput, TResult>(
-            //         (ctx, client, input) => ((TDeclaring)instance).Method(ctx, client[, input])),
+            //         (client, input) => ((TDeclaring)instance).Method(client[, input])),
             //     ioHandlerType)
             var instanceParam = Expression.Parameter(typeof(object), "instance");
             var typedInstance = Expression.Convert(instanceParam, method.DeclaringType!);
-            var ctxParam = Expression.Parameter(typeof(TemporalOperationStartContext), "ctx");
             var clientParam = Expression.Parameter(typeof(ITemporalNexusClient), "client");
             var inputParam = Expression.Parameter(inputType, "input");
             var call = hasInputParam
-                ? Expression.Call(typedInstance, method, ctxParam, clientParam, inputParam)
-                : Expression.Call(typedInstance, method, ctxParam, clientParam);
-            var startLambda = Expression.Lambda(startFuncType, call, ctxParam, clientParam, inputParam);
+                ? Expression.Call(typedInstance, method, clientParam, inputParam)
+                : Expression.Call(typedInstance, method, clientParam);
+            var startLambda = Expression.Lambda(startFuncType, call, clientParam, inputParam);
             var newHandler = Expression.New(handlerCtor, startLambda);
             var wrapCall = Expression.Call(
                 wrapMethod,

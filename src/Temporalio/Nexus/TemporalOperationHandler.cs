@@ -1,10 +1,7 @@
 #pragma warning disable SA1402 // We allow multiple types of the same name
 
 using System;
-using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
-using NexusRpc;
 using NexusRpc.Handlers;
 
 namespace Temporalio.Nexus
@@ -14,12 +11,14 @@ namespace Temporalio.Nexus
     /// </summary>
     /// <remarks>
     /// <para>WARNING: Temporal operation handlers are experimental.</para>
+    /// <para>Use <see cref="NexusOperationExecutionContext.Current"/> for invocation info and
+    /// cancellation.</para>
     /// <para>Usage example — starting a workflow from a Nexus operation:</para>
     /// <code>
     /// [NexusOperationHandler]
     /// public IOperationHandler&lt;TransferInput, TransferResult&gt; StartTransfer() =>
     ///     TemporalOperationHandler.FromHandleFactory&lt;TransferInput, TransferResult&gt;(
-    ///         async (context, client, input) =>
+    ///         async (client, input) =>
     ///             await client.StartWorkflowAsync&lt;TransferWorkflow, TransferResult&gt;(
     ///                 wf => wf.RunAsync(input),
     ///                 new(id: $"transfer-{input.TransferId}", taskQueue: "my-task-queue")));
@@ -29,7 +28,7 @@ namespace Temporalio.Nexus
     /// [NexusOperationHandler]
     /// public IOperationHandler&lt;CancelOrderInput, NoValue&gt; CancelOrder() =>
     ///     TemporalOperationHandler.FromHandleFactory&lt;CancelOrderInput, NoValue&gt;(
-    ///         async (context, client, input) =>
+    ///         async (client, input) =>
     ///         {
     ///             await client.TemporalClient
     ///                 .GetWorkflowHandle($"order-{input.OrderId}")
@@ -47,12 +46,12 @@ namespace Temporalio.Nexus
         /// </summary>
         /// <typeparam name="TInput">Operation input type.</typeparam>
         /// <typeparam name="TResult">Operation result type.</typeparam>
-        /// <param name="startFunc">Function invoked on every operation start. Receives the Nexus
-        /// start context, a Temporal operation client for starting workflows, and the operation input.
+        /// <param name="startFunc">Function invoked on every operation start. Receives a Temporal
+        /// operation client and the operation input.
         /// Should return a <see cref="TemporalOperationResult{TResult}"/>.</param>
         /// <returns>Operation handler backed by Temporal.</returns>
         public static TemporalOperationHandler<TInput, TResult> FromHandleFactory<TInput, TResult>(
-            Func<TemporalOperationStartContext, ITemporalNexusClient, TInput,
+            Func<ITemporalNexusClient, TInput,
                 Task<TemporalOperationResult<TResult>>> startFunc) =>
             new(startFunc);
 
@@ -60,14 +59,14 @@ namespace Temporalio.Nexus
         /// Create an operation handler with no input from the given start function.
         /// </summary>
         /// <typeparam name="TResult">Operation result type.</typeparam>
-        /// <param name="startFunc">Function invoked on every operation start. Receives the Nexus
-        /// start context and a Temporal operation client for starting workflows. Should return a
+        /// <param name="startFunc">Function invoked on every operation start. Receives a Temporal
+        /// operation client. Should return a
         /// <see cref="TemporalOperationResult{TResult}"/>.</param>
         /// <returns>Operation handler backed by Temporal.</returns>
         public static TemporalOperationHandler<NoValue, TResult> FromHandleFactory<TResult>(
-            Func<TemporalOperationStartContext, ITemporalNexusClient,
+            Func<ITemporalNexusClient,
                 Task<TemporalOperationResult<TResult>>> startFunc) =>
-            new((context, client, _) => startFunc(context, client));
+            new((client, _) => startFunc(client));
     }
 
     /// <summary>
@@ -84,7 +83,7 @@ namespace Temporalio.Nexus
     /// </remarks>
     public class TemporalOperationHandler<TInput, TResult> : IOperationHandler<TInput, TResult>
     {
-        private readonly Func<TemporalOperationStartContext, ITemporalNexusClient, TInput,
+        private readonly Func<ITemporalNexusClient, TInput,
             Task<TemporalOperationResult<TResult>>> startFunc;
 
         /// <summary>
@@ -93,7 +92,7 @@ namespace Temporalio.Nexus
         /// </summary>
         /// <param name="startFunc">Start function delegate.</param>
         public TemporalOperationHandler(
-            Func<TemporalOperationStartContext, ITemporalNexusClient, TInput,
+            Func<ITemporalNexusClient, TInput,
                 Task<TemporalOperationResult<TResult>>> startFunc) =>
             this.startFunc = startFunc;
 
@@ -102,8 +101,7 @@ namespace Temporalio.Nexus
             OperationStartContext context, TInput input)
         {
             var client = new TemporalNexusClient(context, NexusOperationExecutionContext.Current);
-            var result = await startFunc(
-                new TemporalOperationStartContext(context), client, input).ConfigureAwait(false);
+            var result = await startFunc(client, input).ConfigureAwait(false);
             if (result.IsSyncResult)
             {
                 return OperationStartResult.SyncResult(result.SyncValue!);
@@ -139,9 +137,7 @@ namespace Temporalio.Nexus
                     {
                         throw new HandlerException(HandlerErrorType.BadRequest, "Invalid namespace");
                     }
-                    return CancelWorkflowRunAsync(
-                        new TemporalOperationCancelContext(context),
-                        new CancelWorkflowRunInput(wfToken.WorkflowId));
+                    return CancelWorkflowRunAsync(new CancelWorkflowRunInput(wfToken.WorkflowId));
                 case NexusWorkflowRunHandle.UpdateWorkflowOperationTokenType:
                     // Decode via the update-workflow handle so a malformed token (e.g. missing
                     // workflow ID or update ID) is rejected as a bad request rather than passing
@@ -156,7 +152,6 @@ namespace Temporalio.Nexus
                         throw new HandlerException(HandlerErrorType.BadRequest, e.Message);
                     }
                     return CancelWorkflowUpdateAsync(
-                        new TemporalOperationCancelContext(context),
                         new CancelWorkflowUpdateInput(
                             updateHandle.WorkflowId, updateHandle.RunId, updateHandle.UpdateId));
                 case NexusActivityExecutionToken.OperationTokenType:
@@ -174,7 +169,6 @@ namespace Temporalio.Nexus
                         throw new HandlerException(HandlerErrorType.BadRequest, "Invalid namespace");
                     }
                     return CancelActivityExecutionAsync(
-                        new TemporalOperationCancelContext(context),
                         new CancelActivityExecutionInput(actToken.ActivityId, actToken.RunId));
                 default:
                     throw new HandlerException(
@@ -188,11 +182,9 @@ namespace Temporalio.Nexus
         /// customize cancel behavior.
         /// <para>Default behavior: cancels the underlying workflow.</para>
         /// </summary>
-        /// <param name="context">The cancel context.</param>
         /// <param name="input">Workflow-run cancel input.</param>
         /// <returns>Task for cancel completion.</returns>
-        protected virtual Task CancelWorkflowRunAsync(
-            TemporalOperationCancelContext context, CancelWorkflowRunInput input) =>
+        protected virtual Task CancelWorkflowRunAsync(CancelWorkflowRunInput input) =>
             NexusOperationExecutionContext.Current.TemporalClient
                 .GetWorkflowHandle(input.WorkflowId).CancelAsync();
 
@@ -202,11 +194,9 @@ namespace Temporalio.Nexus
         /// <para>Default behavior: throws a not-implemented handler error, as there is no default
         /// way to cancel an update-workflow operation.</para>
         /// </summary>
-        /// <param name="context">The cancel context.</param>
         /// <param name="input">Update-workflow cancel input.</param>
         /// <returns>Task for cancel completion.</returns>
-        protected virtual Task CancelWorkflowUpdateAsync(
-            TemporalOperationCancelContext context, CancelWorkflowUpdateInput input) =>
+        protected virtual Task CancelWorkflowUpdateAsync(CancelWorkflowUpdateInput input) =>
             throw new HandlerException(
                 HandlerErrorType.NotImplemented, "cannot cancel an UpdateWorkflow operation");
 
@@ -215,11 +205,9 @@ namespace Temporalio.Nexus
         /// customize cancel behavior.
         /// <para>Default behavior: cancels the underlying standalone activity.</para>
         /// </summary>
-        /// <param name="context">The cancel context.</param>
         /// <param name="input">Activity-execution cancel input.</param>
         /// <returns>Task for cancel completion.</returns>
-        protected virtual Task CancelActivityExecutionAsync(
-            TemporalOperationCancelContext context, CancelActivityExecutionInput input) =>
+        protected virtual Task CancelActivityExecutionAsync(CancelActivityExecutionInput input) =>
             NexusOperationExecutionContext.Current.TemporalClient
                 .GetActivityHandle(input.ActivityId, input.RunId).CancelAsync();
     }
@@ -306,107 +294,5 @@ namespace Temporalio.Nexus
         /// Gets the activity run ID extracted from the operation token.
         /// </summary>
         public string? RunId { get; }
-    }
-
-    /// <summary>
-    /// Context passed to the start function of a
-    /// <see cref="TemporalOperationHandler{TInput, TResult}"/>.
-    /// </summary>
-    /// <remarks>WARNING: Temporal operation handlers are experimental.</remarks>
-    public class TemporalOperationStartContext
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TemporalOperationStartContext"/> class.
-        /// </summary>
-        /// <param name="underlying">Underlying Nexus start context.</param>
-        internal TemporalOperationStartContext(OperationStartContext underlying) =>
-            Underlying = underlying;
-
-        /// <summary>
-        /// Gets the Nexus service name.
-        /// </summary>
-        public string Service => Underlying.Service;
-
-        /// <summary>
-        /// Gets the Nexus operation name.
-        /// </summary>
-        public string Operation => Underlying.Operation;
-
-        /// <summary>
-        /// Gets the unique identifier for this start call, used for deduplication.
-        /// </summary>
-        public string RequestId => Underlying.RequestId;
-
-        /// <summary>
-        /// Gets the cancellation token for this start call (not operation cancellation).
-        /// </summary>
-        public CancellationToken CancellationToken => Underlying.CancellationToken;
-
-        /// <summary>
-        /// Gets the request headers (case-insensitive keys).
-        /// </summary>
-        public IReadOnlyDictionary<string, string>? Headers => Underlying.Headers;
-
-        /// <summary>
-        /// Gets the deadline for the start call to complete, if any.
-        /// </summary>
-        public DateTime? RequestDeadline => Underlying.RequestDeadline;
-
-        /// <summary>
-        /// Gets the inbound links carrying caller information.
-        /// </summary>
-        public IReadOnlyCollection<NexusLink> InboundLinks => Underlying.InboundLinks;
-
-        /// <summary>
-        /// Gets the mutable outbound links collection. Handlers and middleware may add to this.
-        /// </summary>
-        public IList<NexusLink> OutboundLinks => Underlying.OutboundLinks;
-
-        /// <summary>
-        /// Gets the underlying Nexus start context. SDK-internal for callback wiring and tests.
-        /// </summary>
-        internal OperationStartContext Underlying { get; }
-    }
-
-    /// <summary>
-    /// Context passed to
-    /// <see cref="TemporalOperationHandler{TInput, TResult}.CancelWorkflowRunAsync"/>.
-    /// </summary>
-    /// <remarks>WARNING: Temporal operation handlers are experimental.</remarks>
-    public class TemporalOperationCancelContext
-    {
-        private readonly OperationCancelContext underlying;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TemporalOperationCancelContext"/> class.
-        /// </summary>
-        /// <param name="underlying">Underlying Nexus cancel context.</param>
-        internal TemporalOperationCancelContext(OperationCancelContext underlying) =>
-            this.underlying = underlying;
-
-        /// <summary>
-        /// Gets the Nexus service name.
-        /// </summary>
-        public string Service => underlying.Service;
-
-        /// <summary>
-        /// Gets the Nexus operation name.
-        /// </summary>
-        public string Operation => underlying.Operation;
-
-        /// <summary>
-        /// Gets the cancellation token for this cancel call (not operation cancellation).
-        /// </summary>
-        public CancellationToken CancellationToken => underlying.CancellationToken;
-
-        /// <summary>
-        /// Gets the request headers (case-insensitive keys).
-        /// </summary>
-        public IReadOnlyDictionary<string, string>? Headers => underlying.Headers;
-
-        /// <summary>
-        /// Gets the deadline for the cancel call to complete, if any.
-        /// </summary>
-        public DateTime? RequestDeadline => underlying.RequestDeadline;
     }
 }

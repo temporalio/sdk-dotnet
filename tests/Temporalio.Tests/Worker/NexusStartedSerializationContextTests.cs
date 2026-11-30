@@ -176,7 +176,7 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> StartWorkflow(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, NexusStartedInput input) =>
+            ITemporalNexusClient client, NexusStartedInput input) =>
             client.StartWorkflowAsync(
                 (NexusStartedWorkflow wf) => wf.RunAsync(input),
                 new()
@@ -188,7 +188,7 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> StartActivity(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, NexusStartedInput input) =>
+            ITemporalNexusClient client, NexusStartedInput input) =>
             client.StartActivityAsync(
                 () => NexusStartedActivities.RunAsync(input),
                 new()
@@ -200,7 +200,7 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> UpdateWorkflow(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, NexusUpdateInput input) =>
+            ITemporalNexusClient client, NexusUpdateInput input) =>
             client.StartWorkflowUpdateAsync(
                 input.WorkflowId,
                 (NexusUpdatedWorkflow wf) => wf.UpdateAsync(input.Outcome),

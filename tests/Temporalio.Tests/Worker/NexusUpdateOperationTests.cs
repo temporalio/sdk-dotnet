@@ -44,7 +44,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         [NexusOperationHandler]
         public IOperationHandler<AddInput, int> Add() =>
             TemporalOperationHandler.FromHandleFactory<AddInput, int>(
-                (context, client, input) =>
+                (client, input) =>
                     client.StartWorkflowUpdateAsync<CounterWorkflow, int>(
                         input.WorkflowId,
                         wf => wf.AddAsync(input.Amount),
@@ -54,7 +54,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         [NexusOperationHandler]
         public IOperationHandler<AddInput, int> AddUnregistered() =>
             TemporalOperationHandler.FromHandleFactory<AddInput, int>(
-                (context, client, input) =>
+                (client, input) =>
                     client.StartWorkflowUpdateAsync<int>(
                         input.WorkflowId,
                         "NoSuchUpdateHandler",
