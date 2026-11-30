@@ -3053,6 +3053,73 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         string DoIt();
     }
 
+    public record DirectGreeting(string Message);
+
+    [NexusService]
+    public interface IDirectResultService
+    {
+        [NexusOperation]
+        List<DirectGreeting>? Greet(string input);
+    }
+
+    [NexusServiceHandler(typeof(IDirectResultService))]
+    public class DirectResultService
+    {
+        [TemporalOperation]
+        public async Task<List<DirectGreeting>?> GreetAsync(ITemporalNexusClient client, string input)
+        {
+            await Task.Yield();
+            return input.Length == 0 ? null : new() { new($"Hello, {input}") };
+        }
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectReturnSerializesPayload()
+    {
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new DirectResultService());
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+        var handle = await RunInWorkflowAsync(workerOptions, async () =>
+        {
+            var client = Workflow.CreateNexusWorkflowClient<IDirectResultService>(endpoint);
+            var result = await client.ExecuteNexusOperationAsync(svc => svc.Greet("world"));
+            Assert.Equal(new DirectGreeting("Hello, world"), Assert.Single(result!));
+            Assert.Null(await client.ExecuteNexusOperationAsync(svc => svc.Greet(string.Empty)));
+        });
+
+        var events = (await handle.FetchHistoryAsync()).Events;
+        Assert.Equal(2, events.Count(evt => evt.NexusOperationCompletedEventAttributes != null));
+        Assert.DoesNotContain(events, evt => evt.NexusOperationStartedEventAttributes != null);
+    }
+
+    [NexusServiceHandler(typeof(IStringService))]
+    public class DirectSyncResultService
+    {
+        [TemporalOperation]
+        public string DoSomething(ITemporalNexusClient client, string input) =>
+            input == "fail" ?
+                throw new HandlerException(HandlerErrorType.BadRequest, "direct handler failure") :
+                $"Hello, {input}";
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_SyncReturnAndFailure()
+    {
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new DirectSyncResultService());
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+        await RunInWorkflowAsync(workerOptions, async () =>
+        {
+            var client = Workflow.CreateNexusWorkflowClient<IStringService>(endpoint);
+            Assert.Equal("Hello, world", await client.ExecuteNexusOperationAsync(svc => svc.DoSomething("world")));
+            var failure = await Assert.ThrowsAsync<NexusOperationFailureException>(() =>
+                client.ExecuteNexusOperationAsync(svc => svc.DoSomething("fail")));
+            var handlerFailure = Assert.IsType<HandlerException>(failure.InnerException);
+            Assert.Equal(HandlerErrorType.BadRequest, handlerFailure.ErrorType);
+            Assert.Contains("direct handler failure", handlerFailure.Message);
+        });
+    }
+
     [NexusServiceHandler(typeof(INoInputService))]
     public class TemporalOperationNoInputStringService
     {
@@ -3205,6 +3272,42 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
 
         [NexusOperation]
         string ViaHandlerFactory(string name);
+    }
+
+    [NexusServiceHandler(typeof(IVoidService))]
+    public class TemporalOperationDirectVoidService
+    {
+        public ConcurrentQueue<string> Calls { get; } = new();
+
+        [TemporalOperation]
+        public void NoReturn(ITemporalNexusClient client, string input) => Calls.Enqueue(input);
+
+        [TemporalOperation]
+        public string NoParam(ITemporalNexusClient client) => "no-input";
+
+        [TemporalOperation]
+        public async Task NoReturnOrParam(ITemporalNexusClient client)
+        {
+            await Task.Yield();
+            Calls.Enqueue("no-result");
+        }
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectVoidAndTask()
+    {
+        var service = new TemporalOperationDirectVoidService();
+        var options = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddNexusService(service);
+        var endpoint = await CreateNexusEndpointAsync(options.TaskQueue!);
+        await RunInWorkflowAsync(options, async () =>
+        {
+            var client = Workflow.CreateNexusWorkflowClient<IVoidService>(endpoint);
+            await client.ExecuteNexusOperationAsync(svc => svc.NoReturn("input"));
+            Assert.Equal("no-input", await client.ExecuteNexusOperationAsync(svc => svc.NoParam()));
+            await client.ExecuteNexusOperationAsync(svc => svc.NoReturnOrParam());
+        });
+
+        Assert.Equal(new[] { "input", "no-result" }, service.Calls);
     }
 
     [NexusServiceHandler(typeof(ITwoOpService))]
