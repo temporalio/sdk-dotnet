@@ -22,7 +22,7 @@ public class NexusOperationHandlerTests
     {
         var token = new NexusWorkflowUpdateHandle("my-ns", "wid", "rid", "uid", 0).ToToken();
         var handler = new TemporalOperationHandler<int, int>(
-            (_, _, _) => throw new InvalidOperationException("start not expected"));
+            (_, _) => throw new InvalidOperationException("start not expected"));
 
         var exc = await RunCancelAsync(handler, token);
         var handlerExc = Assert.IsType<HandlerException>(exc);
@@ -140,7 +140,7 @@ public class NexusOperationHandlerTests
     private sealed class RecordingHandler : TemporalOperationHandler<int, int>
     {
         public RecordingHandler()
-            : base((_, _, _) => throw new InvalidOperationException("start not expected"))
+            : base((_, _) => throw new InvalidOperationException("start not expected"))
         {
         }
 
@@ -148,15 +148,13 @@ public class NexusOperationHandlerTests
 
         public CancelWorkflowUpdateInput? UpdateInput { get; private set; }
 
-        protected override Task CancelWorkflowRunAsync(
-            TemporalOperationCancelContext context, CancelWorkflowRunInput input)
+        protected override Task CancelWorkflowRunAsync(CancelWorkflowRunInput input)
         {
             RunInput = input;
             return Task.CompletedTask;
         }
 
-        protected override Task CancelWorkflowUpdateAsync(
-            TemporalOperationCancelContext context, CancelWorkflowUpdateInput input)
+        protected override Task CancelWorkflowUpdateAsync(CancelWorkflowUpdateInput input)
         {
             UpdateInput = input;
             return Task.CompletedTask;

@@ -125,7 +125,6 @@ public class NexusHandlerCallbackTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<OnCompleteResponse>> OnComplete(
-            TemporalOperationStartContext context,
             ITemporalNexusClient client,
             OnCompleteRequest<TestOperationOutput, TestCallbackContext> input)
         {
