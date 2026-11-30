@@ -1,0 +1,1 @@
+**Experimental**: Methods marked with `[TemporalOperation]` can return a payload directly or through `Task<TResult>` to complete a Nexus Operation synchronously. Methods for no-result operations can return `void` or `Task`. Explicit `TemporalOperationResult<TResult>` values still support both synchronous and asynchronous completion.
