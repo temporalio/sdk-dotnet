@@ -27,7 +27,7 @@ namespace Temporalio.Api.Namespace.V1 {
             "Cid0ZW1wb3JhbC9hcGkvbmFtZXNwYWNlL3YxL21lc3NhZ2UucHJvdG8SGXRl",
             "bXBvcmFsLmFwaS5uYW1lc3BhY2UudjEaHmdvb2dsZS9wcm90b2J1Zi9kdXJh",
             "dGlvbi5wcm90bxofZ29vZ2xlL3Byb3RvYnVmL3RpbWVzdGFtcC5wcm90bxol",
-            "dGVtcG9yYWwvYXBpL2VudW1zL3YxL25hbWVzcGFjZS5wcm90byL2CAoNTmFt",
+            "dGVtcG9yYWwvYXBpL2VudW1zL3YxL25hbWVzcGFjZS5wcm90byKrCQoNTmFt",
             "ZXNwYWNlSW5mbxIMCgRuYW1lGAEgASgJEjQKBXN0YXRlGAIgASgOMiUudGVt",
             "cG9yYWwuYXBpLmVudW1zLnYxLk5hbWVzcGFjZVN0YXRlEhMKC2Rlc2NyaXB0",
             "aW9uGAMgASgJEhMKC293bmVyX2VtYWlsGAQgASgJEkAKBGRhdGEYBSADKAsy",
@@ -37,7 +37,7 @@ namespace Temporalio.Api.Namespace.V1 {
             "aXRpZXMSPwoGbGltaXRzGAggASgLMi8udGVtcG9yYWwuYXBpLm5hbWVzcGFj",
             "ZS52MS5OYW1lc3BhY2VJbmZvLkxpbWl0cxIaChJzdXBwb3J0c19zY2hlZHVs",
             "ZXMYZCABKAgaKwoJRGF0YUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgC",
-            "IAEoCToCOAEa1gQKDENhcGFiaWxpdGllcxIcChRlYWdlcl93b3JrZmxvd19z",
+            "IAEoCToCOAEaiwUKDENhcGFiaWxpdGllcxIcChRlYWdlcl93b3JrZmxvd19z",
             "dGFydBgBIAEoCBITCgtzeW5jX3VwZGF0ZRgCIAEoCBIUCgxhc3luY191cGRh",
             "dGUYAyABKAgSGQoRd29ya2VyX2hlYXJ0YmVhdHMYBCABKAgSKgoicmVwb3J0",
             "ZWRfcHJvYmxlbXNfc2VhcmNoX2F0dHJpYnV0ZRgFIAEoCBIWCg53b3JrZmxv",
@@ -50,42 +50,43 @@ namespace Temporalio.Api.Namespace.V1 {
             "bXBsZXRpb25fcGFnaW5hdGlvbhgOIAEoCBInCh9zdGFuZGFsb25lX2FjdGl2",
             "aXR5X3N0YXJ0X2RlbGF5GA8gASgIEiwKJHN0YW5kYWxvbmVfYWN0aXZpdHlf",
             "YmF0Y2hfb3BlcmF0aW9ucxgQIAEoCBItCiVzdGFuZGFsb25lX2FjdGl2aXR5",
-            "X29wZXJhdG9yX2NvbW1hbmRzGBEgASgIGnkKBkxpbWl0cxIdChVibG9iX3Np",
-            "emVfbGltaXRfZXJyb3IYASABKAMSHQoVbWVtb19zaXplX2xpbWl0X2Vycm9y",
-            "GAIgASgDEjEKKXdvcmtmbG93X3Rhc2tfY29tcGxldGlvbl9zaXplX2xpbWl0",
-            "X2Vycm9yGAMgASgDIp4ECg9OYW1lc3BhY2VDb25maWcSQwogd29ya2Zsb3df",
-            "ZXhlY3V0aW9uX3JldGVudGlvbl90dGwYASABKAsyGS5nb29nbGUucHJvdG9i",
-            "dWYuRHVyYXRpb24SPAoMYmFkX2JpbmFyaWVzGAIgASgLMiYudGVtcG9yYWwu",
-            "YXBpLm5hbWVzcGFjZS52MS5CYWRCaW5hcmllcxJEChZoaXN0b3J5X2FyY2hp",
-            "dmFsX3N0YXRlGAMgASgOMiQudGVtcG9yYWwuYXBpLmVudW1zLnYxLkFyY2hp",
-            "dmFsU3RhdGUSHAoUaGlzdG9yeV9hcmNoaXZhbF91cmkYBCABKAkSRwoZdmlz",
-            "aWJpbGl0eV9hcmNoaXZhbF9zdGF0ZRgFIAEoDjIkLnRlbXBvcmFsLmFwaS5l",
-            "bnVtcy52MS5BcmNoaXZhbFN0YXRlEh8KF3Zpc2liaWxpdHlfYXJjaGl2YWxf",
-            "dXJpGAYgASgJEnUKH2N1c3RvbV9zZWFyY2hfYXR0cmlidXRlX2FsaWFzZXMY",
-            "ByADKAsyTC50ZW1wb3JhbC5hcGkubmFtZXNwYWNlLnYxLk5hbWVzcGFjZUNv",
-            "bmZpZy5DdXN0b21TZWFyY2hBdHRyaWJ1dGVBbGlhc2VzRW50cnkaQwohQ3Vz",
-            "dG9tU2VhcmNoQXR0cmlidXRlQWxpYXNlc0VudHJ5EgsKA2tleRgBIAEoCRIN",
-            "CgV2YWx1ZRgCIAEoCToCOAEisAEKC0JhZEJpbmFyaWVzEkYKCGJpbmFyaWVz",
-            "GAEgAygLMjQudGVtcG9yYWwuYXBpLm5hbWVzcGFjZS52MS5CYWRCaW5hcmll",
-            "cy5CaW5hcmllc0VudHJ5GlkKDUJpbmFyaWVzRW50cnkSCwoDa2V5GAEgASgJ",
-            "EjcKBXZhbHVlGAIgASgLMigudGVtcG9yYWwuYXBpLm5hbWVzcGFjZS52MS5C",
-            "YWRCaW5hcnlJbmZvOgI4ASJiCg1CYWRCaW5hcnlJbmZvEg4KBnJlYXNvbhgB",
-            "IAEoCRIQCghvcGVyYXRvchgCIAEoCRIvCgtjcmVhdGVfdGltZRgDIAEoCzIa",
-            "Lmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi6gEKE1VwZGF0ZU5hbWVzcGFj",
-            "ZUluZm8SEwoLZGVzY3JpcHRpb24YASABKAkSEwoLb3duZXJfZW1haWwYAiAB",
-            "KAkSRgoEZGF0YRgDIAMoCzI4LnRlbXBvcmFsLmFwaS5uYW1lc3BhY2UudjEu",
-            "VXBkYXRlTmFtZXNwYWNlSW5mby5EYXRhRW50cnkSNAoFc3RhdGUYBCABKA4y",
-            "JS50ZW1wb3JhbC5hcGkuZW51bXMudjEuTmFtZXNwYWNlU3RhdGUaKwoJRGF0",
-            "YUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiKgoPTmFt",
-            "ZXNwYWNlRmlsdGVyEhcKD2luY2x1ZGVfZGVsZXRlZBgBIAEoCEKYAQocaW8u",
-            "dGVtcG9yYWwuYXBpLm5hbWVzcGFjZS52MUIMTWVzc2FnZVByb3RvUAFaKWdv",
-            "LnRlbXBvcmFsLmlvL2FwaS9uYW1lc3BhY2UvdjE7bmFtZXNwYWNlqgIbVGVt",
-            "cG9yYWxpby5BcGkuTmFtZXNwYWNlLlYx6gIeVGVtcG9yYWxpbzo6QXBpOjpO",
-            "YW1lc3BhY2U6OlYxYgZwcm90bzM="));
+            "X29wZXJhdG9yX2NvbW1hbmRzGBEgASgIEjMKK3N0YW5kYWxvbmVfbmV4dXNf",
+            "b3BlcmF0aW9uX2JhdGNoX29wZXJhdGlvbnMYEiABKAgaeQoGTGltaXRzEh0K",
+            "FWJsb2Jfc2l6ZV9saW1pdF9lcnJvchgBIAEoAxIdChVtZW1vX3NpemVfbGlt",
+            "aXRfZXJyb3IYAiABKAMSMQopd29ya2Zsb3dfdGFza19jb21wbGV0aW9uX3Np",
+            "emVfbGltaXRfZXJyb3IYAyABKAMingQKD05hbWVzcGFjZUNvbmZpZxJDCiB3",
+            "b3JrZmxvd19leGVjdXRpb25fcmV0ZW50aW9uX3R0bBgBIAEoCzIZLmdvb2ds",
+            "ZS5wcm90b2J1Zi5EdXJhdGlvbhI8CgxiYWRfYmluYXJpZXMYAiABKAsyJi50",
+            "ZW1wb3JhbC5hcGkubmFtZXNwYWNlLnYxLkJhZEJpbmFyaWVzEkQKFmhpc3Rv",
+            "cnlfYXJjaGl2YWxfc3RhdGUYAyABKA4yJC50ZW1wb3JhbC5hcGkuZW51bXMu",
+            "djEuQXJjaGl2YWxTdGF0ZRIcChRoaXN0b3J5X2FyY2hpdmFsX3VyaRgEIAEo",
+            "CRJHChl2aXNpYmlsaXR5X2FyY2hpdmFsX3N0YXRlGAUgASgOMiQudGVtcG9y",
+            "YWwuYXBpLmVudW1zLnYxLkFyY2hpdmFsU3RhdGUSHwoXdmlzaWJpbGl0eV9h",
+            "cmNoaXZhbF91cmkYBiABKAkSdQofY3VzdG9tX3NlYXJjaF9hdHRyaWJ1dGVf",
+            "YWxpYXNlcxgHIAMoCzJMLnRlbXBvcmFsLmFwaS5uYW1lc3BhY2UudjEuTmFt",
+            "ZXNwYWNlQ29uZmlnLkN1c3RvbVNlYXJjaEF0dHJpYnV0ZUFsaWFzZXNFbnRy",
+            "eRpDCiFDdXN0b21TZWFyY2hBdHRyaWJ1dGVBbGlhc2VzRW50cnkSCwoDa2V5",
+            "GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKwAQoLQmFkQmluYXJpZXMSRgoI",
+            "YmluYXJpZXMYASADKAsyNC50ZW1wb3JhbC5hcGkubmFtZXNwYWNlLnYxLkJh",
+            "ZEJpbmFyaWVzLkJpbmFyaWVzRW50cnkaWQoNQmluYXJpZXNFbnRyeRILCgNr",
+            "ZXkYASABKAkSNwoFdmFsdWUYAiABKAsyKC50ZW1wb3JhbC5hcGkubmFtZXNw",
+            "YWNlLnYxLkJhZEJpbmFyeUluZm86AjgBImIKDUJhZEJpbmFyeUluZm8SDgoG",
+            "cmVhc29uGAEgASgJEhAKCG9wZXJhdG9yGAIgASgJEi8KC2NyZWF0ZV90aW1l",
+            "GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLqAQoTVXBkYXRl",
+            "TmFtZXNwYWNlSW5mbxITCgtkZXNjcmlwdGlvbhgBIAEoCRITCgtvd25lcl9l",
+            "bWFpbBgCIAEoCRJGCgRkYXRhGAMgAygLMjgudGVtcG9yYWwuYXBpLm5hbWVz",
+            "cGFjZS52MS5VcGRhdGVOYW1lc3BhY2VJbmZvLkRhdGFFbnRyeRI0CgVzdGF0",
+            "ZRgEIAEoDjIlLnRlbXBvcmFsLmFwaS5lbnVtcy52MS5OYW1lc3BhY2VTdGF0",
+            "ZRorCglEYXRhRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4",
+            "ASIqCg9OYW1lc3BhY2VGaWx0ZXISFwoPaW5jbHVkZV9kZWxldGVkGAEgASgI",
+            "QpgBChxpby50ZW1wb3JhbC5hcGkubmFtZXNwYWNlLnYxQgxNZXNzYWdlUHJv",
+            "dG9QAVopZ28udGVtcG9yYWwuaW8vYXBpL25hbWVzcGFjZS92MTtuYW1lc3Bh",
+            "Y2WqAhtUZW1wb3JhbGlvLkFwaS5OYW1lc3BhY2UuVjHqAh5UZW1wb3JhbGlv",
+            "OjpBcGk6Ok5hbWVzcGFjZTo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Enums.V1.NamespaceReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceInfo), global::Temporalio.Api.Namespace.V1.NamespaceInfo.Parser, new[]{ "Name", "State", "Description", "OwnerEmail", "Data", "Id", "Capabilities", "Limits", "SupportsSchedules" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Capabilities), global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Capabilities.Parser, new[]{ "EagerWorkflowStart", "SyncUpdate", "AsyncUpdate", "WorkerHeartbeats", "ReportedProblemsSearchAttribute", "WorkflowPause", "StandaloneActivities", "WorkerPollCompleteOnShutdown", "PollerAutoscaling", "WorkerCommands", "StandaloneNexusOperation", "WorkflowUpdateCallbacks", "PollerAutoscalingAutoEnroll", "WorkflowTaskCompletionPagination", "StandaloneActivityStartDelay", "StandaloneActivityBatchOperations", "StandaloneActivityOperatorCommands" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceInfo), global::Temporalio.Api.Namespace.V1.NamespaceInfo.Parser, new[]{ "Name", "State", "Description", "OwnerEmail", "Data", "Id", "Capabilities", "Limits", "SupportsSchedules" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Capabilities), global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Capabilities.Parser, new[]{ "EagerWorkflowStart", "SyncUpdate", "AsyncUpdate", "WorkerHeartbeats", "ReportedProblemsSearchAttribute", "WorkflowPause", "StandaloneActivities", "WorkerPollCompleteOnShutdown", "PollerAutoscaling", "WorkerCommands", "StandaloneNexusOperation", "WorkflowUpdateCallbacks", "PollerAutoscalingAutoEnroll", "WorkflowTaskCompletionPagination", "StandaloneActivityStartDelay", "StandaloneActivityBatchOperations", "StandaloneActivityOperatorCommands", "StandaloneNexusOperationBatchOperations" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Limits), global::Temporalio.Api.Namespace.V1.NamespaceInfo.Types.Limits.Parser, new[]{ "BlobSizeLimitError", "MemoSizeLimitError", "WorkflowTaskCompletionSizeLimitError" }, null, null, null, null)}),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.NamespaceConfig), global::Temporalio.Api.Namespace.V1.NamespaceConfig.Parser, new[]{ "WorkflowExecutionRetentionTtl", "BadBinaries", "HistoryArchivalState", "HistoryArchivalUri", "VisibilityArchivalState", "VisibilityArchivalUri", "CustomSearchAttributeAliases" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Namespace.V1.BadBinaries), global::Temporalio.Api.Namespace.V1.BadBinaries.Parser, new[]{ "Binaries" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
@@ -660,6 +661,7 @@ namespace Temporalio.Api.Namespace.V1 {
           standaloneActivityStartDelay_ = other.standaloneActivityStartDelay_;
           standaloneActivityBatchOperations_ = other.standaloneActivityBatchOperations_;
           standaloneActivityOperatorCommands_ = other.standaloneActivityOperatorCommands_;
+          standaloneNexusOperationBatchOperations_ = other.standaloneNexusOperationBatchOperations_;
           _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
         }
 
@@ -928,6 +930,21 @@ namespace Temporalio.Api.Namespace.V1 {
           }
         }
 
+        /// <summary>Field number for the "standalone_nexus_operation_batch_operations" field.</summary>
+        public const int StandaloneNexusOperationBatchOperationsFieldNumber = 18;
+        private bool standaloneNexusOperationBatchOperations_;
+        /// <summary>
+        /// True if the namespace supports batch operations on standalone Nexus operations.
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool StandaloneNexusOperationBatchOperations {
+          get { return standaloneNexusOperationBatchOperations_; }
+          set {
+            standaloneNexusOperationBatchOperations_ = value;
+          }
+        }
+
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public override bool Equals(object other) {
@@ -960,6 +977,7 @@ namespace Temporalio.Api.Namespace.V1 {
           if (StandaloneActivityStartDelay != other.StandaloneActivityStartDelay) return false;
           if (StandaloneActivityBatchOperations != other.StandaloneActivityBatchOperations) return false;
           if (StandaloneActivityOperatorCommands != other.StandaloneActivityOperatorCommands) return false;
+          if (StandaloneNexusOperationBatchOperations != other.StandaloneNexusOperationBatchOperations) return false;
           return Equals(_unknownFields, other._unknownFields);
         }
 
@@ -984,6 +1002,7 @@ namespace Temporalio.Api.Namespace.V1 {
           if (StandaloneActivityStartDelay != false) hash ^= StandaloneActivityStartDelay.GetHashCode();
           if (StandaloneActivityBatchOperations != false) hash ^= StandaloneActivityBatchOperations.GetHashCode();
           if (StandaloneActivityOperatorCommands != false) hash ^= StandaloneActivityOperatorCommands.GetHashCode();
+          if (StandaloneNexusOperationBatchOperations != false) hash ^= StandaloneNexusOperationBatchOperations.GetHashCode();
           if (_unknownFields != null) {
             hash ^= _unknownFields.GetHashCode();
           }
@@ -1070,6 +1089,10 @@ namespace Temporalio.Api.Namespace.V1 {
             output.WriteRawTag(136, 1);
             output.WriteBool(StandaloneActivityOperatorCommands);
           }
+          if (StandaloneNexusOperationBatchOperations != false) {
+            output.WriteRawTag(144, 1);
+            output.WriteBool(StandaloneNexusOperationBatchOperations);
+          }
           if (_unknownFields != null) {
             _unknownFields.WriteTo(output);
           }
@@ -1148,6 +1171,10 @@ namespace Temporalio.Api.Namespace.V1 {
             output.WriteRawTag(136, 1);
             output.WriteBool(StandaloneActivityOperatorCommands);
           }
+          if (StandaloneNexusOperationBatchOperations != false) {
+            output.WriteRawTag(144, 1);
+            output.WriteBool(StandaloneNexusOperationBatchOperations);
+          }
           if (_unknownFields != null) {
             _unknownFields.WriteTo(ref output);
           }
@@ -1207,6 +1234,9 @@ namespace Temporalio.Api.Namespace.V1 {
             size += 2 + 1;
           }
           if (StandaloneActivityOperatorCommands != false) {
+            size += 2 + 1;
+          }
+          if (StandaloneNexusOperationBatchOperations != false) {
             size += 2 + 1;
           }
           if (_unknownFields != null) {
@@ -1271,6 +1301,9 @@ namespace Temporalio.Api.Namespace.V1 {
           }
           if (other.StandaloneActivityOperatorCommands != false) {
             StandaloneActivityOperatorCommands = other.StandaloneActivityOperatorCommands;
+          }
+          if (other.StandaloneNexusOperationBatchOperations != false) {
+            StandaloneNexusOperationBatchOperations = other.StandaloneNexusOperationBatchOperations;
           }
           _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
         }
@@ -1355,6 +1388,10 @@ namespace Temporalio.Api.Namespace.V1 {
                 StandaloneActivityOperatorCommands = input.ReadBool();
                 break;
               }
+              case 144: {
+                StandaloneNexusOperationBatchOperations = input.ReadBool();
+                break;
+              }
             }
           }
         #endif
@@ -1436,6 +1473,10 @@ namespace Temporalio.Api.Namespace.V1 {
               }
               case 136: {
                 StandaloneActivityOperatorCommands = input.ReadBool();
+                break;
+              }
+              case 144: {
+                StandaloneNexusOperationBatchOperations = input.ReadBool();
                 break;
               }
             }

@@ -690,7 +690,7 @@ namespace Temporalio.Api.TaskQueue.V1 {
     private int targetPollers_;
     /// <summary>
     /// Number of pollers this worker is targeting for this task queue and task type.
-    /// 0 if unknown, such as a poller pool of fixed size.
+    /// 0 if the SDK does not report a target.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

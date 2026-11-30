@@ -22,8 +22,10 @@ public class NotificationTests
     public void OnCompleteRequest_Success_RoundTripsTypedResultAndContext()
     {
         var request = new OnCompleteRequest<OperationOutput, NotificationContext>(
-            new OnCompleteRequestResult<OperationOutput>.Success(new OperationOutput("finished")),
-            new NotificationContext("source"));
+            new OnCompleteRequestResult<OperationOutput>.Success(new OperationOutput("finished")))
+        {
+            SourceContext = new NotificationContext("source"),
+        };
 
         var payload = Converter.ToPayload(request);
         var proto = ProtoOnCompleteRequest.Parser.ParseFrom(payload.Data);
@@ -53,8 +55,10 @@ public class NotificationTests
                     "failed",
                     errorType: "OperationError",
                     nonRetryable: true,
-                    details: new object?[] { "diagnostic" })),
-            new NotificationContext("source"));
+                    details: new object?[] { "diagnostic" })))
+        {
+            SourceContext = new NotificationContext("source"),
+        };
 
         var payload = Converter.ToPayload(request);
         var proto = ProtoOnCompleteRequest.Parser.ParseFrom(payload.Data);
@@ -99,27 +103,29 @@ public class NotificationTests
     }
 
     [Fact]
-    public void OnCompleteRequest_MissingSourceContext_IsRejected()
+    public void OnCompleteRequest_MissingSourceContext_RoundTrips()
     {
         var proto = new ProtoOnCompleteRequest
         {
             Success = DataConverter.Default.PayloadConverter.ToPayload(new OperationOutput("finished")),
         };
 
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-        {
-            var payload = Converter.ToPayload(proto);
-            Converter.ToValue(payload, typeof(OnCompleteRequest<OperationOutput, NotificationContext>));
-        });
-        Assert.Equal("missing required field OnCompleteRequest.SourceContext", exception.Message);
+        var payload = Converter.ToPayload(proto);
+        var restored = Assert.IsType<OnCompleteRequest<OperationOutput, NotificationContext>>(
+            Converter.ToValue(payload, typeof(OnCompleteRequest<OperationOutput, NotificationContext>)));
+        Assert.Null(restored.SourceContext);
+        var roundTripped = ProtoOnCompleteRequest.Parser.ParseFrom(Converter.ToPayload(restored).Data);
+        Assert.Null(roundTripped.SourceContext);
     }
 
     [Fact]
     public async Task OnCompleteRequest_Success_EmbeddedPayloadsAreCodecVisited()
     {
         var request = new OnCompleteRequest<OperationOutput, NotificationContext>(
-            new OnCompleteRequestResult<OperationOutput>.Success(new OperationOutput("finished")),
-            new NotificationContext("source"));
+            new OnCompleteRequestResult<OperationOutput>.Success(new OperationOutput("finished")))
+        {
+            SourceContext = new NotificationContext("source"),
+        };
         var payload = Converter.ToPayload(request);
         var codec = new Base64PayloadCodec();
 
@@ -144,8 +150,10 @@ public class NotificationTests
         var request = new OnCompleteRequest<OperationOutput, NotificationContext>(
             new OnCompleteRequestResult<OperationOutput>.Failure(
                 new ApplicationFailureException(
-                    "failed", errorType: "OperationError", details: new object?[] { "diagnostic" })),
-            new NotificationContext("source"));
+                    "failed", errorType: "OperationError", details: new object?[] { "diagnostic" })))
+        {
+            SourceContext = new NotificationContext("source"),
+        };
         var payload = Converter.ToPayload(request);
         var codec = new Base64PayloadCodec();
 
