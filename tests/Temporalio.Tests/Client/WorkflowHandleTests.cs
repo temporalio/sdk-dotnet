@@ -3,6 +3,7 @@ namespace Temporalio.Tests.Client;
 using System;
 using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
+using Temporalio.Tests.Converters;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -232,14 +233,24 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.IsType<Exceptions.CanceledFailureException>(exc.InnerException);
     }
 
-    [Fact]
-    public async Task TerminateAsync_Simple_ThrowsProperException()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TerminateAsync_Simple_ThrowsProperException(bool useCodec)
     {
         // Start
         var arg = new KSWorkflowParams(new KSAction(Sleep: new(Millis: 50000)));
         var handle = await Client.StartWorkflowAsync(
             (IKitchenSinkWorkflow wf) => wf.RunAsync(arg),
             new(id: $"workflow-{Guid.NewGuid()}", taskQueue: Env.KitchenSinkWorkerTaskQueue));
+
+        if (useCodec)
+        {
+            var options = (TemporalClientOptions)Client.Options.Clone();
+            options.DataConverter = options.DataConverter with { PayloadCodec = new Base64PayloadCodec() };
+            var client = new TemporalClient(Client.Connection, options);
+            handle = client.GetWorkflowHandle<IKitchenSinkWorkflow, string>(handle.Id, runId: handle.ResultRunId);
+        }
 
         // Terminate
         await handle.TerminateAsync(
