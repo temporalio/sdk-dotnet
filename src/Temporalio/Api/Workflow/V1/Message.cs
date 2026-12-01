@@ -3861,6 +3861,9 @@ namespace Temporalio.Api.Workflow.V1 {
     /// <summary>Field number for the "last_started_time" field.</summary>
     public const int LastStartedTimeFieldNumber = 6;
     private global::Google.Protobuf.WellKnownTypes.Timestamp lastStartedTime_;
+    /// <summary>
+    /// Time the current attempt started, or the final attempt if the activity has closed; unset while waiting for a retry.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Google.Protobuf.WellKnownTypes.Timestamp LastStartedTime {
