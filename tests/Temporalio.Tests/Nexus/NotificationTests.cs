@@ -102,20 +102,41 @@ public class NotificationTests
         Assert.Equal("missing required field OnCompleteRequest.Result", exception.Message);
     }
 
-    [Fact]
-    public void OnCompleteRequest_MissingSourceContext_IsNull()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task OnCompleteRequest_WithoutSourceContext_RoundTrips(bool failure, bool useCodec)
     {
-        var proto = new ProtoOnCompleteRequest
+        OnCompleteRequestResult<OperationOutput> result = failure ?
+            new OnCompleteRequestResult<OperationOutput>.Failure(new ApplicationFailureException("failed")) :
+            new OnCompleteRequestResult<OperationOutput>.Success(new OperationOutput("finished"));
+        var request = new OnCompleteRequest<OperationOutput, NotificationContext>(result);
+        var payload = Converter.ToPayload(request);
+        Assert.Null(ProtoOnCompleteRequest.Parser.ParseFrom(payload.Data).SourceContext);
+
+        if (useCodec)
         {
-            Success = DataConverter.Default.PayloadConverter.ToPayload(new OperationOutput("finished")),
-        };
+            var codec = new Base64PayloadCodec();
+            await PayloadCodecHelper.EncodeAsync(codec, payload);
+            Assert.Null(ProtoOnCompleteRequest.Parser.ParseFrom(payload.Data).SourceContext);
+            await PayloadCodecHelper.DecodeAsync(codec, payload);
+        }
 
         var restored = Assert.IsType<OnCompleteRequest<OperationOutput, NotificationContext>>(
-            Converter.ToValue(
-                Converter.ToPayload(proto),
-                typeof(OnCompleteRequest<OperationOutput, NotificationContext>)));
-        Assert.IsType<OnCompleteRequestResult<OperationOutput>.Success>(restored.Result);
+            Converter.ToValue(payload, typeof(OnCompleteRequest<OperationOutput, NotificationContext>)));
         Assert.Null(restored.SourceContext);
+        if (failure)
+        {
+            var restoredFailure = Assert.IsType<OnCompleteRequestResult<OperationOutput>.Failure>(restored.Result);
+            Assert.Equal("failed", restoredFailure.Value.Message);
+        }
+        else
+        {
+            var success = Assert.IsType<OnCompleteRequestResult<OperationOutput>.Success>(restored.Result);
+            Assert.Equal(new OperationOutput("finished"), success.Value);
+        }
     }
 
     [Fact]
