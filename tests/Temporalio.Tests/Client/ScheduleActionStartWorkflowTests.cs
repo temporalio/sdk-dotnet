@@ -7,10 +7,19 @@ using Xunit;
 
 public class ScheduleActionStartWorkflowTests
 {
-    [Fact]
-    public async Task VersioningOverride_RoundTripsAcrossScheduleUpdate()
+    public static IEnumerable<object[]> VersioningOverrides() =>
+        new List<object[]>
+        {
+            new object[] { new VersioningOverride.Pinned(new("deployment", "build")) },
+            new object[] { new VersioningOverride.AutoUpgrade() },
+            new object[] { new VersioningOverride.OneTime(new("deployment", "build")) },
+        };
+
+    [Theory]
+    [MemberData(nameof(VersioningOverrides))]
+    public async Task VersioningOverride_RoundTripsAcrossScheduleUpdate(
+        VersioningOverride versioningOverride)
     {
-        var versioningOverride = new VersioningOverride.Pinned(new("deployment", "build"));
         var action = ScheduleActionStartWorkflow.Create(
             "SomeWorkflow",
             Array.Empty<object?>(),

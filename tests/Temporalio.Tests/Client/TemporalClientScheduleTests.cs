@@ -365,6 +365,28 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
     }
 
     [Fact]
+    public async Task CreateScheduleAsync_VersioningOverride_RoundTrips()
+    {
+        var handle = await CreateScheduleAsync(
+            $"schedule-{Guid.NewGuid()}",
+            new(
+                Action: ScheduleActionStartWorkflow.Create(
+                    "SomeWorkflow",
+                    Array.Empty<object?>(),
+                    new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}")
+                    {
+                        VersioningOverride = new VersioningOverride.AutoUpgrade(),
+                    }),
+                Spec: new())
+            {
+                State = new() { Paused = true },
+            });
+        var desc = await handle.DescribeAsync();
+        var descAction = Assert.IsType<ScheduleActionStartWorkflow>(desc.Schedule.Action);
+        Assert.Equal(new VersioningOverride.AutoUpgrade(), descAction.Options.VersioningOverride);
+    }
+
+    [Fact]
     public async Task CreateScheduleAsync_CalendarSpecDefaults_AreProper()
     {
         var arg = new KSWorkflowParams(new KSAction(Result: new("some result")));
