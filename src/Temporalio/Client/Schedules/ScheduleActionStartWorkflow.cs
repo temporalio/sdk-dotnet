@@ -128,6 +128,7 @@ namespace Temporalio.Client.Schedules
                     StaticSummary = staticSummary,
                     StaticDetails = staticDetails,
                     Priority = proto.Priority == null ? null : new(proto.Priority),
+                    VersioningOverride = Common.VersioningOverride.FromProto(proto.VersioningOverride),
                 },
                 Headers: headers)
             {
@@ -220,6 +221,7 @@ namespace Temporalio.Client.Schedules
                 UserMetadata = summary == null && details == null ? null :
                     new() { Summary = summary, Details = details },
                 Priority = Options.Priority?.ToProto(),
+                VersioningOverride = Options.VersioningOverride?.ToProto(),
             };
             if (Options.Memo != null && Options.Memo.Count > 0)
             {
