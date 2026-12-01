@@ -62,17 +62,17 @@ namespace Temporalio.Client
         /// <inheritdoc />
         public WorkflowHandle GetWorkflowHandle(
             string id, string? runId = null, string? firstExecutionRunId = null) =>
-            new(Client: this, Id: id, RunId: runId, FirstExecutionRunId: firstExecutionRunId);
+            new(Client: this, Id: id, RunId: runId, ResultRunId: runId, FirstExecutionRunId: firstExecutionRunId);
 
         /// <inheritdoc />
         public WorkflowHandle<TWorkflow> GetWorkflowHandle<TWorkflow>(
             string id, string? runId = null, string? firstExecutionRunId = null) =>
-            new(Client: this, Id: id, RunId: runId, FirstExecutionRunId: firstExecutionRunId);
+            new(Client: this, Id: id, RunId: runId, ResultRunId: runId, FirstExecutionRunId: firstExecutionRunId);
 
         /// <inheritdoc />
         public WorkflowHandle<TWorkflow, TResult> GetWorkflowHandle<TWorkflow, TResult>(
             string id, string? runId = null, string? firstExecutionRunId = null) =>
-            new(Client: this, Id: id, RunId: runId, FirstExecutionRunId: firstExecutionRunId);
+            new(Client: this, Id: id, RunId: runId, ResultRunId: runId, FirstExecutionRunId: firstExecutionRunId);
 
         /// <inheritdoc />
         public Task<WorkflowUpdateHandle> StartUpdateWithStartWorkflowAsync<TWorkflow>(
