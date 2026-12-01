@@ -45,6 +45,11 @@ public class SystemNexusTests : WorkflowEnvironmentTestBase
                 Assert.Contains("Started: start-value", events);
                 Assert.Contains("Signal: signal-one", events);
                 Assert.Contains("Signal: signal-two", events);
+                // The caller started the target without a task queue, so it must have inherited
+                // the caller's task queue.
+                Assert.Equal(
+                    worker.Options.TaskQueue,
+                    (await targetHandle.DescribeAsync()).RawDescription.ExecutionConfig.TaskQueue.Name);
 
                 var replayer = new WorkflowReplayer(
                     new WorkflowReplayerOptions().AddWorkflow<
@@ -233,11 +238,7 @@ public class SystemNexusTests : WorkflowEnvironmentTestBase
                     (SystemNexusSignalWithStartTargetWorkflow workflow) =>
                         workflow.RunAsync("start-value"),
                     workflow => workflow.SignalAsync("signal-one"),
-                    new(workflowId)
-                    {
-                        TaskQueue = taskQueue,
-                        IdConflictPolicy = WorkflowIdConflictPolicy.UseExisting,
-                    });
+                    new(workflowId) { IdConflictPolicy = WorkflowIdConflictPolicy.UseExisting });
 
             await Workflow.SignalWithStartWorkflowAsync(
                 (SystemNexusSignalWithStartTargetWorkflow workflow) =>
