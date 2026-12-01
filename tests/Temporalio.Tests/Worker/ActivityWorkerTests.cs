@@ -514,6 +514,38 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task BridgeWorker_CallsAfterFinalize_FailWithoutAborting()
+    {
+        // Core can stop tracking an activity (e.g. a local activity whose run was evicted) before
+        // lang finishes it, so a completion or heartbeat can reach the bridge after finalize.
+        // That used to unwrap a missing worker in a non-unwinding extern fn and abort the process.
+        [Activity]
+        static void Ignored() => throw new NotImplementedException();
+        using var worker = new TemporalWorker(
+            Client, new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddActivity(Ignored));
+        var bridgeWorker = worker.BridgeWorker;
+        bridgeWorker.InitiateShutdown();
+        Assert.Null(await bridgeWorker.PollActivityTaskAsync());
+        await bridgeWorker.FinalizeShutdownAsync();
+
+        var taskToken = Google.Protobuf.ByteString.CopyFromUtf8("late-task-token");
+        var completeErr = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => bridgeWorker.CompleteActivityTaskAsync(new()
+            {
+                TaskToken = taskToken,
+                Result = new() { Completed = new() },
+            }));
+        Assert.Contains("already been finalized", completeErr.Message);
+        var heartbeatErr = Assert.Throws<InvalidOperationException>(
+            () => bridgeWorker.RecordActivityHeartbeat(new() { TaskToken = taskToken }));
+        Assert.Contains("already been finalized", heartbeatErr.Message);
+        Assert.Null(await bridgeWorker.PollActivityTaskAsync());
+        var finalizeErr = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => bridgeWorker.FinalizeShutdownAsync());
+        Assert.Contains("already been finalized", finalizeErr.Message);
+    }
+
+    [Fact]
     public async Task ExecuteActivityAsync_ThrowsOperationCanceled_ReportsFailure()
     {
         // Just to confirm that a .NET cancelled exception when cancel is not requested is properly
