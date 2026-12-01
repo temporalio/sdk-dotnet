@@ -25,6 +25,32 @@ namespace Temporalio.Common
         }
 
         /// <summary>
+        /// Converts a protobuf message to a versioning override.
+        /// </summary>
+        /// <param name="versioningOverride">The proto representation.</param>
+        /// <returns>The versioning override, if present.</returns>
+        internal static VersioningOverride? FromProto(
+            Api.Workflow.V1.VersioningOverride? versioningOverride)
+        {
+            if (versioningOverride?.AutoUpgrade == true)
+            {
+                return new VersioningOverride.AutoUpgrade();
+            }
+            if (versioningOverride?.Pinned is { } pinned)
+            {
+                return new VersioningOverride.Pinned(
+                    WorkerDeploymentVersion.FromProto(pinned.Version),
+                    (VersioningOverride.PinnedOverrideBehavior)pinned.Behavior);
+            }
+            if (versioningOverride?.OneTime is { } oneTime)
+            {
+                return new VersioningOverride.OneTime(
+                    WorkerDeploymentVersion.FromProto(oneTime.TargetDeploymentVersion));
+            }
+            return null;
+        }
+
+        /// <summary>
         /// Converts this override to a protobuf message.
         /// </summary>
         /// <returns>The proto representation.</returns>
