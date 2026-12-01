@@ -40,6 +40,47 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task GetResultAsync_HandleWithRunId_ReturnsResultOfThatRun()
+    {
+        var id = $"workflow-{Guid.NewGuid()}";
+        var firstArg = new KSWorkflowParams(new KSAction(Result: new(Value: "first")));
+        var firstHandle = await Client.StartWorkflowAsync(
+            (IKitchenSinkWorkflow wf) => wf.RunAsync(firstArg),
+            new(id: id, taskQueue: Env.KitchenSinkWorkerTaskQueue));
+        Assert.Equal("first", await firstHandle.GetResultAsync());
+        var secondArg = new KSWorkflowParams(new KSAction(Result: new(Value: "second")));
+        await Client.ExecuteWorkflowAsync(
+            (IKitchenSinkWorkflow wf) => wf.RunAsync(secondArg),
+            new(id: id, taskQueue: Env.KitchenSinkWorkerTaskQueue));
+
+        var typedHandle = Client.GetWorkflowHandle<IKitchenSinkWorkflow, string>(id, runId: firstHandle.ResultRunId);
+        Assert.Equal(firstHandle.ResultRunId, typedHandle.ResultRunId);
+        Assert.Equal("first", await typedHandle.GetResultAsync());
+        Assert.Equal("first", await typedHandle.GetResultAsync(followRuns: false));
+        var untypedHandle = Client.GetWorkflowHandle(id, runId: firstHandle.ResultRunId);
+        Assert.Equal("first", await untypedHandle.GetResultAsync<string>());
+        Assert.Equal("second", await Client.GetWorkflowHandle(id).GetResultAsync<string>());
+    }
+
+    [Fact]
+    public async Task GetResultAsync_HandleWithRunIdOfContinuedRun_FollowsOnlyWhenAsked()
+    {
+        var arg = new KSWorkflowParams(
+            new KSAction(ContinueAsNew: new(WhileAboveZero: 1)));
+        var startHandle = await Client.StartWorkflowAsync(
+            (IKitchenSinkWorkflow wf) => wf.RunAsync(arg),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: Env.KitchenSinkWorkerTaskQueue));
+        await startHandle.GetResultAsync();
+
+        var handle = Client.GetWorkflowHandle<IKitchenSinkWorkflow, string>(
+            startHandle.Id, runId: startHandle.ResultRunId);
+        Assert.Equal(startHandle.ResultRunId, await handle.GetResultAsync());
+        var exc = await Assert.ThrowsAsync<Exceptions.WorkflowContinuedAsNewException>(
+            async () => await handle.GetResultAsync(followRuns: false));
+        Assert.NotEqual(startHandle.ResultRunId, exc.NewRunId);
+    }
+
+    [Fact]
     public async Task GetResultAsync_Failure_Throws()
     {
         var err = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(async () =>
