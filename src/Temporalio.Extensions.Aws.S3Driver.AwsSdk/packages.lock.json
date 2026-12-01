@@ -122,7 +122,7 @@
       "temporalio.extensions.aws.s3driver": {
         "type": "Project",
         "dependencies": {
-          "Temporalio": "[1.21.0, )"
+          "Temporalio": "[1.22.0, )"
         }
       },
       "Google.Protobuf": {
