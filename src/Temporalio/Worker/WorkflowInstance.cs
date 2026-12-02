@@ -2134,14 +2134,14 @@ namespace Temporalio.Worker
         }
 
         private Task<NexusWorkflowOperationHandle<TResult>> ScheduleSystemNexusOperationAsync<TResult>(
-            ScheduleSystemNexusOperationInput input) =>
+            string service, string operationName, object? request) =>
             rootOutbound.ScheduleNexusOperationAsync<TResult>(new(
-                Service: input.Service,
+                Service: service,
                 ClientOptions: new(SystemNexusPayloads.TemporalSystemEndpoint),
-                OperationName: input.Operation.Name,
-                Arg: input.Arg,
+                OperationName: operationName,
+                Arg: request,
                 Options: new(),
-                Headers: input.Headers));
+                Headers: null));
 
         /// <summary>
         /// Workflow inbound implementation.
