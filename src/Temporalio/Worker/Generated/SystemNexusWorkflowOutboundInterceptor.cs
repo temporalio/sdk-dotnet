@@ -54,14 +54,10 @@ namespace Temporalio.Worker
         internal partial class OutboundImpl
         {
             [GeneratedCode("nexgen", null)]
-            public override Task<NexusWorkflowOperationHandle<SignalWithStartWorkflowResponse>> SignalWithStartWorkflowAsync(SignalWithStartWorkflowRequest request) => instance.ScheduleSystemNexusOperationAsync<SignalWithStartWorkflowResponse>(new(
-                Service: "temporal.api.workflowservice.v1.WorkflowService",
-                Operation: new(
-                    "SignalWithStartWorkflowExecution",
-                    typeof(SignalWithStartWorkflowRequest),
-                    typeof(SignalWithStartWorkflowResponse)),
-                Arg: request,
-                Headers: null));
+            public override Task<NexusWorkflowOperationHandle<SignalWithStartWorkflowResponse>> SignalWithStartWorkflowAsync(SignalWithStartWorkflowRequest request) => instance.ScheduleSystemNexusOperationAsync<SignalWithStartWorkflowResponse>(
+                "temporal.api.workflowservice.v1.WorkflowService",
+                "SignalWithStartWorkflowExecution",
+                request);
 
         }
     }
