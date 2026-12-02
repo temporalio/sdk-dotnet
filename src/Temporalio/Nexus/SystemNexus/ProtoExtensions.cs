@@ -106,25 +106,8 @@ namespace Temporalio.Nexus.SystemNexus
             Temporalio.Common.SearchAttributeCollection.FromProto(value);
 
         internal static Temporalio.Common.VersioningOverride? FromVersioningOverrideProto(
-            ApiWorkflow.VersioningOverride versioningOverride)
-        {
-            if (versioningOverride.AutoUpgrade)
-            {
-                return new Temporalio.Common.VersioningOverride.AutoUpgrade();
-            }
-            if (versioningOverride.Pinned is { } pinned)
-            {
-                return new Temporalio.Common.VersioningOverride.Pinned(
-                    Temporalio.Common.WorkerDeploymentVersion.FromProto(pinned.Version),
-                    (Temporalio.Common.VersioningOverride.PinnedOverrideBehavior)pinned.Behavior);
-            }
-            if (versioningOverride.OneTime is { } oneTime)
-            {
-                return new Temporalio.Common.VersioningOverride.OneTime(
-                    Temporalio.Common.WorkerDeploymentVersion.FromProto(oneTime.TargetDeploymentVersion));
-            }
-            return null;
-        }
+            ApiWorkflow.VersioningOverride versioningOverride) =>
+            Temporalio.Common.VersioningOverride.FromProto(versioningOverride);
 
         private static ApiCommon.RetryPolicy ToRetryPolicy(Temporalio.Common.RetryPolicy policy)
         {

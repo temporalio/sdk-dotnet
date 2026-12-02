@@ -597,6 +597,12 @@ public class TracingInterceptorTests : WorkflowEnvironmentTestBase
             new(new TracingWorkflowAction[] { new(WaitUntilSignalCount: 1) }),
             async handle =>
             {
+                // Core evicts a workflow whose first task only rejects updates, and the replay
+                // that follows suppresses the run span, orphaning the completion span. Keep the
+                // rejection out of the first task.
+                await AssertMore.HasEventEventuallyAsync(
+                    handle, e => e.WorkflowTaskCompletedEventAttributes != null);
+
                 // Send update that fails validator then send finish signal
                 await Assert.ThrowsAsync<WorkflowUpdateFailedException>(() =>
                     handle.ExecuteUpdateAsync(wf => wf.UpdateValidatorFailureAsync("fail5")));
@@ -1218,7 +1224,7 @@ public class TracingInterceptorTests : WorkflowEnvironmentTestBase
             var handle = await Workflow.SignalWithStartWorkflowAsync(
                 (SignalWithStartHeaderTargetWorkflow workflow) => workflow.RunAsync(),
                 workflow => workflow.NotifyAsync(),
-                new(targetId, taskQueue));
+                new(targetId) { TaskQueue = taskQueue });
             return handle.Id;
         }
     }

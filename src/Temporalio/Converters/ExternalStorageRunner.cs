@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Google.Protobuf;
 using Temporalio.Api.Common.V1;
 using Temporalio.Exceptions;
 using Temporalio.Worker;
@@ -56,6 +57,9 @@ namespace Temporalio.Converters
             this.payloadCache = payloadCache;
         }
 
+        /// <inheritdoc />
+        public ExternalStorage? Storage => storage;
+
         /// <summary>
         /// Create a runner for the given configuration, or one that rejects references when it is
         /// null. The concurrency limits are not yet enforced, so a configured runner hands drivers
@@ -92,10 +96,10 @@ namespace Temporalio.Converters
             PayloadVisitors.VisitAsync(
                 message,
                 walk,
-                new PayloadVisitors.VisitOptions(
-                    async (payload, ct) => (await RetrieveAsync(new[] { payload }, metrics, ct)
+                new PayloadVisitors.VisitOptions<object?>(
+                    async (payload, _, ct) => (await RetrieveAsync(new[] { payload }, metrics, ct)
                         .ConfigureAwait(false)).Single(),
-                    (payloads, ct) => RetrieveAsync(payloads, metrics, ct))
+                    (payloads, _, ct) => RetrieveAsync(payloads, metrics, ct))
                 {
                     MaxConcurrency = storage.Concurrency.MaxOperationsPerMessage,
                     CancellationToken = cancellationToken,
@@ -105,17 +109,20 @@ namespace Temporalio.Converters
         public Task StoreAsync<T>(
             Action<T, PayloadVisitors.WalkEnv, PayloadVisitors.VisitState> walk,
             T message,
-            IStorageDriverTargetInfo? target,
+            IStorageDriverTargetInfo? initialTarget,
+            Func<IMessage, IStorageDriverTargetInfo?, IStorageDriverTargetInfo?>? deriveTarget,
             StorageOperationMetricsBuilder? metrics,
             CancellationToken cancellationToken) =>
             PayloadVisitors.VisitAsync(
                 message,
                 walk,
-                new PayloadVisitors.VisitOptions(
-                    async (payload, ct) => (await StoreAsync(new[] { payload }, target, metrics, ct)
+                new PayloadVisitors.VisitOptions<IStorageDriverTargetInfo?>(
+                    async (payload, target, ct) => (await StoreAsync(new[] { payload }, target, metrics, ct)
                         .ConfigureAwait(false)).Single(),
-                    (payloads, ct) => StoreAsync(payloads, target, metrics, ct))
+                    (payloads, target, ct) => StoreAsync(payloads, target, metrics, ct))
                 {
+                    InitialContext = initialTarget,
+                    DeriveContext = deriveTarget,
                     MaxConcurrency = storage.Concurrency.MaxOperationsPerMessage,
                     CancellationToken = cancellationToken,
                 });
@@ -469,6 +476,8 @@ namespace Temporalio.Converters
         {
             public static readonly UnconfiguredRunner Instance = new();
 
+            public ExternalStorage? Storage => null;
+
             public Task RetrieveAsync<T>(
                 Action<T, PayloadVisitors.WalkEnv, PayloadVisitors.VisitState> walk,
                 T message,
@@ -477,13 +486,13 @@ namespace Temporalio.Converters
                 PayloadVisitors.VisitAsync(
                     message,
                     walk,
-                    new PayloadVisitors.VisitOptions(
-                        (payload, _) =>
+                    new PayloadVisitors.VisitOptions<object?>(
+                        (payload, _, _) =>
                         {
                             RejectIfReference(payload);
                             return Task.FromResult(payload);
                         },
-                        (payloads, _) =>
+                        (payloads, _, _) =>
                         {
                             foreach (var payload in payloads)
                             {
@@ -512,7 +521,8 @@ namespace Temporalio.Converters
             public Task StoreAsync<T>(
                 Action<T, PayloadVisitors.WalkEnv, PayloadVisitors.VisitState> walk,
                 T message,
-                IStorageDriverTargetInfo? target,
+                IStorageDriverTargetInfo? initialTarget,
+                Func<IMessage, IStorageDriverTargetInfo?, IStorageDriverTargetInfo?>? deriveTarget,
                 StorageOperationMetricsBuilder? metrics,
                 CancellationToken cancellationToken) =>
                 Task.CompletedTask;

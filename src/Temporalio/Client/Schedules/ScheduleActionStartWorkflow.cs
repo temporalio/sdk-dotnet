@@ -127,6 +127,8 @@ namespace Temporalio.Client.Schedules
                         SearchAttributeCollection.FromProto(proto.SearchAttributes),
                     StaticSummary = staticSummary,
                     StaticDetails = staticDetails,
+                    Priority = proto.Priority == null ? null : new(proto.Priority),
+                    VersioningOverride = Common.VersioningOverride.FromProto(proto.VersioningOverride),
                 },
                 Headers: headers)
             {
@@ -218,6 +220,8 @@ namespace Temporalio.Client.Schedules
                 RetryPolicy = Options.RetryPolicy?.ToProto(),
                 UserMetadata = summary == null && details == null ? null :
                     new() { Summary = summary, Details = details },
+                Priority = Options.Priority?.ToProto(),
+                VersioningOverride = Options.VersioningOverride?.ToProto(),
             };
             if (Options.Memo != null && Options.Memo.Count > 0)
             {

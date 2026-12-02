@@ -162,7 +162,16 @@ namespace Temporalio.Client
                             InboundFailureDetails? details = null;
                             if (termAttr.Details != null && termAttr.Details.Payloads_.Count > 0)
                             {
-                                details = new(dataConverter.PayloadConverter, termAttr.Details.Payloads_);
+                                // The client encodes termination details in workflow context,
+                                // even for Nexus-started workflows.
+                                var payloads = await ExternalStorageContext.For(dataConverter).Runner.RetrieveAsync(
+                                    termAttr.Details.Payloads_, metrics: null, cancellationToken: default)
+                                    .ConfigureAwait(false);
+                                if (dataConverter.PayloadCodec is { } codec)
+                                {
+                                    payloads = await codec.DecodeAsync(payloads).ConfigureAwait(false);
+                                }
+                                details = new(dataConverter.PayloadConverter, payloads);
                             }
                             throw new WorkflowFailedException(new TerminatedFailureException(
                                 new() { Message = message, TerminatedFailureInfo = new() },

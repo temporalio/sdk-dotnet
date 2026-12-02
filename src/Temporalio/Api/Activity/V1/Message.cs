@@ -1326,7 +1326,7 @@ namespace Temporalio.Api.Activity.V1 {
     public const int LastStartedTimeFieldNumber = 14;
     private global::Google.Protobuf.WellKnownTypes.Timestamp lastStartedTime_;
     /// <summary>
-    /// Time the last attempt was started.
+    /// Time the current attempt started, or the final attempt if the activity has closed; unset while waiting for a retry.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
