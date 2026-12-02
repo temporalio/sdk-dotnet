@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Temporalio.Converters;
+using Temporalio.Runtime;
 
 namespace Temporalio.Client
 {
@@ -20,6 +22,10 @@ namespace Temporalio.Client
         /// </summary>
         /// <param name="connection">Connection for this client.</param>
         /// <param name="options">Options for this client.</param>
+        /// <exception cref="ArgumentException">
+        /// If both <see cref="TemporalClientOptions.PayloadCache" /> and
+        /// <see cref="TemporalClientOptions.DisablePayloadCache" /> are set.
+        /// </exception>
         public TemporalClient(ITemporalConnection connection, TemporalClientOptions options)
         {
             options = (TemporalClientOptions)options.Clone();
@@ -31,7 +37,18 @@ namespace Temporalio.Client
                 }
             }
 
-            options.DataConverter = TemporalTransferTypePayloadConverter.Wrap(options.DataConverter);
+            if (options.PayloadCache != null && options.DisablePayloadCache)
+            {
+                throw new ArgumentException(
+                    "PayloadCache and DisablePayloadCache cannot both be set.", nameof(options));
+            }
+
+            var payloadCache = options.PayloadCache == null ? null : new MetricsPayloadCache(
+                options.PayloadCache,
+                new(() => (connection.Options.Runtime ?? TemporalRuntime.Default).Runtime),
+                new Dictionary<string, object>() { { "namespace", options.Namespace } });
+            options.DataConverter = TemporalTransferTypePayloadConverter.Wrap(options.DataConverter)
+                .WithPayloadCache(payloadCache);
             Connection = connection;
             Options = options;
             OutboundInterceptor = NewOutboundInterceptor(impl => impl);

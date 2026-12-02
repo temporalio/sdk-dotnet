@@ -49,7 +49,9 @@ namespace Temporalio.Worker
             this.onEviction = onEviction;
             logger = options.LoggerFactory.CreateLogger<WorkflowWorker>();
             externalStorage = ExternalStorageRunner.Create(
-                options.DataConverter.ExternalStorage, options.Namespace);
+                options.DataConverter.ExternalStorage,
+                options.Namespace,
+                options.DataConverter.PayloadCache);
             foreach (var defn in options.Workflows)
             {
                 if (!defn.Instantiable)

@@ -56,8 +56,9 @@ namespace Temporalio.Worker
         {
             this.worker = worker;
             logger = worker.LoggerFactory.CreateLogger<NexusWorker>();
+            var dataConverter = worker.DataConverter;
             externalStorage = ExternalStorageRunner.Create(
-                worker.Client.Options.DataConverter.ExternalStorage, worker.Client.Options.Namespace);
+                dataConverter.ExternalStorage, worker.Client.Options.Namespace, dataConverter.PayloadCache);
 
             // Create middleware from interceptors
             var middleware = Array.Empty<IOperationMiddleware>();
@@ -68,8 +69,7 @@ namespace Temporalio.Worker
 
             handler = new Handler(
                 worker.Options.NexusServices,
-                new NexusPayloadSerializer(
-                    worker.Client.Options.DataConverter, worker.Client.Options.Namespace),
+                new NexusPayloadSerializer(dataConverter, worker.Client.Options.Namespace),
                 middleware);
         }
 
@@ -286,7 +286,7 @@ namespace Temporalio.Worker
                     ? new CanceledFailureException(e.Message, e.InnerException)
                     : new ApplicationFailureException(
                         e.Message, e.InnerException, "OperationError", nonRetryable: true);
-                var failureConverter = worker.Client.Options.DataConverter
+                var failureConverter = worker.DataConverter
                     .WithSerializationContext(executionContext.SerializationContext);
                 var opFailure = await failureConverter.ToFailureAsync(
                     convertedException,
@@ -391,7 +391,7 @@ namespace Temporalio.Worker
             {
                 logger.LogWarning(e, "Completing Nexus {OperationType} task as failed", task.Request.VariantCase);
                 var handlerException = e as HandlerException ?? ConvertToHandlerException(e);
-                var dataConverter = worker.Client.Options.DataConverter;
+                var dataConverter = worker.DataConverter;
                 if (serializationContext is { } failureContext)
                 {
                     dataConverter = dataConverter.WithSerializationContext(failureContext);

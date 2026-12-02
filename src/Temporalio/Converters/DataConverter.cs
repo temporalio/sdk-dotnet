@@ -27,6 +27,20 @@ namespace Temporalio.Converters
         /// </remarks>
         public ExternalStorage? ExternalStorage { get; init; }
 
+        /// <summary>
+        /// Gets the payload cache, or null to not cache. External Storage is currently the only
+        /// user of the cache.
+        /// </summary>
+        internal IPayloadCache? PayloadCache { get; init; }
+
+        /// <summary>
+        /// Get this converter with the given payload cache.
+        /// </summary>
+        /// <param name="cache">Payload cache, or null to not cache.</param>
+        /// <returns>This converter if it already has the cache, otherwise a copy with it.</returns>
+        internal DataConverter WithPayloadCache(IPayloadCache? cache) =>
+            ReferenceEquals(PayloadCache, cache) ? this : this with { PayloadCache = cache };
+
         /// <inheritdoc/>
         public virtual DataConverter WithSerializationContext(ISerializationContext context)
         {

@@ -26,6 +26,7 @@ namespace Temporalio.Converters
         private readonly string? @namespace;
         private readonly IStorageDriverLimiter<Payload> storeLimiter;
         private readonly IStorageDriverLimiter<StorageDriverClaim> retrieveLimiter;
+        private readonly IPayloadCache? payloadCache;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExternalStorageRunner"/> class.
@@ -38,16 +39,21 @@ namespace Temporalio.Converters
         /// <param name="retrieveLimiter">
         /// Limiter the retrieve contexts carry for drivers to use.
         /// </param>
+        /// <param name="payloadCache">
+        /// Cache for stored and retrieved payloads, or null to not cache.
+        /// </param>
         public ExternalStorageRunner(
             ExternalStorage storage,
             string? @namespace,
             IStorageDriverLimiter<Payload> storeLimiter,
-            IStorageDriverLimiter<StorageDriverClaim> retrieveLimiter)
+            IStorageDriverLimiter<StorageDriverClaim> retrieveLimiter,
+            IPayloadCache? payloadCache)
         {
             this.storage = storage;
             this.@namespace = @namespace;
             this.storeLimiter = storeLimiter;
             this.retrieveLimiter = retrieveLimiter;
+            this.payloadCache = payloadCache;
         }
 
         /// <summary>
@@ -62,15 +68,20 @@ namespace Temporalio.Converters
         /// <param name="namespace">
         /// Namespace of the client or worker storing through this runner, or null when not known.
         /// </param>
+        /// <param name="payloadCache">
+        /// Cache for stored and retrieved payloads, or null to not cache.
+        /// </param>
         /// <returns>A runner over the given storage, never null.</returns>
-        public static IExternalStorageRunner Create(ExternalStorage? storage, string? @namespace) =>
+        public static IExternalStorageRunner Create(
+            ExternalStorage? storage, string? @namespace, IPayloadCache? payloadCache) =>
             storage is null
                 ? UnconfiguredRunner.Instance
                 : new ExternalStorageRunner(
                     storage,
                     @namespace,
                     UnboundedStorageDriverLimiter<Payload>.Instance,
-                    UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance);
+                    UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance,
+                    payloadCache);
 
         /// <inheritdoc />
         public Task RetrieveAsync<T>(
@@ -206,6 +217,13 @@ namespace Temporalio.Converters
                         result[item.Index] = ExternalStorageReferences.CreateReferencePayload(
                             group.Driver.Name, claim.ClaimData, item.Size);
                     }
+                    if (payloadCache is not null)
+                    {
+                        await Task.WhenAll(toStore.Zip(claims, (payload, claim) => CacheSetAsync(
+                            PayloadCacheKey.Create(group.Driver.Name, claim.ClaimData),
+                            payload,
+                            token))).ConfigureAwait(false);
+                    }
                     metrics?.Record(
                         group.Driver.Name,
                         group.Items.Count,
@@ -258,7 +276,7 @@ namespace Temporalio.Converters
             }
 
             // Resolve every driver first, so an unregistered name fails before any request is made.
-            var work = new List<(IStorageDriver Driver, List<(int Index, StorageDriverClaim Claim)> Items)>();
+            var work = new List<RetrieveGroup>();
             foreach (var group in groups)
             {
                 var driver = storage.GetDriver(group.Key) ??
@@ -266,7 +284,17 @@ namespace Temporalio.Converters
                         "External storage reference names a driver that is not registered: " +
                         $"'{group.Key}'.",
                         inner: null);
-                work.Add((driver, group.Value));
+                work.Add(new(driver, group.Value));
+            }
+
+            if (payloadCache is not null)
+            {
+                work = await RetrieveFromCacheAsync(work, result, cancellationToken)
+                    .ConfigureAwait(false);
+                if (work.Count == 0)
+                {
+                    return result;
+                }
             }
 
             var context = new StorageDriverRetrieveContext { Limiter = retrieveLimiter };
@@ -302,6 +330,13 @@ namespace Temporalio.Converters
                         // the driver may still hold or have returned for another claim.
                         result[item.Index] = payload.Clone();
                         totalSizeBytes += payload.CalculateSize();
+                    }
+                    if (payloadCache is not null)
+                    {
+                        await Task.WhenAll(entry.Items.Zip(retrieved, (item, payload) => CacheSetAsync(
+                            PayloadCacheKey.Create(entry.Driver.Name, item.Claim.ClaimData),
+                            payload,
+                            token))).ConfigureAwait(false);
                     }
                     metrics?.Record(
                         entry.Driver.Name,
@@ -359,6 +394,75 @@ namespace Temporalio.Converters
                 }
             }
         }
+
+        /// <summary>
+        /// Fill every cached payload into the result and return the work left for the drivers.
+        /// </summary>
+        /// <param name="work">Claims to retrieve, grouped by driver.</param>
+        /// <param name="result">Payloads being retrieved into, by position.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The claims that missed the cache, grouped by driver, without empty groups.</returns>
+        private async Task<List<RetrieveGroup>> RetrieveFromCacheAsync(
+            List<RetrieveGroup> work, Payload[] result, CancellationToken cancellationToken)
+        {
+            var lookups = work
+                .Select(entry => Task.WhenAll(entry.Items.Select(item => CacheGetAsync(
+                    PayloadCacheKey.Create(entry.Driver.Name, item.Claim.ClaimData),
+                    cancellationToken))))
+                .ToList();
+            var cached = await Task.WhenAll(lookups).ConfigureAwait(false);
+            var missed = new List<RetrieveGroup>();
+            foreach (var (entry, payloads) in work.Zip(cached, (e, p) => (e, p)))
+            {
+                var missedItems = new List<(int Index, StorageDriverClaim Claim)>();
+                foreach (var (item, payload) in entry.Items.Zip(payloads, (i, p) => (i, p)))
+                {
+                    if (payload is null)
+                    {
+                        missedItems.Add(item);
+                    }
+                    else
+                    {
+                        result[item.Index] = payload;
+                    }
+                }
+                if (missedItems.Count > 0)
+                {
+                    missed.Add(new(entry.Driver, missedItems));
+                }
+            }
+            return missed;
+        }
+
+        private async Task<Payload?> CacheGetAsync(string key, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var payload = await payloadCache!.GetAsync(key, cancellationToken)
+                    .ConfigureAwait(false);
+                return payload?.Clone();
+            }
+            catch (Exception e) when (!IsExpectedCancellation(e, cancellationToken))
+            {
+                return null;
+            }
+        }
+
+        private async Task CacheSetAsync(
+            string key, Payload payload, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await payloadCache!.SetAsync(key, payload.Clone(), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception e) when (!IsExpectedCancellation(e, cancellationToken))
+            {
+            }
+        }
+
+        private sealed record RetrieveGroup(
+            IStorageDriver Driver, List<(int Index, StorageDriverClaim Claim)> Items);
 
         // Rejects references when no external storage is configured, since nothing can retrieve them.
         private sealed class UnconfiguredRunner : IExternalStorageRunner

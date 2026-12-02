@@ -22,6 +22,7 @@ namespace Temporalio.Worker
         private readonly WorkflowWorker? workflowWorker;
         private readonly NexusWorker? nexusWorker;
         private readonly IReadOnlyCollection<ITemporalWorkerPlugin> plugins;
+        private readonly IPayloadCache? payloadCache;
         private IWorkerClient client;
         private int started;
         private Disposer? disposer;
@@ -80,6 +81,19 @@ namespace Temporalio.Worker
 
                 MetricMeter = MetricMeterBridge.LazyFromRuntime(BridgeWorker.Runtime);
 
+                if (client.Options.PayloadCache != null)
+                {
+                    var runtime = BridgeWorker.Runtime;
+                    payloadCache = new MetricsPayloadCache(
+                        client.Options.PayloadCache,
+                        new(() => runtime),
+                        new Dictionary<string, object>()
+                        {
+                            { "namespace", client.Options.Namespace },
+                            { "task_queue", options.TaskQueue! },
+                        });
+                }
+
                 // Interceptors are the client interceptors that implement IWorkerInterceptor followed
                 // by the explicitly provided ones in options.
                 var interceptors = client.Options.Interceptors?.OfType<IWorkerInterceptor>() ??
@@ -111,7 +125,7 @@ namespace Temporalio.Worker
                         Namespace: client.Options.Namespace,
                         TaskQueue: options.TaskQueue!,
                         Workflows: options.Workflows,
-                        DataConverter: client.Options.DataConverter,
+                        DataConverter: DataConverter,
                         Interceptors: Interceptors,
                         LoggerFactory: loggerFactory,
                         WorkflowInstanceFactory: options.WorkflowInstanceFactory,
@@ -175,6 +189,10 @@ namespace Temporalio.Worker
         /// When setting this value, the previous client will no longer apply for eager workflow
         /// start. This new client will now be registered with this worker for eager workflow start.
         /// </remarks>
+        /// <remarks>
+        /// The payload cache is fixed when the worker is created. The worker keeps using the cache
+        /// of the client it was created with, not the cache of a client set here.
+        /// </remarks>
         public IWorkerClient Client
         {
             get
@@ -220,6 +238,13 @@ namespace Temporalio.Worker
         /// Gets the lazy metric meter.
         /// </summary>
         internal Lazy<MetricMeter> MetricMeter { get; }
+
+        /// <summary>
+        /// Gets the client's data converter with this worker's payload cache, which records cache
+        /// metrics for the worker's own tasks.
+        /// </summary>
+        internal DataConverter DataConverter =>
+            Client.Options.DataConverter.WithPayloadCache(payloadCache);
 
         /// <summary>
         /// Run this worker until failure or cancelled.
