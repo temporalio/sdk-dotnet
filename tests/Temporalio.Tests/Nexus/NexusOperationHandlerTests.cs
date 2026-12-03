@@ -109,7 +109,7 @@ public class NexusOperationHandlerTests
     private static NexusOperationExecutionContext MakeExecContext(string ns) =>
         new(
             handlerContext: new OperationStartContext("svc", "op", default, "req"),
-            info: new NexusOperationInfo(ns, "my-tq", "my-endpoint"),
+            info: new NexusOperationInfo(ns, "my-tq", "my-endpoint", "svc", "op", "req", default),
             logger: NullLogger.Instance,
             runtimeMetricMeter: new Lazy<MetricMeter>(
                 () => throw new InvalidOperationException("metric meter not needed")),

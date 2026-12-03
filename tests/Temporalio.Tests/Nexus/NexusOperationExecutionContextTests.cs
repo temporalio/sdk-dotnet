@@ -90,7 +90,7 @@ public class NexusOperationExecutionContextTests
             RequestId: Guid.NewGuid().ToString());
         return new NexusOperationExecutionContext(
             handlerContext: handlerContext,
-            info: new("ns", "tq", "endpoint"),
+            info: new("ns", "tq", "endpoint", "svc", "op", handlerContext.RequestId, CancellationToken.None),
             logger: NullLogger.Instance,
             runtimeMetricMeter: new Lazy<MetricMeter>(
                 () => throw new InvalidOperationException("metric meter not expected in test")),
