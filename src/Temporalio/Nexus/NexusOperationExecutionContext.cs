@@ -76,15 +76,6 @@ namespace Temporalio.Nexus
         public NexusOperationInfo Info { get; private init; }
 
         /// <summary>
-        /// Gets the token that signals cancellation of the current handler invocation.
-        /// </summary>
-        /// <remarks>
-        /// Use this token to stop work within the current start or cancel handler. A request to
-        /// cancel the Nexus operation itself is delivered separately to the cancel handler.
-        /// </remarks>
-        public CancellationToken CancellationToken => HandlerContext.CancellationToken;
-
-        /// <summary>
         /// Gets the logger scoped to this operation.
         /// </summary>
         public ILogger Logger { get; private init; }

@@ -447,6 +447,7 @@ namespace Temporalio.Worker
                     Service = handlerContext.Service,
                     Operation = handlerContext.Operation,
                     RequestId = requestId,
+                    CancellationToken = handlerContext.CancellationToken,
                 },
                 logger: worker.LoggerFactory.CreateLogger($"Temporalio.Nexus:{handlerContext.Operation}"),
                 runtimeMetricMeter: worker.MetricMeter,

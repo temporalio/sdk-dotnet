@@ -11,7 +11,8 @@ namespace Temporalio.Nexus
     /// </summary>
     /// <remarks>
     /// <para>WARNING: Temporal operation handlers are experimental.</para>
-    /// <para>Use <see cref="NexusOperationExecutionContext.Current"/> for invocation info and
+    /// <para>Use <see cref="NexusOperationExecutionContext.Info"/> on
+    /// <see cref="NexusOperationExecutionContext.Current"/> for invocation info and
     /// cancellation.</para>
     /// <para>Usage example — starting a workflow from a Nexus operation:</para>
     /// <code>

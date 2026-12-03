@@ -1,3 +1,5 @@
+using System.Threading;
+
 namespace Temporalio.Nexus
 {
     /// <summary>
@@ -26,5 +28,14 @@ namespace Temporalio.Nexus
         /// This is null for a cancel request.
         /// </summary>
         public string? RequestId { get; init; }
+
+        /// <summary>
+        /// Gets the token that signals cancellation of the current handler invocation.
+        /// </summary>
+        /// <remarks>
+        /// Use this token to stop work within the current start or cancel handler. A request to
+        /// cancel the Nexus operation itself is delivered separately to the cancel handler.
+        /// </remarks>
+        public CancellationToken CancellationToken { get; init; }
     }
 }
