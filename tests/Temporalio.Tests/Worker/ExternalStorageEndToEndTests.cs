@@ -510,6 +510,9 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
 
         try
         {
+            var created = (await DescribeRawAsync(handle)).UserMetadata;
+            AssertReference(created.Summary);
+            AssertReference(created.Details);
             var storedOnCreate = driver.StoreCount;
 
             await handle.UpdateAsync(input =>
@@ -520,6 +523,9 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 return new(input.Description.Schedule);
             });
             Assert.Equal(storedOnCreate, driver.StoreCount);
+            var unchanged = (await DescribeRawAsync(handle)).UserMetadata;
+            Assert.Equal(created.Summary, unchanged.Summary);
+            Assert.Equal(created.Details, unchanged.Details);
 
             await handle.UpdateAsync(input =>
             {
@@ -529,12 +535,123 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 return new(input.Description.Schedule);
             });
             Assert.Equal(storedOnCreate + 1, driver.StoreCount);
+            var summaryChanged = (await DescribeRawAsync(handle)).UserMetadata;
+            AssertReference(summaryChanged.Summary);
+            Assert.NotEqual(created.Summary, summaryChanged.Summary);
+            Assert.Equal(created.Details, summaryChanged.Details);
 
             var updated = Assert.IsType<ScheduleActionStartWorkflow>(
                 (await handle.DescribeAsync()).Schedule.Action);
             Assert.Equal("new summary", updated.Options.StaticSummary);
             Assert.Equal("details", updated.Options.StaticDetails);
             Assert.Equal(TimeSpan.FromMinutes(7), updated.Options.TaskTimeout);
+        }
+        finally
+        {
+            await handle.DeleteAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ScheduleUpdate_StoresUnchangedInlineSummaryAndDetails()
+    {
+        // Created without storage, so the summary and details are described inline.
+        var action = ScheduleActionStartWorkflow.Create(
+            "ResultWorkflow",
+            new object?[] { "hi" },
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}")
+            {
+                StaticSummary = "summary",
+                StaticDetails = "details",
+            });
+        var handle = await Client.CreateScheduleAsync(
+            $"schedule-{Guid.NewGuid()}",
+            new(Action: action, Spec: new() { Calendars = new List<ScheduleCalendarSpec> { new() } })
+            {
+                State = new() { Paused = true },
+            });
+
+        try
+        {
+            var created = (await DescribeRawAsync(handle)).UserMetadata;
+            AssertInline(created.Summary);
+            AssertInline(created.Details);
+
+            var client = ClientWithExternalStorage();
+            await client.GetScheduleHandle(handle.Id).UpdateAsync(input =>
+            {
+                var described = Assert.IsType<ScheduleActionStartWorkflow>(
+                    input.Description.Schedule.Action);
+                described.Options.TaskTimeout = TimeSpan.FromMinutes(7);
+                return new(input.Description.Schedule);
+            });
+
+            var updated = (await DescribeRawAsync(handle)).UserMetadata;
+            AssertReference(updated.Summary);
+            AssertReference(updated.Details);
+        }
+        finally
+        {
+            await handle.DeleteAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ScheduleUpdate_EncodesSummaryAndDetailsAgainForNewWorkflowId()
+    {
+        var driver = new InMemoryStorageDriver("mem");
+        var client = ClientWith(DataConverter.Default with
+        {
+            PayloadCodec = new WorkflowIdCodec(),
+            ExternalStorage = new ExternalStorage(driver)
+            {
+                PayloadSizeThreshold = 1,
+            },
+        });
+        var action = ScheduleActionStartWorkflow.Create(
+            "ResultWorkflow",
+            new object?[] { "hi" },
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}")
+            {
+                StaticSummary = "summary",
+                StaticDetails = "details",
+            });
+        var handle = await client.CreateScheduleAsync(
+            $"schedule-{Guid.NewGuid()}",
+            new(Action: action, Spec: new() { Calendars = new List<ScheduleCalendarSpec> { new() } })
+            {
+                State = new() { Paused = true },
+            });
+
+        try
+        {
+            var before = await DescribeRawAsync(handle);
+            AssertReference(before.UserMetadata.Summary);
+            AssertReference(before.UserMetadata.Details);
+            var storedOnCreate = driver.StoreCount;
+
+            var newId = $"workflow-{Guid.NewGuid()}";
+            await handle.UpdateAsync(input =>
+            {
+                var described = Assert.IsType<ScheduleActionStartWorkflow>(
+                    input.Description.Schedule.Action);
+                described.Options.Id = newId;
+                return new(input.Description.Schedule);
+            });
+            Assert.Equal(storedOnCreate + 2, driver.StoreCount);
+
+            var after = await DescribeRawAsync(handle);
+            Assert.Equal(newId, after.WorkflowId);
+            AssertReference(after.UserMetadata.Summary);
+            AssertReference(after.UserMetadata.Details);
+            Assert.NotEqual(before.UserMetadata.Summary, after.UserMetadata.Summary);
+            Assert.NotEqual(before.UserMetadata.Details, after.UserMetadata.Details);
+
+            var updated = Assert.IsType<ScheduleActionStartWorkflow>(
+                (await handle.DescribeAsync()).Schedule.Action);
+            Assert.Equal(newId, updated.Options.Id);
+            Assert.Equal("summary", updated.Options.StaticSummary);
+            Assert.Equal("details", updated.Options.StaticDetails);
         }
         finally
         {
@@ -558,6 +675,17 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
 
         throw new InvalidOperationException("No matching history event found.");
     }
+
+    private static async Task<Temporalio.Api.Workflow.V1.NewWorkflowExecutionInfo> DescribeRawAsync(
+        ScheduleHandle handle) =>
+        (await handle.Client.WorkflowService.DescribeScheduleAsync(new()
+        {
+            Namespace = handle.Client.Options.Namespace,
+            ScheduleId = handle.Id,
+        })).Schedule.Action.StartWorkflow;
+
+    private static void AssertInline(Payload payload) =>
+        Assert.False(ExternalStorageReferences.NeedsRetrieval(payload));
 
     private static void AssertReference(Payloads payloads) =>
         Assert.True(ExternalStorageReferences.IsPlainReference(Assert.Single(payloads.Payloads_)));
@@ -654,5 +782,42 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyCollection<Payload>>(
                 claims.Select(c => stored[c.ClaimData["key"]]).ToList());
+    }
+
+    // Refuses to decode a payload encoded for another workflow ID, like a codec that signs with it.
+    private sealed class WorkflowIdCodec : IPayloadCodec, IWithSerializationContext<IPayloadCodec>
+    {
+        private const string Key = "workflow-id";
+        private readonly string? workflowId;
+
+        public WorkflowIdCodec(string? workflowId = null) => this.workflowId = workflowId;
+
+        public IPayloadCodec WithSerializationContext(ISerializationContext context) =>
+            new WorkflowIdCodec((context as ISerializationContext.Workflow)?.WorkflowId);
+
+        public Task<IReadOnlyCollection<Payload>> EncodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            Task.FromResult<IReadOnlyCollection<Payload>>(payloads.Select(p =>
+            {
+                var encoded = p.Clone();
+                encoded.Metadata[Key] = Google.Protobuf.ByteString.CopyFromUtf8(workflowId ?? string.Empty);
+                return encoded;
+            }).ToList());
+
+        public Task<IReadOnlyCollection<Payload>> DecodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            Task.FromResult<IReadOnlyCollection<Payload>>(payloads.Select(p =>
+            {
+                if (!p.Metadata.TryGetValue(Key, out var encodedFor))
+                {
+                    return p;
+                }
+                if (encodedFor.ToStringUtf8() != (workflowId ?? string.Empty))
+                {
+                    throw new InvalidOperationException(
+                        $"Payload encoded for workflow {encodedFor.ToStringUtf8()}, decoded for {workflowId}");
+                }
+                var decoded = p.Clone();
+                decoded.Metadata.Remove(Key);
+                return decoded;
+            }).ToList());
     }
 }
