@@ -2421,14 +2421,19 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             }));
         var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
 
-        var failure = await Assert.ThrowsAsync<WorkflowFailedException>(() =>
-            RunInWorkflowAsync(workerOptions, () =>
-                Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).ExecuteNexusOperationAsync(
-                    svc => svc.DoSomething("wait"),
-                    new() { ScheduleToCloseTimeout = TimeSpan.FromSeconds(4) })));
-        Assert.IsType<TimeoutFailureException>(
-            Assert.IsType<NexusOperationFailureException>(failure.InnerException).InnerException);
-        Assert.True((await observedCancellation.Task.WaitAsync(TimeSpan.FromSeconds(5))).IsCancellationRequested);
+        await RunInWorkflowAsync(
+            workerOptions,
+            () => Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).ExecuteNexusOperationAsync(
+                svc => svc.DoSomething("wait"),
+                new() { ScheduleToCloseTimeout = TimeSpan.FromSeconds(4) }),
+            checkResultFunc: async handle =>
+            {
+                var failure = await Assert.ThrowsAsync<WorkflowFailedException>(() => handle.GetResultAsync());
+                Assert.IsType<TimeoutFailureException>(
+                    Assert.IsType<NexusOperationFailureException>(failure.InnerException).InnerException);
+                // Worker shutdown also cancels the token, so observe it before the worker stops.
+                Assert.True((await observedCancellation.Task.WaitAsync(TimeSpan.FromSeconds(5))).IsCancellationRequested);
+            });
     }
 
     [Fact]
