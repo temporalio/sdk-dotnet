@@ -1,0 +1,1 @@
+**Experimental**: The client now offloads header payloads through external storage, so large headers no longer push start, signal, query, update or standalone activity requests past the server's size limits.
