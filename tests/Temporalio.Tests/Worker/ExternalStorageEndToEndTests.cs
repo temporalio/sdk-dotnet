@@ -63,6 +63,24 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     }
 
     [Workflow]
+    public class HeadersWorkflow
+    {
+        private bool finished;
+
+        [WorkflowRun]
+        public Task RunAsync() => Workflow.WaitConditionAsync(() => finished);
+
+        [WorkflowSignal]
+        public async Task FinishAsync() => finished = true;
+
+        [WorkflowQuery]
+        public string Query() => "query";
+
+        [WorkflowUpdate]
+        public async Task<string> UpdateAsync() => "update";
+    }
+
+    [Workflow]
     public class EncodedReferencesWorkflow
     {
         private string? signaled;
@@ -440,6 +458,80 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task ClientHeaders_AreStoredAsEncodedReferencesAndRead()
+    {
+        var driver = new InMemoryStorageDriver("mem");
+        var converter = EncodingConverter(driver, encodeReferences: true);
+        var inbound = new ConcurrentQueue<(string InOp, string OutOp)>();
+        var options = (TemporalClientOptions)Client.Options.Clone();
+        options.DataConverter = converter;
+        options.Interceptors = new[]
+        {
+            new HeaderCallbackInterceptor
+            {
+                OnOutbound = name => new Dictionary<string, Payload>
+                {
+                    ["operation"] = DataConverter.Default.PayloadConverter.ToPayload(name),
+                },
+                OnInbound = (name, headers) => inbound.Enqueue(
+                    (name, DataConverter.Default.PayloadConverter.ToValue<string>(
+                        headers!["operation"]))),
+            },
+        };
+        var client = new TemporalClient(Client.Connection, options);
+
+        await ExecuteWorkerAsync<HeadersWorkflow>(
+            client,
+            async worker =>
+            {
+                var handle = await client.StartWorkflowAsync(
+                    (HeadersWorkflow wf) => wf.RunAsync(), NewOptions(worker));
+                await handle.QueryAsync(wf => wf.Query());
+                await handle.ExecuteUpdateAsync(wf => wf.UpdateAsync());
+                await handle.SignalAsync(wf => wf.FinishAsync());
+                await handle.GetResultAsync();
+                await client.ExecuteActivityAsync(
+                    () => StandaloneEcho("hi"),
+                    new($"act-{Guid.NewGuid()}", worker.Options.TaskQueue!)
+                    {
+                        ScheduleToCloseTimeout = TimeSpan.FromMinutes(1),
+                    });
+
+                var stored = await Task.WhenAll(
+                    driver.Stored.Select(p => converter.ToValueAsync<string?>(p)));
+                foreach (var operation in new[]
+                {
+                    "Client:StartWorkflow",
+                    "Client:QueryWorkflow",
+                    "Client:StartWorkflowUpdate",
+                    "Client:SignalWorkflow",
+                    "Client:StartActivity",
+                })
+                {
+                    Assert.Contains(operation, stored);
+                }
+
+                AssertEncodedReference((await FirstEventAsync(
+                    handle, e => e.WorkflowExecutionStartedEventAttributes != null))
+                    .WorkflowExecutionStartedEventAttributes.Header.Fields["operation"]);
+                AssertEncodedReference((await FirstEventAsync(
+                    handle, e => e.WorkflowExecutionUpdateAcceptedEventAttributes != null))
+                    .WorkflowExecutionUpdateAcceptedEventAttributes.AcceptedRequest.Input.Header
+                    .Fields["operation"]);
+                AssertEncodedReference((await FirstEventAsync(
+                    handle, e => e.WorkflowExecutionSignaledEventAttributes != null))
+                    .WorkflowExecutionSignaledEventAttributes.Header.Fields["operation"]);
+
+                Assert.Contains(("Workflow:ExecuteWorkflow", "Client:StartWorkflow"), inbound);
+                Assert.Contains(("Workflow:HandleQuery", "Client:QueryWorkflow"), inbound);
+                Assert.Contains(("Workflow:HandleUpdate", "Client:StartWorkflowUpdate"), inbound);
+                Assert.Contains(("Workflow:HandleSignal", "Client:SignalWorkflow"), inbound);
+                Assert.Contains(("Activity:ExecuteActivity", "Client:StartActivity"), inbound);
+            },
+            new TemporalWorkerOptions().AddActivity(StandaloneEcho));
+    }
+
+    [Fact]
     public async Task ClientMemo_IsOffloadedAndRetrievedByClient()
     {
         var client = ClientWithExternalStorage();
@@ -545,9 +637,11 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     private static void AssertReference(Payload payload) =>
         Assert.True(ExternalStorageReferences.IsPlainReference(payload));
 
-    private static void AssertEncodedReference(Payloads payloads)
+    private static void AssertEncodedReference(Payloads payloads) =>
+        AssertEncodedReference(Assert.Single(payloads.Payloads_));
+
+    private static void AssertEncodedReference(Payload payload)
     {
-        var payload = Assert.Single(payloads.Payloads_);
         Assert.True(ExternalStorageReferences.IsMarked(payload));
         Assert.False(ExternalStorageReferences.IsPlainReference(payload));
     }
@@ -611,6 +705,8 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         public string Type => "test.inmemory";
 
         public int StoreCount => stored.Count;
+
+        public IEnumerable<Payload> Stored => stored.Values;
 
         public Task<IReadOnlyCollection<StorageDriverClaim>> StoreAsync(
             StorageDriverStoreContext context,
