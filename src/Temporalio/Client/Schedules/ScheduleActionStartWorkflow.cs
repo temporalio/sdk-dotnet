@@ -27,10 +27,10 @@ namespace Temporalio.Client.Schedules
         IReadOnlyDictionary<string, IEncodedRawValue>? Headers = null) : ScheduleAction
     {
         /// <summary>
-        /// Gets the user metadata this action was described with, and the summary and details it
-        /// decoded to.
+        /// Gets the user metadata this action was described with, the summary and details it
+        /// decoded to, and the workflow ID it was decoded for.
         /// </summary>
-        internal (string? Summary, string? Details, Api.Sdk.V1.UserMetadata Proto)? OriginalUserMetadata { get; init; }
+        internal (string WorkflowId, string? Summary, string? Details, Api.Sdk.V1.UserMetadata Proto)? OriginalUserMetadata { get; init; }
 
         /// <summary>
         /// Create a scheduled action that starts a workflow via lambda invoking the run method.
@@ -133,7 +133,7 @@ namespace Temporalio.Client.Schedules
                 Headers: headers)
             {
                 OriginalUserMetadata = proto.UserMetadata == null ? null :
-                    (staticSummary, staticDetails, proto.UserMetadata),
+                    (proto.WorkflowId, staticSummary, staticDetails, proto.UserMetadata),
             };
         }
 
@@ -184,22 +184,25 @@ namespace Temporalio.Client.Schedules
                 return dataConverter.ToPayloadAsync(arg, storage);
             }).ToList()).ConfigureAwait(false);
 
-            // An unchanged value goes back as the payload it was described from, since encoding it
-            // again would store another copy on every update.
+            // Reuse an unchanged reference rather than storing the value again. Inline values are
+            // encoded again so they can be offloaded, and so is everything when the workflow ID
+            // changes, since the codec may depend on it.
+            var original = OriginalUserMetadata?.WorkflowId == Options.Id ? OriginalUserMetadata : null;
             async Task<Api.Common.V1.Payload?> UserMetadataPayloadAsync(
-                string? value, string? original, Api.Common.V1.Payload? originalPayload) =>
+                string? value, string? originalValue, Api.Common.V1.Payload? originalPayload) =>
                 value == null ? null :
-                    value == original ? originalPayload :
+                    value == originalValue && originalPayload != null &&
+                        ExternalStorageReferences.NeedsRetrieval(originalPayload) ? originalPayload :
                     await dataConverter.ToPayloadAsync(value, storage).ConfigureAwait(false);
 
             var summary = await UserMetadataPayloadAsync(
                 Options.StaticSummary,
-                OriginalUserMetadata?.Summary,
-                OriginalUserMetadata?.Proto.Summary).ConfigureAwait(false);
+                original?.Summary,
+                original?.Proto.Summary).ConfigureAwait(false);
             var details = await UserMetadataPayloadAsync(
                 Options.StaticDetails,
-                OriginalUserMetadata?.Details,
-                OriginalUserMetadata?.Proto.Details).ConfigureAwait(false);
+                original?.Details,
+                original?.Proto.Details).ConfigureAwait(false);
 
             var workflow = new Api.Workflow.V1.NewWorkflowExecutionInfo()
             {
