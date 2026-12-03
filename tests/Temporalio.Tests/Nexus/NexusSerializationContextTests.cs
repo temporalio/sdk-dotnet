@@ -141,7 +141,7 @@ public class NexusSerializationContextTests
                 Operation: Operation,
                 CancellationToken: CancellationToken.None,
                 RequestId: Guid.NewGuid().ToString()),
-            info: new("ns", "tq", endpoint),
+            info: new("ns", "tq", endpoint, Service, Operation, null, CancellationToken.None),
             logger: NullLogger.Instance,
             runtimeMetricMeter: new Lazy<MetricMeter>(
                 () => throw new InvalidOperationException("metric meter not expected in test")),

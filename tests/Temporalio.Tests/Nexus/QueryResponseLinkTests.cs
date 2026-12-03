@@ -163,7 +163,7 @@ public class QueryResponseLinkTests
             RequestId: Guid.NewGuid().ToString());
         return new NexusOperationExecutionContext(
             handlerContext: handlerContext,
-            info: new("test-namespace", "tq", "endpoint"),
+            info: new("test-namespace", "tq", "endpoint", "svc", "op", handlerContext.RequestId, CancellationToken.None),
             logger: NullLogger.Instance,
             runtimeMetricMeter: new Lazy<MetricMeter>(
                 () => throw new InvalidOperationException("metric meter not expected in test")),

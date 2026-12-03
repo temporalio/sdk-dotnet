@@ -442,13 +442,14 @@ namespace Temporalio.Worker
             OperationContext handlerContext, string endpoint, string? requestId = null) =>
             new(
                 handlerContext: handlerContext,
-                info: new(worker.Client.Options.Namespace, worker.Options.TaskQueue!, endpoint)
-                {
-                    Service = handlerContext.Service,
-                    Operation = handlerContext.Operation,
-                    RequestId = requestId,
-                    CancellationToken = handlerContext.CancellationToken,
-                },
+                info: new(
+                    Namespace: worker.Client.Options.Namespace,
+                    TaskQueue: worker.Options.TaskQueue!,
+                    Endpoint: endpoint,
+                    Service: handlerContext.Service,
+                    Operation: handlerContext.Operation,
+                    RequestId: requestId,
+                    CancellationToken: handlerContext.CancellationToken),
                 logger: worker.LoggerFactory.CreateLogger($"Temporalio.Nexus:{handlerContext.Operation}"),
                 runtimeMetricMeter: worker.MetricMeter,
                 temporalClient: worker.Client as ITemporalClient);
