@@ -130,6 +130,15 @@ namespace Temporalio.Client
                                 await callback.ToProtoAsync(dataConverter, storage).ConfigureAwait(false));
                         }
                     }
+                    // Without this, USE_EXISTING returns the running operation but drops the callbacks.
+                    if (req.CompletionCallbacks.Count > 0)
+                    {
+                        req.OnConflictOptions = new()
+                        {
+                            AttachRequestId = true,
+                            AttachCompletionCallbacks = true,
+                        };
+                    }
 
                     var resp = await Client.Connection.WorkflowService.StartNexusOperationExecutionAsync(
                         req, DefaultRetryOptions(input.Options.Rpc)).ConfigureAwait(false);

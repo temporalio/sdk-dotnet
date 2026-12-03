@@ -6,6 +6,7 @@ using NexusRpc;
 using NexusRpc.Handlers;
 using Temporalio.Activities;
 using Temporalio.Api.Common.V1;
+using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
 using Temporalio.Client.Interceptors;
 using Temporalio.Converters;
@@ -335,6 +336,46 @@ public class NexusHandlerCallbackTests : WorkflowEnvironmentTestBase
             {
                 Assert.IsType<CanceledFailureException>(failure.Value);
             }
+        });
+    }
+
+    [Fact]
+    public async Task UseExisting_AttachesCallbacksToRunningOperation()
+    {
+        var callbacks = new CallbackHandler();
+        await RunAsync(callbacks, async (client, endpoint, queue) =>
+        {
+            var nexusClient = client.CreateNexusClient<ISourceService>(endpoint);
+            var id = $"op-{Guid.NewGuid()}";
+            var first = await nexusClient.StartNexusOperationAsync(
+                svc => svc.Echo("wait"),
+                new NexusOperationOptions<TestOperationOutput>(id)
+                {
+                    ScheduleToCloseTimeout = TimeSpan.FromMinutes(5),
+                    CompletionCallbacks = new CompletionCallbackCollection<TestOperationOutput>.Builder
+                    {
+                        { "CallbackService", nameof(ICallbackService.OnCompleteRaw), queue, new TestCallbackContext("first") },
+                    }.Build(),
+                });
+            var second = await nexusClient.StartNexusOperationAsync(
+                svc => svc.Echo("wait"),
+                new NexusOperationOptions<TestOperationOutput>(id)
+                {
+                    ScheduleToCloseTimeout = TimeSpan.FromMinutes(5),
+                    IdConflictPolicy = NexusOperationIdConflictPolicy.UseExisting,
+                    CompletionCallbacks = new CompletionCallbackCollection<TestOperationOutput>.Builder
+                    {
+                        { "CallbackService", nameof(ICallbackService.OnComplete), queue, new TestCallbackContext("second") },
+                    }.Build(),
+                });
+            Assert.Equal(first.RunId, second.RunId);
+            await second.TerminateAsync();
+
+            var rawRequest = await callbacks.Raw.Task.WaitAsync(TimeSpan.FromMinutes(1));
+            Assert.Equal(new TestCallbackContext("first"), rawRequest.SourceContext);
+            var typedRequest = await callbacks.Typed.Task.WaitAsync(TimeSpan.FromMinutes(1));
+            Assert.Equal(new TestCallbackContext("second"), typedRequest.SourceContext);
+            Assert.IsType<OnCompleteRequestResult<TestOperationOutput>.Failure>(typedRequest.Result);
         });
     }
 
