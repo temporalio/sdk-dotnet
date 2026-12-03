@@ -178,6 +178,36 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Assert.True(startContext.Headers.ContainsKey("request-timeout"));
     }
 
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_InfoRequestId_DiffersPerOperation()
+    {
+        var requestIds = new ConcurrentQueue<string?>();
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new HandlerFactoryStringService(() =>
+                OperationHandler.Sync<string, string>((_, name) =>
+                {
+                    requestIds.Enqueue(NexusOperationExecutionContext.Current.Info.RequestId);
+                    return name;
+                })));
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+
+        await RunInWorkflowAsync(workerOptions, async () =>
+        {
+            var nexusClient = Workflow.CreateNexusWorkflowClient<IStringService>(endpoint);
+            await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("first"));
+            await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("second"));
+        });
+
+        Assert.Collection(
+            requestIds,
+            first => Assert.False(string.IsNullOrEmpty(first)),
+            second =>
+            {
+                Assert.False(string.IsNullOrEmpty(second));
+                Assert.NotEqual(requestIds.First(), second);
+            });
+    }
+
     [Workflow]
     public class SimpleWorkflow
     {
@@ -3316,10 +3346,6 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 async (client, input) =>
                 {
                     requestIds.Enqueue(NexusOperationExecutionContext.Current.Info.RequestId);
-                    if (input == "independent")
-                    {
-                        return TemporalOperationResult<string>.SyncResult(input);
-                    }
                     if (signalWithStart)
                     {
                         var options = new WorkflowOptions(targetWorkflowId, targetTaskQueue);
@@ -3350,12 +3376,9 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             workerOptions,
             async () =>
             {
-                var nexusClient = Workflow.CreateNexusWorkflowClient<IStringService>(endpoint);
-                var result = await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
+                var result = await Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).
+                    ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
                 Assert.Equal("signaled-some-name", result);
-                Assert.Equal(
-                    "independent",
-                    await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("independent")));
                 return null;
             },
             client: new TemporalClient(Client.Connection, clientOptions));
@@ -3363,13 +3386,8 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal(2, attempts);
         Assert.Collection(
             requestIds,
-            id => Assert.False(string.IsNullOrEmpty(id)),
-            id => Assert.Equal(requestIds.First(), id),
-            id =>
-            {
-                Assert.False(string.IsNullOrEmpty(id));
-                Assert.NotEqual(requestIds.First(), id);
-            });
+            firstAttempt => Assert.False(string.IsNullOrEmpty(firstAttempt)),
+            retry => Assert.Equal(requestIds.First(), retry));
         Assert.Single(
             (await Client.GetWorkflowHandle(targetWorkflowId).FetchHistoryAsync()).Events,
             evt => evt.WorkflowExecutionSignaledEventAttributes != null);
