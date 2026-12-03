@@ -140,45 +140,39 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [NexusService]
-    public interface IOperationInfoService
-    {
-        [NexusOperation]
-        NexusOperationInfo GetInfo();
-    }
-
-    [NexusServiceHandler(typeof(IOperationInfoService))]
-    public class OperationInfoService
-    {
-        [NexusOperationHandler]
-        public IOperationHandler<NoValue, NexusOperationInfo> GetInfo() =>
-            OperationHandler.Sync<NoValue, NexusOperationInfo>((_, _) =>
-                NexusOperationExecutionContext.Current.Info);
-    }
-
     [Fact]
-    public async Task ExecuteNexusOperationAsync_InfoCanBeReturnedAndInterceptorSeesHeaders()
+    public async Task ExecuteNexusOperationAsync_InfoPopulatedAndInterceptorSeesHeaders()
     {
         var taskQueue = $"tq-{Guid.NewGuid()}";
-        var ns = Client.Options.Namespace;
+        NexusOperationInfo? capturedInfo = null;
         var interceptor = new EventCaptureWorkerInterceptor();
         var options = new TemporalWorkerOptions(taskQueue)
         {
             Interceptors = new IWorkerInterceptor[] { interceptor },
-        }.AddNexusService(new OperationInfoService());
+        }.AddNexusService(new HandlerFactoryStringService(() =>
+            OperationHandler.Sync<string, string>((_, name) =>
+            {
+                capturedInfo = NexusOperationExecutionContext.Current.Info;
+                return name;
+            })));
         var endpoint = await CreateNexusEndpointAsync(taskQueue);
 
         await RunInWorkflowAsync(options, async () =>
         {
-            var info = await Workflow.CreateNexusWorkflowClient<IOperationInfoService>(endpoint).
-                ExecuteNexusOperationAsync(service => service.GetInfo());
-            Assert.Equal(ns, info.Namespace);
-            Assert.Equal(taskQueue, info.TaskQueue);
-            Assert.Equal(endpoint, info.Endpoint);
-            Assert.Equal("OperationInfoService", info.Service);
-            Assert.Equal("GetInfo", info.Operation);
-            Assert.False(string.IsNullOrEmpty(info.RequestId));
+            var result = await Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).
+                ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
+            Assert.Equal("some-name", result);
         });
+        Assert.NotNull(capturedInfo);
+        Assert.Equal(Client.Options.Namespace, capturedInfo.Namespace);
+        Assert.Equal(taskQueue, capturedInfo.TaskQueue);
+        Assert.Equal(endpoint, capturedInfo.Endpoint);
+        Assert.Equal("StringService", capturedInfo.Service);
+        Assert.Equal("DoSomething", capturedInfo.Operation);
+        Assert.False(string.IsNullOrEmpty(capturedInfo.RequestId));
+        Assert.True(capturedInfo.CancellationToken.CanBeCanceled);
+        // Handlers no longer see headers, so confirm interceptors still do. The server sends
+        // request-timeout on every Nexus request, so it is present without the caller setting it.
         var startContext = Assert.IsType<OperationStartContext>(interceptor.StartContext);
         Assert.NotNull(startContext.Headers);
         Assert.True(startContext.Headers.ContainsKey("request-timeout"));
@@ -2384,7 +2378,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(async (client, input) =>
             {
-                var token = NexusOperationExecutionContext.Current.CancellationToken;
+                var token = NexusOperationExecutionContext.Current.Info.CancellationToken;
                 try
                 {
                     return TemporalOperationResult<string>.SyncResult(await pending.Task.WaitAsync(token));
