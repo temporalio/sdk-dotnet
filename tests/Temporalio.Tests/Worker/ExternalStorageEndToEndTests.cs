@@ -283,6 +283,45 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task CancellationDetail_IsOffloadedAndRetrieved()
+    {
+        var client = ClientWithExternalStorage();
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        var handle = await client.StartWorkflowAsync(
+            (ResultWorkflow wf) => wf.RunAsync("hi"), new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
+        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "detail");
+
+        var canceled = await FirstEventAsync(
+            handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
+        AssertReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+
+        var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
+            () => handle.GetResultAsync());
+        var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
+        Assert.Equal("detail", failure.Details.ElementAt<string>(0));
+    }
+
+    [Fact]
+    public async Task CancellationDetail_EncodedReference_IsDecodedAndRetrieved()
+    {
+        var driver = new InMemoryStorageDriver("mem");
+        var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        var handle = await client.StartWorkflowAsync(
+            (ResultWorkflow wf) => wf.RunAsync("hi"), new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
+        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "detail");
+
+        var canceled = await FirstEventAsync(
+            handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
+        AssertEncodedReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+
+        var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
+            () => handle.GetResultAsync());
+        var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
+        Assert.Equal("detail", failure.Details.ElementAt<string>(0));
+    }
+
+    [Fact]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires Cloud Nexus endpoint setup and cleanup.")]
