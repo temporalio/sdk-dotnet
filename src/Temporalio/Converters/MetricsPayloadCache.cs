@@ -8,7 +8,7 @@ using Temporalio.Common;
 namespace Temporalio.Converters
 {
     /// <summary>
-    /// Payload cache that records hit and rejection metrics for another cache.
+    /// Payload cache that records hit, miss, and rejection metrics for another cache.
     /// </summary>
     internal sealed class MetricsPayloadCache : IPayloadCache
     {
@@ -50,6 +50,10 @@ namespace Temporalio.Converters
                 counters.Value.LookupHit.Add(1);
                 counters.Value.LookupHitBytes.Add(payload.CalculateSize());
             }
+            else
+            {
+                counters.Value.LookupMiss.Add(1);
+            }
             return payload;
         }
 
@@ -86,6 +90,9 @@ namespace Temporalio.Converters
                     prefix + "payload_cache_lookup_hit_bytes",
                     "By",
                     "Total payload bytes returned by cache lookups");
+                LookupMiss = meter.CreateCounter<long>(
+                    prefix + "payload_cache_lookup_miss",
+                    description: "Payload cache lookups that returned no payload");
                 Rejection = meter.CreateCounter<long>(
                     prefix + "payload_cache_rejection",
                     description: "Payloads the cache declined to store, tagged by reason");
@@ -94,6 +101,8 @@ namespace Temporalio.Converters
             public MetricCounter<long> LookupHit { get; }
 
             public MetricCounter<long> LookupHitBytes { get; }
+
+            public MetricCounter<long> LookupMiss { get; }
 
             public MetricCounter<long> Rejection { get; }
         }

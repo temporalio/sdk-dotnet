@@ -107,6 +107,33 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
     }
 
     [Fact]
+    public async Task ExecuteWorkflowAsync_PayloadNotInCache_RecordsMiss()
+    {
+        var meter = new TestUtils.CaptureMetricMeter();
+        var client = await ClientAsync(
+            new CountingStorageDriver("mem"), new InMemoryPayloadCache { MaxEntries = 0 }, meter);
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+
+        using var worker = new TemporalWorker(
+            client, new TemporalWorkerOptions(taskQueue).AddWorkflow<ResultWorkflow>());
+        await worker.ExecuteAsync(() => client.ExecuteWorkflowAsync(
+            (ResultWorkflow wf) => wf.RunAsync("hello"),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue)));
+
+        var workerMiss = Assert.Single(
+            MetricValues(meter, "temporal_payload_cache_lookup_miss"),
+            value => value.Tags.ContainsKey("task_queue"));
+        Assert.Equal(1L, workerMiss.Value);
+        Assert.Equal(taskQueue, workerMiss.Tags["task_queue"]);
+        var clientMiss = Assert.Single(
+            MetricValues(meter, "temporal_payload_cache_lookup_miss"),
+            value => !value.Tags.ContainsKey("task_queue"));
+        Assert.Equal(1L, clientMiss.Value);
+        Assert.Equal(client.Options.Namespace, clientMiss.Tags["namespace"]);
+        Assert.Empty(MetricValues(meter, "temporal_payload_cache_lookup_hit"));
+    }
+
+    [Fact]
     public async Task ExecuteWorkflowAsync_CacheDeclines_RecordsRejection()
     {
         var meter = new TestUtils.CaptureMetricMeter();
@@ -238,6 +265,7 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
         var names = meter.Metrics.Select(m => m.Name).ToList();
         Assert.Contains("custom_payload_cache_lookup_hit", names);
         Assert.Contains("custom_payload_cache_lookup_hit_bytes", names);
+        Assert.Contains("custom_payload_cache_lookup_miss", names);
         Assert.Contains("custom_payload_cache_rejection", names);
         Assert.DoesNotContain(names, name => name.StartsWith("temporal_payload_cache_"));
         Assert.Equal(2, MetricValues(meter, "custom_payload_cache_lookup_hit").Count());
