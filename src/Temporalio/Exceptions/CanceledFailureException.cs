@@ -13,11 +13,29 @@ namespace Temporalio.Exceptions
         /// Initializes a new instance of the <see cref="CanceledFailureException"/> class.
         /// </summary>
         /// <param name="message">Message for the exception.</param>
-        /// <param name="inner">Optional inner exception cause.</param>
-        /// <param name="details">Details for the exception.</param>
-        internal protected CanceledFailureException(
+        /// <param name="details">Collection of details to serialize into the exception.</param>
+        /// <remarks>
+        /// Throwing this from a workflow after cancellation was requested cancels the workflow
+        /// with these details.
+        /// </remarks>
+        public CanceledFailureException(
             string message,
-            Exception? inner = null,
+            IReadOnlyCollection<object?>? details = null)
+            : this(message, null, details)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CanceledFailureException"/> class.
+        /// </summary>
+        /// <param name="message">Message for the exception.</param>
+        /// <param name="inner">
+        /// Cause of the exception (can use other constructor if no cause).
+        /// </param>
+        /// <param name="details">Collection of details to serialize into the exception.</param>
+        public CanceledFailureException(
+            string message,
+            Exception? inner,
             IReadOnlyCollection<object?>? details = null)
             : base(message, inner) =>
             Details = new OutboundFailureDetails(details ?? Array.Empty<object?>());

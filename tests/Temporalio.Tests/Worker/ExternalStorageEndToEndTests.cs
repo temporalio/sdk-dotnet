@@ -140,6 +140,23 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 "boom", errorType: "MyError", details: new object?[] { detail });
     }
 
+    [Workflow]
+    public class CancelWithDetailsWorkflow
+    {
+        [WorkflowRun]
+        public async Task RunAsync(string detail)
+        {
+            try
+            {
+                await Workflow.WaitConditionAsync(() => false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw new CanceledFailureException("Canceled", new object?[] { detail });
+            }
+        }
+    }
+
     [NexusService]
     public interface IEchoService
     {
@@ -324,19 +341,21 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     public async Task CancellationDetail_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
-        var taskQueue = $"tq-{Guid.NewGuid()}";
-        var handle = await client.StartWorkflowAsync(
-            (ResultWorkflow wf) => wf.RunAsync("hi"), new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
-        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "detail");
+        await ExecuteWorkerAsync<CancelWithDetailsWorkflow>(client, async worker =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (CancelWithDetailsWorkflow wf) => wf.RunAsync("detail"), NewOptions(worker));
+            await handle.CancelAsync();
 
-        var canceled = await FirstEventAsync(
-            handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
-        AssertReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+            var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
+                () => handle.GetResultAsync());
+            var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
+            Assert.Equal("detail", failure.Details.ElementAt<string>(0));
 
-        var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
-            () => handle.GetResultAsync());
-        var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
-        Assert.Equal("detail", failure.Details.ElementAt<string>(0));
+            var canceled = await FirstEventAsync(
+                handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
+            AssertReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+        });
     }
 
     [Fact]
@@ -344,19 +363,21 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     {
         var driver = new InMemoryStorageDriver("mem");
         var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
-        var taskQueue = $"tq-{Guid.NewGuid()}";
-        var handle = await client.StartWorkflowAsync(
-            (ResultWorkflow wf) => wf.RunAsync("hi"), new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
-        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "detail");
+        await ExecuteWorkerAsync<CancelWithDetailsWorkflow>(client, async worker =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (CancelWithDetailsWorkflow wf) => wf.RunAsync("detail"), NewOptions(worker));
+            await handle.CancelAsync();
 
-        var canceled = await FirstEventAsync(
-            handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
-        AssertEncodedReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+            var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
+                () => handle.GetResultAsync());
+            var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
+            Assert.Equal("detail", failure.Details.ElementAt<string>(0));
 
-        var exception = await Assert.ThrowsAsync<WorkflowFailedException>(
-            () => handle.GetResultAsync());
-        var failure = Assert.IsType<CanceledFailureException>(exception.InnerException);
-        Assert.Equal("detail", failure.Details.ElementAt<string>(0));
+            var canceled = await FirstEventAsync(
+                handle, e => e.WorkflowExecutionCanceledEventAttributes != null);
+            AssertEncodedReference(canceled.WorkflowExecutionCanceledEventAttributes.Details);
+        });
     }
 
     [Fact]
