@@ -373,6 +373,7 @@ public class NexusHandlerCallbackTests : WorkflowEnvironmentTestBase
 
             var rawRequest = await callbacks.Raw.Task.WaitAsync(TimeSpan.FromMinutes(1));
             Assert.Equal(new TestCallbackContext("first"), rawRequest.SourceContext);
+            Assert.IsType<OnCompleteRequestResult<RawValue>.Failure>(rawRequest.Result);
             var typedRequest = await callbacks.Typed.Task.WaitAsync(TimeSpan.FromMinutes(1));
             Assert.Equal(new TestCallbackContext("second"), typedRequest.SourceContext);
             Assert.IsType<OnCompleteRequestResult<TestOperationOutput>.Failure>(typedRequest.Result);

@@ -5,6 +5,7 @@ using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using NexusRpc;
 using NexusRpc.Handlers;
+using Temporalio.Api.Enums.V1;
 using Temporalio.Api.WorkflowService.V1;
 using Temporalio.Client.Interceptors;
 using Temporalio.Converters;
@@ -130,8 +131,10 @@ namespace Temporalio.Client
                                 await callback.ToProtoAsync(dataConverter, storage).ConfigureAwait(false));
                         }
                     }
-                    // Without this, USE_EXISTING returns the running operation but drops the callbacks.
-                    if (req.CompletionCallbacks.Count > 0)
+                    // Under UseExisting, attach completion callbacks so they are not dropped. Skip when
+                    // there are none, since the server rejects attaching a request ID alone.
+                    if (req.IdConflictPolicy == NexusOperationIdConflictPolicy.UseExisting &&
+                        req.CompletionCallbacks.Count > 0)
                     {
                         req.OnConflictOptions = new()
                         {
