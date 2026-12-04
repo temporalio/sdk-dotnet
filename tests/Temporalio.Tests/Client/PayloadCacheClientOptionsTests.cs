@@ -44,26 +44,6 @@ public class PayloadCacheClientOptionsTests : TestBase
     }
 
     [Fact]
-    public void CreateLazy_CacheAndDisableBothSet_Throws()
-    {
-        Assert.Throws<ArgumentException>(() => TemporalClient.CreateLazy(new("localhost:7233")
-        {
-            PayloadCache = new InMemoryPayloadCache(),
-            DisablePayloadCache = true,
-        }));
-    }
-
-    [Fact]
-    public void CreateLazy_PluginDisablesWhileCacheSet_Throws()
-    {
-        Assert.Throws<ArgumentException>(() => TemporalClient.CreateLazy(new("localhost:7233")
-        {
-            PayloadCache = new InMemoryPayloadCache(),
-            Plugins = new[] { new ConfigurePlugin(options => options.DisablePayloadCache = true) },
-        }));
-    }
-
-    [Fact]
     public void CreateLazy_PluginSetsCache_ClientUsesIt()
     {
         var cache = new InMemoryPayloadCache();
@@ -81,11 +61,10 @@ public class PayloadCacheClientOptionsTests : TestBase
     public void Clone_SharesPayloadCache()
     {
         var cache = new InMemoryPayloadCache();
-        var options = new TemporalClientOptions { PayloadCache = cache, DisablePayloadCache = true };
+        var options = new TemporalClientOptions { PayloadCache = cache };
         var connectOptions = new TemporalClientConnectOptions("localhost:7233")
         {
             PayloadCache = cache,
-            DisablePayloadCache = true,
         };
 
         var cloned = (TemporalClientOptions)options.Clone();
@@ -93,11 +72,8 @@ public class PayloadCacheClientOptionsTests : TestBase
         var converted = connectOptions.ToClientOptions();
 
         Assert.Same(cache, cloned.PayloadCache);
-        Assert.True(cloned.DisablePayloadCache);
         Assert.Same(cache, connectCloned.PayloadCache);
-        Assert.True(connectCloned.DisablePayloadCache);
         Assert.Same(cache, converted.PayloadCache);
-        Assert.True(converted.DisablePayloadCache);
     }
 
     private sealed class ConfigurePlugin : ITemporalClientPlugin

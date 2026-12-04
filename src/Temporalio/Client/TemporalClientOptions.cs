@@ -58,23 +58,9 @@ namespace Temporalio.Client
         /// tagged with the namespace and task queue.
         /// </remarks>
         /// <remarks>
-        /// The cache is fixed when the client is created. Changing this or
-        /// <see cref="DisablePayloadCache" /> on the client's options afterwards has no effect, and
-        /// replacing the client's data converter afterwards turns caching off for that client.
-        /// </remarks>
-        /// <remarks>
         /// WARNING: This API is experimental and may change in the future.
         /// </remarks>
         public Converters.IPayloadCache? PayloadCache { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether payload caching is explicitly disabled. Cannot
-        /// be set together with <see cref="PayloadCache" />.
-        /// </summary>
-        /// <remarks>
-        /// WARNING: This API is experimental and may change in the future.
-        /// </remarks>
-        public bool DisablePayloadCache { get; set; }
 
         /// <summary>
         /// Create a shallow copy of these options.

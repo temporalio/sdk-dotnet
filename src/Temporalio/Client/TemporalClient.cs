@@ -22,10 +22,6 @@ namespace Temporalio.Client
         /// </summary>
         /// <param name="connection">Connection for this client.</param>
         /// <param name="options">Options for this client.</param>
-        /// <exception cref="ArgumentException">
-        /// If both <see cref="TemporalClientOptions.PayloadCache" /> and
-        /// <see cref="TemporalClientOptions.DisablePayloadCache" /> are set.
-        /// </exception>
         public TemporalClient(ITemporalConnection connection, TemporalClientOptions options)
         {
             options = (TemporalClientOptions)options.Clone();
@@ -35,12 +31,6 @@ namespace Temporalio.Client
                 {
                     plugin.ConfigureClient(options);
                 }
-            }
-
-            if (options.PayloadCache != null && options.DisablePayloadCache)
-            {
-                throw new ArgumentException(
-                    "PayloadCache and DisablePayloadCache cannot both be set.", nameof(options));
             }
 
             var payloadCache = options.PayloadCache == null ? null : new MetricsPayloadCache(
