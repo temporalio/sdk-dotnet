@@ -449,8 +449,7 @@ namespace Temporalio.Worker
                     Endpoint: endpoint,
                     Service: handlerContext.Service,
                     Operation: handlerContext.Operation,
-                    RequestId: (handlerContext as OperationStartContext)?.RequestId,
-                    CancellationToken: handlerContext.CancellationToken),
+                    RequestId: (handlerContext as OperationStartContext)?.RequestId),
                 logger: worker.LoggerFactory.CreateLogger($"Temporalio.Nexus:{handlerContext.Operation}"),
                 runtimeMetricMeter: worker.MetricMeter,
                 temporalClient: worker.Client as ITemporalClient);

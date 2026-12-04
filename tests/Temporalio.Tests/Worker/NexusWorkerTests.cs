@@ -170,7 +170,6 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("StringService", capturedInfo.Service);
         Assert.Equal("DoSomething", capturedInfo.Operation);
         Assert.False(string.IsNullOrEmpty(capturedInfo.RequestId));
-        Assert.True(capturedInfo.CancellationToken.CanBeCanceled);
         // Handlers no longer see headers, so confirm interceptors still do. The server sends
         // request-timeout on every Nexus request, so it is present without the caller setting it.
         var startContext = Assert.IsType<OperationStartContext>(interceptor.StartContext);
@@ -2408,7 +2407,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(async (client, input) =>
             {
-                var token = NexusOperationExecutionContext.Current.Info.CancellationToken;
+                var token = NexusOperationExecutionContext.Current.CancellationToken;
                 try
                 {
                     return TemporalOperationResult<string>.SyncResult(await pending.Task.WaitAsync(token));
