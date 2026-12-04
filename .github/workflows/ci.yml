@@ -163,14 +163,6 @@ jobs:
         if: ${{ matrix.docsTarget }}
         run: mise run docs
 
-      - name: Deploy docs
-        # Only deploy on main merge, not in PRs
-        if: ${{ github.ref == 'refs/heads/main' && matrix.docsTarget }}
-        env:
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-        run: npx vercel deploy src/Temporalio.ApiDoc/_site --token ${{ secrets.VERCEL_TOKEN }} --prod --yes
-
   cloud-test:
     # Secrets are unavailable to Dependabot and pull requests from forks.
     if: ${{ github.actor != 'dependabot[bot]' && (github.event.pull_request.head.repo.full_name == '' || github.event.pull_request.head.repo.full_name == 'temporalio/sdk-dotnet') }}
