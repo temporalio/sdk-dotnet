@@ -22,8 +22,8 @@ namespace Temporalio.Worker
         private readonly WorkflowWorker? workflowWorker;
         private readonly NexusWorker? nexusWorker;
         private readonly IReadOnlyCollection<ITemporalWorkerPlugin> plugins;
-        private readonly IPayloadCache? payloadCache;
         private IWorkerClient client;
+        private DataConverter dataConverter;
         private int started;
         private Disposer? disposer;
 #pragma warning restore CA2213
@@ -81,18 +81,7 @@ namespace Temporalio.Worker
 
                 MetricMeter = MetricMeterBridge.LazyFromRuntime(BridgeWorker.Runtime);
 
-                if (client.Options.PayloadCache != null)
-                {
-                    var runtime = BridgeWorker.Runtime;
-                    payloadCache = new MetricsPayloadCache(
-                        client.Options.PayloadCache,
-                        new(() => runtime),
-                        new Dictionary<string, object>()
-                        {
-                            { "namespace", client.Options.Namespace },
-                            { "task_queue", options.TaskQueue! },
-                        });
-                }
+                dataConverter = CreateDataConverter(client);
 
                 // Interceptors are the client interceptors that implement IWorkerInterceptor followed
                 // by the explicitly provided ones in options.
@@ -190,8 +179,9 @@ namespace Temporalio.Worker
         /// start. This new client will now be registered with this worker for eager workflow start.
         /// </remarks>
         /// <remarks>
-        /// The payload cache is fixed when the worker is created. The worker keeps using the cache
-        /// of the client it was created with, not the cache of a client set here.
+        /// The worker uses the payload cache of the client whose data converter it is using. Parts
+        /// of the worker that took the data converter when the worker was created, such as
+        /// workflows, keep using the data converter and payload cache of that original client.
         /// </remarks>
         public IWorkerClient Client
         {
@@ -211,6 +201,7 @@ namespace Temporalio.Worker
                 {
                     BridgeWorker.ReplaceClient((Bridge.Client)bridgeClient);
                     client = value;
+                    dataConverter = CreateDataConverter(value);
                 }
             }
         }
@@ -243,8 +234,16 @@ namespace Temporalio.Worker
         /// Gets the client's data converter with this worker's payload cache, which records cache
         /// metrics for the worker's own tasks.
         /// </summary>
-        internal DataConverter DataConverter =>
-            Client.Options.DataConverter.WithPayloadCache(payloadCache);
+        internal DataConverter DataConverter
+        {
+            get
+            {
+                lock (clientLock)
+                {
+                    return dataConverter;
+                }
+            }
+        }
 
         /// <summary>
         /// Run this worker until failure or cancelled.
@@ -339,6 +338,29 @@ namespace Temporalio.Worker
             {
                 Interlocked.Exchange(ref disposer, null)?.Dispose();
             }
+        }
+
+        /// <summary>
+        /// Create the given client's data converter with this worker's payload cache.
+        /// </summary>
+        /// <param name="workerClient">Client whose data converter and payload cache to use.</param>
+        /// <returns>The data converter.</returns>
+        private DataConverter CreateDataConverter(IWorkerClient workerClient)
+        {
+            var clientOptions = workerClient.Options;
+            if (clientOptions.PayloadCache == null)
+            {
+                return clientOptions.DataConverter.WithPayloadCache(null);
+            }
+            var runtime = BridgeWorker.Runtime;
+            return clientOptions.DataConverter.WithPayloadCache(new MetricsPayloadCache(
+                clientOptions.PayloadCache,
+                new(() => runtime),
+                new Dictionary<string, object>()
+                {
+                    { "namespace", clientOptions.Namespace },
+                    { "task_queue", Options.TaskQueue! },
+                }));
         }
 
         private Task<TResult> ExecuteInternalAsync<TResult>(

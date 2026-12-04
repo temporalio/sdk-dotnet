@@ -47,6 +47,26 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
         }
     }
 
+    [Workflow]
+    public class EncodeMarkerWorkflow
+    {
+        [WorkflowRun]
+        public Task<string> RunAsync() =>
+            Workflow.ExecuteActivityAsync(
+                (EncodeMarkerActivities act) => act.EncodeMarkerAsync(),
+                new() { StartToCloseTimeout = TimeSpan.FromSeconds(30) });
+    }
+
+    public class EncodeMarkerActivities
+    {
+        [Activity]
+        public async Task<string> EncodeMarkerAsync()
+        {
+            await ActivityExecutionContext.Current.Info.DataConverter.ToPayloadAsync("marker");
+            return "done";
+        }
+    }
+
     [Fact]
     public async Task ExecuteWorkflowAsync_InputStoredByClient_WorkerReadsItFromCache()
     {
@@ -131,6 +151,31 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
         Assert.Equal(1L, clientMiss.Value);
         Assert.Equal(client.Options.Namespace, clientMiss.Tags["namespace"]);
         Assert.Empty(MetricValues(meter, "temporal_payload_cache_lookup_hit"));
+    }
+
+    [Fact]
+    public async Task ExecuteWorkflowAsync_WorkerClientReplaced_ActivityConverterUsesNewClientCache()
+    {
+        var driver = new CountingStorageDriver("mem");
+        var originalCache = new CountingCache();
+        var replacementCache = new CountingCache();
+        var originalClient = await ClientAsync(driver, originalCache, meter: null);
+        var replacementClient = await ClientAsync(driver, replacementCache, meter: null);
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+
+        using var worker = new TemporalWorker(
+            originalClient,
+            new TemporalWorkerOptions(taskQueue)
+                .AddWorkflow<EncodeMarkerWorkflow>()
+                .AddAllActivities(new EncodeMarkerActivities()));
+        worker.Client = replacementClient;
+        var result = await worker.ExecuteAsync(() => replacementClient.ExecuteWorkflowAsync(
+            (EncodeMarkerWorkflow wf) => wf.RunAsync(),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue)));
+
+        Assert.Equal("done", result);
+        Assert.Contains("\"marker\"", replacementCache.SetData);
+        Assert.DoesNotContain("\"marker\"", originalCache.SetData);
     }
 
     [Fact]
@@ -407,9 +452,12 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
     private sealed class CountingCache : IPayloadCache
     {
         private readonly InMemoryPayloadCache inner = new();
+        private readonly ConcurrentQueue<string> setData = new();
         private int getCount;
 
         public int GetCount => getCount;
+
+        public IEnumerable<string> SetData => setData;
 
         public Task<Payload?> GetAsync(string key, CancellationToken cancellationToken)
         {
@@ -417,7 +465,10 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
             return inner.GetAsync(key, cancellationToken);
         }
 
-        public Task<bool> SetAsync(string key, Payload payload, CancellationToken cancellationToken) =>
-            inner.SetAsync(key, payload, cancellationToken);
+        public Task<bool> SetAsync(string key, Payload payload, CancellationToken cancellationToken)
+        {
+            setData.Enqueue(payload.Data.ToStringUtf8());
+            return inner.SetAsync(key, payload, cancellationToken);
+        }
     }
 }
