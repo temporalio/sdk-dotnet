@@ -43,8 +43,9 @@ namespace Temporalio.Worker
         {
             this.worker = worker;
             logger = worker.LoggerFactory.CreateLogger<ActivityWorker>();
+            var dataConverter = worker.DataConverter;
             externalStorage = ExternalStorageRunner.Create(
-                worker.Client.Options.DataConverter.ExternalStorage, worker.Client.Options.Namespace);
+                dataConverter.ExternalStorage, worker.Client.Options.Namespace, dataConverter.PayloadCache);
             activities = new(worker.Options.Activities.Count);
             foreach (var defn in worker.Options.Activities)
             {
@@ -231,7 +232,8 @@ namespace Temporalio.Worker
                     ActivityType: start.ActivityType)
                 : new IStorageDriverTargetInfo.Workflow(
                     activityNamespace, workflowId, workflowRunId, workflowType);
-            var dataConverter = worker.Client.Options.DataConverter.WithSerializationContext(
+            var workerDataConverter = worker.DataConverter;
+            var dataConverter = workerDataConverter.WithSerializationContext(
                 new ISerializationContext.Activity(
                     Namespace: activityNamespace,
                     ActivityId: start.ActivityId,
@@ -247,7 +249,7 @@ namespace Temporalio.Worker
             var nexusContext = ISerializationContext.Nexus.FromProto(
                 start.PropagatedNexusSerializationContext);
             var resultDataConverter = nexusContext == null ?
-                dataConverter : worker.Client.Options.DataConverter.WithSerializationContext(nexusContext);
+                dataConverter : workerDataConverter.WithSerializationContext(nexusContext);
             var info = new ActivityInfo(
                 ActivityId: start.ActivityId,
                 ActivityType: start.ActivityType,

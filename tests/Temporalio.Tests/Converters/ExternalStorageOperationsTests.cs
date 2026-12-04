@@ -16,7 +16,7 @@ public class ExternalStorageOperationsTests
     [Fact]
     public async Task RetrieveAsync_NoStorage_RejectsMarkedReferenceWithoutDecoding()
     {
-        var runner = ExternalStorageRunner.Create(null, @namespace: null);
+        var runner = ExternalStorageRunner.Create(null, @namespace: null, payloadCache: null);
         var marked = new Payload { Data = ByteString.CopyFromUtf8("encoded") };
         ExternalStorageReferences.Mark(marked);
         var codec = new RecordingPayloadCodec();
@@ -81,7 +81,8 @@ public class ExternalStorageOperationsTests
             storage,
             null,
             UnboundedStorageDriverLimiter<Payload>.Instance,
-            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance);
+            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance,
+            payloadCache: null);
 
     private static Payload Sized(int bytes) =>
         new() { Data = ByteString.CopyFrom(Enumerable.Repeat((byte)'x', bytes).ToArray()) };

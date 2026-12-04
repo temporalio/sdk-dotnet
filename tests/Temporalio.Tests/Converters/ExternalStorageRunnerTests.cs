@@ -298,7 +298,7 @@ public class ExternalStorageRunnerTests : TestBase
     [Fact]
     public async Task Create_NoStorage_RejectsReferenceWithTmprl1105()
     {
-        var runner = ExternalStorageRunner.Create(null, @namespace: null);
+        var runner = ExternalStorageRunner.Create(null, @namespace: null, payloadCache: null);
         var reference = ExternalStorageReferences.CreateReferencePayload(
             "my-driver",
             new Dictionary<string, string> { ["key"] = "k" },
@@ -313,7 +313,7 @@ public class ExternalStorageRunnerTests : TestBase
     [Fact]
     public async Task Create_NoStorage_LeavesNonReferenceAlone()
     {
-        var runner = ExternalStorageRunner.Create(null, @namespace: null);
+        var runner = ExternalStorageRunner.Create(null, @namespace: null, payloadCache: null);
         var plain = new Payload { Data = ByteString.CopyFromUtf8("not a reference") };
         var payloads = new Payloads { Payloads_ = { plain } };
 
@@ -324,7 +324,7 @@ public class ExternalStorageRunnerTests : TestBase
     [Fact]
     public async Task Create_NoStorage_PreservesNormalPayloadCollection()
     {
-        var runner = ExternalStorageRunner.Create(null, @namespace: null);
+        var runner = ExternalStorageRunner.Create(null, @namespace: null, payloadCache: null);
         var payloads = new Payloads
         {
             Payloads_ =
@@ -347,7 +347,8 @@ public class ExternalStorageRunnerTests : TestBase
         var driver = new RetrieveFuncDriver("my-driver", _ =>
             Task.FromResult<IReadOnlyCollection<Payload>>(
                 new[] { new Payload { Data = ByteString.CopyFromUtf8("retrieved") } }));
-        var runner = ExternalStorageRunner.Create(new ExternalStorage(driver), @namespace: null);
+        var runner = ExternalStorageRunner.Create(
+            new ExternalStorage(driver), @namespace: null, payloadCache: null);
         var reference = ExternalStorageReferences.CreateReferencePayload(
             "my-driver",
             new Dictionary<string, string> { ["key"] = "k" },
@@ -491,7 +492,8 @@ public class ExternalStorageRunnerTests : TestBase
             storage,
             ns,
             UnboundedStorageDriverLimiter<Payload>.Instance,
-            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance);
+            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance,
+            payloadCache: null);
 
     private static ExternalStorage Storage(IStorageDriver driver, int threshold) =>
         new ExternalStorage(driver) { PayloadSizeThreshold = threshold };

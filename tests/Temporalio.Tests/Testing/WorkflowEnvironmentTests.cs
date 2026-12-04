@@ -53,6 +53,18 @@ public class WorkflowEnvironmentTests : TestBase
         public Task SomeSignalAsync() => Task.CompletedTask;
     }
 
+    [Fact]
+    public async Task StartLocalAsync_PayloadCacheSet_ClientUsesIt()
+    {
+        var cache = new Temporalio.Converters.InMemoryPayloadCache();
+
+        await using var env = await WorkflowEnvironment.StartLocalAsync(new() { PayloadCache = cache });
+
+        Assert.IsType<Temporalio.Converters.MetricsPayloadCache>(
+            env.Client.Options.DataConverter.PayloadCache!.Cache);
+        Assert.Same(cache, env.Client.Options.PayloadCache);
+    }
+
     [OnlyIntelFact]
     public async Task StartTimeSkippingAsync_SlowWorkflowAutoSkip_ProperlySkips()
     {
