@@ -1,7 +1,11 @@
 # System.Diagnostics.Metrics Support
 
-This extension adds an implementation of `Temporalio.Runtime.ICustomMetricMeter` for `System.Diagnostics.Metrics.Meter`
-so internal SDK metrics can be forwarded as regular .NET metrics.
+This extension provides `CustomMetricMeter`, an implementation of `Temporalio.Runtime.ICustomMetricMeter` backed by a
+`System.Diagnostics.Metrics.Meter`. Set it as `CustomMetricMeter` in the `TemporalRuntime` telemetry metrics options.
+All metrics for clients and workers that use that runtime are then recorded on the .NET meter. That includes the SDK's
+built-in metrics and custom metrics created with `Workflow.MetricMeter` or `ActivityExecutionContext.Current.MetricMeter`.
+From there you can consume them with a `MeterListener`, OpenTelemetry, or any other `System.Diagnostics.Metrics`
+listener.
 
 ## Quick Start
 
