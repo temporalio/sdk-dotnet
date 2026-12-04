@@ -33,10 +33,12 @@ namespace Temporalio.Client
                 }
             }
 
-            var payloadCache = options.PayloadCache == null ? null : new MetricsPayloadCache(
-                options.PayloadCache,
-                new(() => (connection.Options.Runtime ?? TemporalRuntime.Default).Runtime),
-                new Dictionary<string, object>() { { "namespace", options.Namespace } });
+            var payloadCache = options.PayloadCache == null ? null : new NamespacedPayloadCache(
+                new MetricsPayloadCache(
+                    options.PayloadCache,
+                    new(() => (connection.Options.Runtime ?? TemporalRuntime.Default).Runtime),
+                    new Dictionary<string, object>() { { "namespace", options.Namespace } }),
+                options.Namespace);
             options.DataConverter = TemporalTransferTypePayloadConverter.Wrap(options.DataConverter)
                 .WithPayloadCache(payloadCache);
             Connection = connection;

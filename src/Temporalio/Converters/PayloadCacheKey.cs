@@ -8,9 +8,6 @@ namespace Temporalio.Converters
     /// <summary>
     /// Builds the payload cache key for a payload in external storage.
     /// </summary>
-    /// <remarks>
-    /// The key format is byte-for-byte identical across SDKs.
-    /// </remarks>
     internal static class PayloadCacheKey
     {
         private const string Prefix = "v0/temporal/extstore/";
@@ -18,13 +15,15 @@ namespace Temporalio.Converters
         /// <summary>
         /// Create the cache key for the payload a driver stored under the given claim.
         /// </summary>
+        /// <param name="namespace">Namespace of the client or worker using the cache.</param>
         /// <param name="driverName">Name of the driver that stored the payload.</param>
         /// <param name="claimData">Claim data the driver returned for the payload.</param>
         /// <returns>The cache key.</returns>
         internal static string Create(
-            string driverName, IReadOnlyDictionary<string, string> claimData)
+            string @namespace, string driverName, IReadOnlyDictionary<string, string> claimData)
         {
             var key = new StringBuilder(Prefix);
+            AppendLengthPrefixed(key, @namespace);
             AppendLengthPrefixed(key, driverName);
             var sorted = claimData
                 .Select(pair => (Pair: pair, KeyBytes: Encoding.UTF8.GetBytes(pair.Key)))

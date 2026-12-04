@@ -27,7 +27,7 @@ namespace Temporalio.Converters
         private readonly string? @namespace;
         private readonly IStorageDriverLimiter<Payload> storeLimiter;
         private readonly IStorageDriverLimiter<StorageDriverClaim> retrieveLimiter;
-        private readonly IPayloadCache? payloadCache;
+        private readonly NamespacedPayloadCache? payloadCache;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExternalStorageRunner"/> class.
@@ -48,7 +48,7 @@ namespace Temporalio.Converters
             string? @namespace,
             IStorageDriverLimiter<Payload> storeLimiter,
             IStorageDriverLimiter<StorageDriverClaim> retrieveLimiter,
-            IPayloadCache? payloadCache)
+            NamespacedPayloadCache? payloadCache)
         {
             this.storage = storage;
             this.@namespace = @namespace;
@@ -77,7 +77,7 @@ namespace Temporalio.Converters
         /// </param>
         /// <returns>A runner over the given storage, never null.</returns>
         public static IExternalStorageRunner Create(
-            ExternalStorage? storage, string? @namespace, IPayloadCache? payloadCache) =>
+            ExternalStorage? storage, string? @namespace, NamespacedPayloadCache? payloadCache) =>
             storage is null
                 ? UnconfiguredRunner.Instance
                 : new ExternalStorageRunner(
@@ -227,7 +227,7 @@ namespace Temporalio.Converters
                     if (payloadCache is not null)
                     {
                         await Task.WhenAll(toStore.Zip(claims, (payload, claim) => CacheSetAsync(
-                            PayloadCacheKey.Create(group.Driver.Name, claim.ClaimData),
+                            CacheKey(group.Driver.Name, claim.ClaimData),
                             payload,
                             token))).ConfigureAwait(false);
                     }
@@ -341,7 +341,7 @@ namespace Temporalio.Converters
                     if (payloadCache is not null)
                     {
                         await Task.WhenAll(entry.Items.Zip(retrieved, (item, payload) => CacheSetAsync(
-                            PayloadCacheKey.Create(entry.Driver.Name, item.Claim.ClaimData),
+                            CacheKey(entry.Driver.Name, item.Claim.ClaimData),
                             payload,
                             token))).ConfigureAwait(false);
                     }
@@ -414,7 +414,7 @@ namespace Temporalio.Converters
         {
             var lookups = work
                 .Select(entry => Task.WhenAll(entry.Items.Select(item => CacheGetAsync(
-                    PayloadCacheKey.Create(entry.Driver.Name, item.Claim.ClaimData),
+                    CacheKey(entry.Driver.Name, item.Claim.ClaimData),
                     cancellationToken))))
                 .ToList();
             var cached = await Task.WhenAll(lookups).ConfigureAwait(false);
@@ -441,11 +441,14 @@ namespace Temporalio.Converters
             return missed;
         }
 
+        private string CacheKey(string driverName, IReadOnlyDictionary<string, string> claimData) =>
+            PayloadCacheKey.Create(payloadCache!.Namespace, driverName, claimData);
+
         private async Task<Payload?> CacheGetAsync(string key, CancellationToken cancellationToken)
         {
             try
             {
-                var payload = await payloadCache!.GetAsync(key, cancellationToken)
+                var payload = await payloadCache!.Cache.GetAsync(key, cancellationToken)
                     .ConfigureAwait(false);
                 return payload?.Clone();
             }
@@ -460,7 +463,7 @@ namespace Temporalio.Converters
         {
             try
             {
-                await payloadCache!.SetAsync(key, payload.Clone(), cancellationToken)
+                await payloadCache!.Cache.SetAsync(key, payload.Clone(), cancellationToken)
                     .ConfigureAwait(false);
             }
             catch (Exception e) when (!IsExpectedCancellation(e, cancellationToken))

@@ -61,7 +61,7 @@ public class WorkflowEnvironmentTests : TestBase
         await using var env = await WorkflowEnvironment.StartLocalAsync(new() { PayloadCache = cache });
 
         Assert.IsType<Temporalio.Converters.MetricsPayloadCache>(
-            env.Client.Options.DataConverter.PayloadCache);
+            env.Client.Options.DataConverter.PayloadCache!.Cache);
         Assert.Same(cache, env.Client.Options.PayloadCache);
     }
 

@@ -75,8 +75,24 @@ public class ExternalStoragePayloadCacheTests : TestBase
 
         await Runner(driver, cache).StoreAsync(new[] { payload }, null, null, default);
 
-        var key = PayloadCacheKey.Create("mem", new Dictionary<string, string> { ["key"] = "k0" });
+        var key = PayloadCacheKey.Create(
+            "ns", "mem", new Dictionary<string, string> { ["key"] = "k0" });
         Assert.Equal(payload, await cache.GetAsync(key, default));
+    }
+
+    [Fact]
+    public async Task RetrieveAsync_StoredInOtherNamespace_DownloadsFromDriver()
+    {
+        var driver = new CountingDriver("mem");
+        var cache = new InMemoryPayloadCache();
+        var reference = (await Runner(driver, cache, "ns-a")
+            .StoreAsync(new[] { Text("stored") }, null, null, default)).Single();
+
+        var result = (await Runner(driver, cache, "ns-b")
+            .RetrieveAsync(new[] { reference }, null, default)).Single();
+
+        Assert.Equal("stored", result.Data.ToStringUtf8());
+        Assert.Equal(new[] { 1 }, driver.RetrievedClaimCounts);
     }
 
     [Fact]
@@ -167,13 +183,14 @@ public class ExternalStoragePayloadCacheTests : TestBase
             Runner(new CountingDriver("new"), cache).RetrieveAsync(new[] { reference }, null, default));
     }
 
-    private static ExternalStorageRunner Runner(IStorageDriver driver, IPayloadCache? cache) =>
+    private static ExternalStorageRunner Runner(
+        IStorageDriver driver, IPayloadCache? cache, string cacheNamespace = "ns") =>
         new(
             new ExternalStorage(driver) { PayloadSizeThreshold = 1 },
             null,
             UnboundedStorageDriverLimiter<Payload>.Instance,
             UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance,
-            cache);
+            cache == null ? null : new NamespacedPayloadCache(cache, cacheNamespace));
 
     private static async Task<Payload> StoreWithoutCacheAsync(IStorageDriver driver, Payload payload) =>
         (await Runner(driver, null).StoreAsync(new[] { payload }, null, null, default)).Single();

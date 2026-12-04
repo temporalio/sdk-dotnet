@@ -353,14 +353,16 @@ namespace Temporalio.Worker
                 return clientOptions.DataConverter.WithPayloadCache(null);
             }
             var runtime = BridgeWorker.Runtime;
-            return clientOptions.DataConverter.WithPayloadCache(new MetricsPayloadCache(
-                clientOptions.PayloadCache,
-                new(() => runtime),
-                new Dictionary<string, object>()
-                {
-                    { "namespace", clientOptions.Namespace },
-                    { "task_queue", Options.TaskQueue! },
-                }));
+            return clientOptions.DataConverter.WithPayloadCache(new(
+                new MetricsPayloadCache(
+                    clientOptions.PayloadCache,
+                    new(() => runtime),
+                    new Dictionary<string, object>()
+                    {
+                        { "namespace", clientOptions.Namespace },
+                        { "task_queue", Options.TaskQueue! },
+                    }),
+                clientOptions.Namespace));
         }
 
         private Task<TResult> ExecuteInternalAsync<TResult>(

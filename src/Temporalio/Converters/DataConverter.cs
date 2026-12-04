@@ -28,17 +28,17 @@ namespace Temporalio.Converters
         public ExternalStorage? ExternalStorage { get; init; }
 
         /// <summary>
-        /// Gets the payload cache, or null to not cache. External Storage is currently the only
-        /// user of the cache.
+        /// Gets the payload cache and the namespace its keys are built for, or null to not cache.
+        /// External Storage is currently the only user of the cache.
         /// </summary>
-        internal IPayloadCache? PayloadCache { get; init; }
+        internal NamespacedPayloadCache? PayloadCache { get; init; }
 
         /// <summary>
         /// Get this converter with the given payload cache.
         /// </summary>
         /// <param name="cache">Payload cache, or null to not cache.</param>
         /// <returns>This converter if it already has the cache, otherwise a copy with it.</returns>
-        internal DataConverter WithPayloadCache(IPayloadCache? cache) =>
+        internal DataConverter WithPayloadCache(NamespacedPayloadCache? cache) =>
             ReferenceEquals(PayloadCache, cache) ? this : this with { PayloadCache = cache };
 
         /// <inheritdoc/>

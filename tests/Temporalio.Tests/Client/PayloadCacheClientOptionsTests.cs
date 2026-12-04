@@ -17,9 +17,11 @@ public class PayloadCacheClientOptionsTests : TestBase
     {
         var cache = new InMemoryPayloadCache();
 
-        var client = TemporalClient.CreateLazy(new("localhost:7233") { PayloadCache = cache });
+        var client = TemporalClient.CreateLazy(
+            new("localhost:7233") { Namespace = "my-ns", PayloadCache = cache });
 
-        Assert.IsType<MetricsPayloadCache>(client.Options.DataConverter.PayloadCache);
+        Assert.IsType<MetricsPayloadCache>(client.Options.DataConverter.PayloadCache!.Cache);
+        Assert.Equal("my-ns", client.Options.DataConverter.PayloadCache.Namespace);
         Assert.Same(cache, client.Options.PayloadCache);
     }
 
@@ -53,7 +55,7 @@ public class PayloadCacheClientOptionsTests : TestBase
             Plugins = new[] { new ConfigurePlugin(options => options.PayloadCache = cache) },
         });
 
-        Assert.IsType<MetricsPayloadCache>(client.Options.DataConverter.PayloadCache);
+        Assert.IsType<MetricsPayloadCache>(client.Options.DataConverter.PayloadCache!.Cache);
         Assert.Same(cache, client.Options.PayloadCache);
     }
 
