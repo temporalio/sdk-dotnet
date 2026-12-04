@@ -375,17 +375,8 @@ namespace Temporalio.Client
                 }
                 if (input.Headers != null)
                 {
-                    req.Header = new();
-                    req.Header.Fields.Add(input.Headers);
-                    // If there is a payload codec, use it to encode the headers
-                    if (dataConverter.PayloadCodec is IPayloadCodec codec)
-                    {
-                        foreach (var kvp in req.Header.Fields)
-                        {
-                            req.Header.Fields[kvp.Key] =
-                                await codec.EncodeSingleAsync(kvp.Value).ConfigureAwait(false);
-                        }
-                    }
+                    req.Header = await dataConverter.ToHeaderAsync(
+                        input.Headers, storage).ConfigureAwait(false);
                 }
                 ForwardNexusRequestLinks(req.Links);
                 var resp = await Client.Connection.WorkflowService.SignalWorkflowExecutionAsync(
@@ -432,17 +423,8 @@ namespace Temporalio.Client
                 }
                 if (input.Headers != null)
                 {
-                    req.Query.Header = new();
-                    req.Query.Header.Fields.Add(input.Headers);
-                    // If there is a payload codec, use it to encode the headers
-                    if (dataConverter.PayloadCodec is IPayloadCodec codec)
-                    {
-                        foreach (var kvp in req.Query.Header.Fields)
-                        {
-                            req.Query.Header.Fields[kvp.Key] =
-                                await codec.EncodeSingleAsync(kvp.Value).ConfigureAwait(false);
-                        }
-                    }
+                    req.Query.Header = await dataConverter.ToHeaderAsync(
+                        input.Headers, storage).ConfigureAwait(false);
                 }
 
                 // Invoke
@@ -977,17 +959,8 @@ namespace Temporalio.Client
                 }
                 if (headers != null)
                 {
-                    req.Header = new();
-                    req.Header.Fields.Add(headers);
-                    // If there is a payload codec, use it to encode the headers
-                    if (dataConverter.PayloadCodec is IPayloadCodec codec)
-                    {
-                        foreach (var kvp in req.Header.Fields)
-                        {
-                            req.Header.Fields[kvp.Key] =
-                                await codec.EncodeSingleAsync(kvp.Value).ConfigureAwait(false);
-                        }
-                    }
+                    req.Header = await dataConverter.ToHeaderAsync(
+                        headers, storage).ConfigureAwait(false);
                 }
                 if (options.CompletionCallbacks is { } completionCallbacks)
                 {
@@ -1046,17 +1019,8 @@ namespace Temporalio.Client
                 }
                 if (headers != null)
                 {
-                    req.Request.Input.Header = new();
-                    req.Request.Input.Header.Fields.Add(headers);
-                    // If there is a payload codec, use it to encode the headers
-                    if (dataConverter.PayloadCodec is IPayloadCodec codec)
-                    {
-                        foreach (var kvp in req.Request.Input.Header.Fields)
-                        {
-                            req.Request.Input.Header.Fields[kvp.Key] =
-                                await codec.EncodeSingleAsync(kvp.Value).ConfigureAwait(false);
-                        }
-                    }
+                    req.Request.Input.Header = await dataConverter.ToHeaderAsync(
+                        headers, storage).ConfigureAwait(false);
                 }
                 // SDK-internal Nexus plumbing: request ID for de-duplication, completion callbacks,
                 // and links used by update-workflow-backed Nexus operations.

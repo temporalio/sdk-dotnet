@@ -147,11 +147,27 @@ namespace Temporalio.Client
                                     ExternalStorageContext.For(closeDataConverter)).ConfigureAwait(false));
                         case HistoryEvent.AttributesOneofCase.WorkflowExecutionCanceledEventAttributes:
                             var cancelAttr = evt.WorkflowExecutionCanceledEventAttributes;
+                            var cancelDetails = cancelAttr.Details;
+                            if (cancelDetails != null && cancelDetails.Payloads_.Count > 0)
+                            {
+                                var payloads = await ExternalStorageOperations.RetrieveAsync(
+                                    ExternalStorageContext.For(closeDataConverter).Runner,
+                                    cancelDetails.Payloads_,
+                                    closeDataConverter.PayloadCodec,
+                                    metrics: null,
+                                    cancellationToken: default).ConfigureAwait(false);
+                                if (closeDataConverter.PayloadCodec is { } cancelCodec)
+                                {
+                                    payloads = await cancelCodec.DecodeAsync(payloads).ConfigureAwait(false);
+                                }
+                                cancelDetails = new();
+                                cancelDetails.Payloads_.AddRange(payloads);
+                            }
                             throw new WorkflowFailedException(new CanceledFailureException(
                                 new()
                                 {
                                     Message = "Workflow canceled",
-                                    CanceledFailureInfo = new() { Details = cancelAttr.Details },
+                                    CanceledFailureInfo = new() { Details = cancelDetails },
                                 },
                                 null,
                                 closeDataConverter.PayloadConverter));
@@ -164,9 +180,12 @@ namespace Temporalio.Client
                             {
                                 // The client encodes termination details in workflow context,
                                 // even for Nexus-started workflows.
-                                var payloads = await ExternalStorageContext.For(dataConverter).Runner.RetrieveAsync(
-                                    termAttr.Details.Payloads_, metrics: null, cancellationToken: default)
-                                    .ConfigureAwait(false);
+                                var payloads = await ExternalStorageOperations.RetrieveAsync(
+                                    ExternalStorageContext.For(dataConverter).Runner,
+                                    termAttr.Details.Payloads_,
+                                    dataConverter.PayloadCodec,
+                                    metrics: null,
+                                    cancellationToken: default).ConfigureAwait(false);
                                 if (dataConverter.PayloadCodec is { } codec)
                                 {
                                     payloads = await codec.DecodeAsync(payloads).ConfigureAwait(false);

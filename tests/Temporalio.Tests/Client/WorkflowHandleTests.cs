@@ -277,6 +277,32 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task GetResultAsync_CanceledWithDetails_HasDetails(bool useCodec)
+    {
+        var client = Client;
+        if (useCodec)
+        {
+            var options = (TemporalClientOptions)Client.Options.Clone();
+            options.DataConverter = options.DataConverter with { PayloadCodec = new Base64PayloadCodec() };
+            client = new TemporalClient(Client.Connection, options);
+        }
+
+        // No worker polls this task queue, so the test completes the workflow task itself.
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        var handle = await client.StartWorkflowAsync(
+            (IKitchenSinkWorkflow wf) => wf.RunAsync(new KSWorkflowParams()),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
+        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "Some details");
+
+        var exc = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(
+            async () => await handle.GetResultAsync());
+        var inner = Assert.IsType<Exceptions.CanceledFailureException>(exc.InnerException);
+        Assert.Equal("Some details", inner.Details.ElementAt<string>(0));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task TerminateAsync_Simple_ThrowsProperException(bool useCodec)
     {
         // Start

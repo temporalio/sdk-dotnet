@@ -213,6 +213,50 @@ namespace Temporalio.Converters
         }
 
         /// <summary>
+        /// Encode the given header payloads, offloading through the given storage.
+        /// </summary>
+        /// <param name="converter">Converter whose codec encodes the payloads.</param>
+        /// <param name="headers">Header payloads, already converted.</param>
+        /// <param name="storage">External storage to offload large payloads through.</param>
+        /// <returns>Header with the encoded payloads.</returns>
+        internal static async Task<Header> ToHeaderAsync(
+            this DataConverter converter,
+            IDictionary<string, Payload> headers,
+            ExternalStorageContext storage)
+        {
+            var keys = headers.Keys.ToList();
+            var payloads = keys.Select(key => headers[key]).ToList();
+            if (converter.PayloadCodec is IPayloadCodec codec)
+            {
+                for (var i = 0; i < payloads.Count; i++)
+                {
+                    payloads[i] = await codec.EncodeSingleAsync(payloads[i]).ConfigureAwait(false);
+                }
+            }
+            if (!storage.SkipStore)
+            {
+                // The payload visitor stores and retrieves each header field on its own, so each
+                // header gets its own store here too.
+                for (var i = 0; i < payloads.Count; i++)
+                {
+                    payloads[i] = (await ExternalStorageOperations.StoreAsync(
+                        storage.Runner,
+                        new[] { payloads[i] },
+                        storage.Target,
+                        converter.PayloadCodec,
+                        metrics: null,
+                        CancellationToken.None).ConfigureAwait(false)).Single();
+                }
+            }
+            var header = new Header();
+            for (var i = 0; i < keys.Count; i++)
+            {
+                header.Fields.Add(keys[i], payloads[i]);
+            }
+            return header;
+        }
+
+        /// <summary>
         /// Decode and convert the given payload to a value of the given type, retrieving references
         /// through the given storage.
         /// </summary>

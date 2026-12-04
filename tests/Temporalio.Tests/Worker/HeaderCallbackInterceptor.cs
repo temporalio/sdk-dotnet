@@ -59,6 +59,13 @@ public class HeaderCallbackInterceptor : IClientInterceptor, IWorkerInterceptor
             input = input with { Headers = root.OnOutbound?.Invoke("Client:StartWorkflowUpdate") };
             return base.StartWorkflowUpdateAsync<TResult>(input);
         }
+
+        public override Task<ActivityHandle<TResult>> StartActivityAsync<TResult>(
+            StartActivityInput input)
+        {
+            input = input with { Headers = root.OnOutbound?.Invoke("Client:StartActivity") };
+            return base.StartActivityAsync<TResult>(input);
+        }
     }
 
     private sealed class WorkflowInbound : WorkflowInboundInterceptor

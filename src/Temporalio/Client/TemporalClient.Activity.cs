@@ -181,16 +181,8 @@ namespace Temporalio.Client
                     }
                     if (input.Headers != null)
                     {
-                        req.Header = new();
-                        req.Header.Fields.Add(input.Headers);
-                        if (dataConverter.PayloadCodec is IPayloadCodec codec)
-                        {
-                            foreach (var kvp in req.Header.Fields)
-                            {
-                                req.Header.Fields[kvp.Key] =
-                                    await codec.EncodeSingleAsync(kvp.Value).ConfigureAwait(false);
-                            }
-                        }
+                        req.Header = await dataConverter.ToHeaderAsync(
+                            input.Headers, storage).ConfigureAwait(false);
                     }
 
                     var resp = await Client.Connection.WorkflowService.StartActivityExecutionAsync(
