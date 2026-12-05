@@ -10,11 +10,12 @@ namespace Temporalio.Nexus
     /// </summary>
     /// <remarks>
     /// <para>WARNING: Nexus support is experimental.</para>
-    /// <para>The method must be an instance method with signature
-    /// <c>Task&lt;TemporalOperationResult&lt;TResult&gt;&gt; Method(ITemporalNexusClient client[,
-    /// TInput input])</c>. The input parameter is omitted for
-    /// operations with no input (i.e., <see cref="NexusRpc.Handlers.NoValue"/> input). Cancel calls
-    /// are handled by the built-in
+    /// <para>The instance method receives an <see cref="ITemporalNexusClient"/> followed by the
+    /// operation input, if any. Return <c>TResult</c> or <c>Task&lt;TResult&gt;</c> to complete the
+    /// operation immediately. Use <c>void</c> or <see cref="System.Threading.Tasks.Task"/> for an
+    /// operation with no result. Return <c>Task&lt;TemporalOperationResult&lt;TResult&gt;&gt;</c> to
+    /// supply an explicit synchronous result or an asynchronous operation token.</para>
+    /// <para>Cancel calls are handled by the built-in
     /// <see cref="TemporalOperationHandler{TInput, TResult}"/> logic (typically canceling the
     /// underlying workflow).</para>
     /// <para>This attribute is mutually exclusive with

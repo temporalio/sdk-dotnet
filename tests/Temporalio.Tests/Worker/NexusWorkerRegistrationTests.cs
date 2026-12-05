@@ -53,20 +53,20 @@ public class NexusWorkerRegistrationTests
     public class TemporalOperationAttrBadReturnService
     {
         [TemporalOperation]
-        public Task<string> DoSomething(
+        public Task<int> DoSomething(
             ITemporalNexusClient client, string input) =>
-            Task.FromResult(input);
+            Task.FromResult(input.Length);
     }
 
     [Fact]
-    public void AddNexusService_TemporalOperationBadReturnType_Throws()
+    public void AddNexusService_RejectsMismatchedHandlerReturnType()
     {
         var exc = Assert.Throws<ArgumentException>(() =>
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
                 AddNexusService(new TemporalOperationAttrBadReturnService()));
         Assert.Contains("Failed obtaining operation handler from DoSomething", exc.Message);
         Assert.Contains(
-            "must return Task<TemporalOperationResult<String>>",
+            "must return Task<TemporalOperationResult<String>>, String or Task<String>; got Task<Int32>",
             Assert.IsType<ArgumentException>(exc.InnerException).Message);
     }
 
