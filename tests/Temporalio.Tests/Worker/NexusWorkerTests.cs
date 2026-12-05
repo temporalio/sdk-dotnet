@@ -3076,7 +3076,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectReturnSerializesPayload()
+    public async Task ExecuteNexusOperationAsync_ReturnsListOrNullWithoutWrapper()
     {
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new DirectResultService());
@@ -3118,8 +3118,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectReturnAndSynchronousFailure(
-        bool returnsTask)
+    public async Task ExecuteNexusOperationAsync_PreservesHandlerBadRequest(bool returnsTask)
     {
         object serviceHandler = returnsTask ? new DirectTaskResultService() : new DirectSyncResultService();
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
@@ -3311,7 +3310,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectVoidAndTask()
+    public async Task ExecuteNexusOperationAsync_SupportsHandlersWithNoInputOrResult()
     {
         var service = new TemporalOperationDirectVoidService();
         var options = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").AddNexusService(service);
