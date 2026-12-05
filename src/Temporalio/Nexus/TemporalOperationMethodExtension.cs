@@ -77,7 +77,7 @@ namespace Temporalio.Nexus
             var inputType = hasInputParam ? opDef.InputType : typeof(NoValue);
             var resultType = NoValue.IsVoidType(opDef.OutputType) ? typeof(NoValue) : opDef.OutputType;
 
-            var wrappedReturn = typeof(Task<>).MakeGenericType(
+            var expectedReturn = typeof(Task<>).MakeGenericType(
                 typeof(TemporalOperationResult<>).MakeGenericType(resultType));
             var returnType = method.ReturnType;
             if (returnType == typeof(void) && method.IsDefined(typeof(AsyncStateMachineAttribute), false))
@@ -86,7 +86,7 @@ namespace Temporalio.Nexus
                     $"[TemporalOperation] method {method.DeclaringType}.{method.Name} " +
                     "cannot be async void. Return Task for asynchronous work with no result.");
             }
-            if (returnType != wrappedReturn)
+            if (returnType != expectedReturn)
             {
                 var directType = returnType == typeof(Task) ? typeof(void) :
                     returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>) ?
@@ -98,7 +98,7 @@ namespace Temporalio.Nexus
                         $"{FormatTypeName(resultType)} or Task<{FormatTypeName(resultType)}>";
                     throw new ArgumentException(
                         $"[TemporalOperation] method {method.DeclaringType}.{method.Name} must return " +
-                        $"{FormatTypeName(wrappedReturn)}, {expectedDirect}; got {FormatTypeName(returnType)}");
+                        $"{FormatTypeName(expectedReturn)}, {expectedDirect}; got {FormatTypeName(returnType)}");
                 }
             }
 
@@ -117,7 +117,7 @@ namespace Temporalio.Nexus
             }
 
             return BuildInstanceHandlerFactory(
-                method, inputType, resultType, wrappedReturn, hasInputParam);
+                method, inputType, resultType, expectedReturn, hasInputParam);
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace Temporalio.Nexus
             MethodInfo method,
             Type inputType,
             Type resultType,
-            Type wrappedReturn,
+            Type expectedReturn,
             bool hasInputParam)
         {
             // Func<ITemporalNexusClient, TInput,
@@ -137,7 +137,7 @@ namespace Temporalio.Nexus
             var startFuncType = typeof(Func<,,>).MakeGenericType(
                 typeof(ITemporalNexusClient),
                 inputType,
-                wrappedReturn);
+                expectedReturn);
             var handlerType = typeof(TemporalOperationHandler<,>).MakeGenericType(inputType, resultType);
             var handlerCtor = handlerType.GetConstructor(new[] { startFuncType })!;
             var ioHandlerType = typeof(IOperationHandler<,>).MakeGenericType(inputType, resultType);
@@ -157,7 +157,7 @@ namespace Temporalio.Nexus
                 ? Expression.Call(typedInstance, method, clientParam, inputParam)
                 : Expression.Call(typedInstance, method, clientParam);
             Expression startResult = call;
-            if (call.Type != wrappedReturn)
+            if (call.Type != expectedReturn)
             {
                 var returnsTask = typeof(Task).IsAssignableFrom(call.Type);
                 if (resultType == typeof(NoValue) && returnsTask)
@@ -173,6 +173,7 @@ namespace Temporalio.Nexus
                     Expression result = returnsTask ? Expression.Lambda(call) : call;
                     if (resultType == typeof(NoValue))
                     {
+                        // A void call cannot be passed as an argument, so run it before supplying NoValue.
                         result = Expression.Block(call, Expression.Default(resultType));
                     }
                     startResult = Expression.Call(
@@ -201,6 +202,8 @@ namespace Temporalio.Nexus
 #endif
         }
 
+        // The start callback requires a Task even when the value is ready. A completed Task
+        // fits that signature without making this an asynchronous Nexus operation.
         private static Task<TemporalOperationResult<TResult>> WrapDirectValueAsync<TResult>(TResult result) =>
             Task.FromResult(TemporalOperationResult<TResult>.SyncResult(result));
 

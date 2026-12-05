@@ -3102,11 +3102,26 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 $"Hello, {input}";
     }
 
-    [Fact]
-    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_SyncReturnAndFailure()
+    [NexusServiceHandler(typeof(IStringService))]
+    public class DirectTaskResultService
     {
+        // Keep this method non-async to exercise a failure before any Task is returned.
+        [TemporalOperation]
+        public Task<string> DoSomething(ITemporalNexusClient client, string input) =>
+            input == "fail" ?
+                throw new HandlerException(HandlerErrorType.BadRequest, "direct handler failure") :
+                Task.FromResult($"Hello, {input}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_DirectReturnAndSynchronousFailure(
+        bool returnsTask)
+    {
+        object serviceHandler = returnsTask ? new DirectTaskResultService() : new DirectSyncResultService();
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
-            AddNexusService(new DirectSyncResultService());
+            AddNexusService(serviceHandler);
         var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
         await RunInWorkflowAsync(workerOptions, async () =>
         {
