@@ -59,7 +59,7 @@ public class NexusWorkerRegistrationTests
     }
 
     [Fact]
-    public void AddNexusService_TemporalOperationBadReturnType_Throws()
+    public void AddNexusService_RejectsMismatchedHandlerReturnType()
     {
         var exc = Assert.Throws<ArgumentException>(() =>
             new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
