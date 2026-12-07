@@ -1,5 +1,3 @@
-#pragma warning disable CA1001 // IAsyncLifetime is substitute for IAsyncDisposable here
-
 namespace Temporalio.Tests;
 
 using System;
@@ -8,7 +6,7 @@ using Temporalio.Client;
 using Temporalio.Worker;
 using Xunit;
 
-public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
+public sealed class WorkflowEnvironment : IAsyncLifetime
 {
     public const int ContinueAsNewSuggestedHistoryCount = 50;
 
@@ -28,7 +26,7 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
 
     public string KitchenSinkWorkerTaskQueue => kitchenSinkWorker.Value.TaskQueue;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         if (UseEnvConfigFromEnvironment())
         {
@@ -139,8 +137,6 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
             }
         }
     }
-
-    Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     private KitchenSinkWorker StartKitchenSinkWorker()
     {

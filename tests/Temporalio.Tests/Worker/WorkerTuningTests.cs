@@ -7,7 +7,6 @@ using Temporalio.Worker;
 using Temporalio.Worker.Tuning;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Worker;
 
@@ -232,12 +231,14 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
             {
                 Tuner = new WorkerTuner(mySlotSupplier, mySlotSupplier, mySlotSupplier, new FixedSizeSlotSupplier(10)),
             }.AddWorkflow<SimpleWorkflow>().AddActivity(SimpleWorkflow.SomeActivity));
-        await worker.ExecuteAsync(async () =>
-        {
-            await Env.Client.ExecuteWorkflowAsync(
-                (SimpleWorkflow wf) => wf.RunAsync("Temporal"),
-                new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
-        });
+        await worker.ExecuteAsync(
+            async () =>
+            {
+                await Env.Client.ExecuteWorkflowAsync(
+                    (SimpleWorkflow wf) => wf.RunAsync("Temporal"),
+                    new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
+            },
+            TestContext.Current.CancellationToken);
         Assert.Equal(mySlotSupplier.ReleaseCount, mySlotSupplier.BiggestReleasedPermit);
         Assert.True(mySlotSupplier.SawWFSlotInfo);
         Assert.True(mySlotSupplier.SawActSlotInfo);
@@ -307,14 +308,16 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
             endpointName, workerOptions.TaskQueue!);
         try
         {
-            await worker.ExecuteAsync(async () =>
-            {
-                var input = new NexusCallingWorkflowInput(endpointName, "Temporal");
+            await worker.ExecuteAsync(
+                async () =>
+                {
+                    var input = new NexusCallingWorkflowInput(endpointName, "Temporal");
 
-                await Env.Client.ExecuteWorkflowAsync(
-                    (NexusCallingWorkflow wf) => wf.RunAsync(input),
-                    new(id: $"wf-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
-            });
+                    await Env.Client.ExecuteWorkflowAsync(
+                        (NexusCallingWorkflow wf) => wf.RunAsync(input),
+                        new(id: $"wf-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
+                },
+                TestContext.Current.CancellationToken);
         }
         finally
         {

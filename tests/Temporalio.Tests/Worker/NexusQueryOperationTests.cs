@@ -9,7 +9,6 @@ using Temporalio.Nexus;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 /// <summary>
 /// End-to-end tests for Query-backed Nexus operations. A Query is always synchronous and writes

@@ -1,6 +1,6 @@
 namespace Temporalio.Tests;
 
-using Xunit.Abstractions;
+using Xunit;
 
 public class ConsoleWriter : StringWriter
 {
@@ -13,6 +13,6 @@ public class ConsoleWriter : StringWriter
 
     public override void WriteLine(string? value)
     {
-        output.WriteLine(value);
+        output.WriteLine(value ?? string.Empty);
     }
 }

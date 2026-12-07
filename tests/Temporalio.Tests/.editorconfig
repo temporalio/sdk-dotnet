@@ -73,4 +73,8 @@ dotnet_diagnostic.VSTHRD105.severity = none
 # Do not need to suffix tests with "Async"
 dotnet_diagnostic.VSTHRD200.severity = none
 
+# Passing TestContext.Current.CancellationToken through every test call is deferred to the work
+# adopting xUnit v3 test cancellation and timeouts, rather than done during the v3 migration
+dotnet_diagnostic.xUnit1051.severity = none
+
 ###############################

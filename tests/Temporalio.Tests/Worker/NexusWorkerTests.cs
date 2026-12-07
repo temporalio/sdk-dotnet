@@ -17,7 +17,6 @@ using Temporalio.Worker;
 using Temporalio.Worker.Interceptors;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 [CloudTestExclusion(
     CloudTestExclusionReason.NeedsCloudAdaptation,
@@ -751,13 +750,13 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task ExecuteNexusOperationAsync_HandlerSignal_PropagatesBacklink()
     {
         // The backward direction is gated by the server's history.enableCHASMSignalBacklinks dynamic
         // config (which requires history.enableChasm); older servers leave the response link unset.
         // Run against such a server with ENABLE_SIGNAL_BACKLINK_TESTS=1 to exercise this end to end.
-        Skip.IfNot(
+        Assert.SkipUnless(
             Environment.GetEnvironmentVariable("ENABLE_SIGNAL_BACKLINK_TESTS") == "1",
             "Set ENABLE_SIGNAL_BACKLINK_TESTS=1 and run against a server with " +
                 "history.enableCHASMSignalBacklinks=true");
@@ -814,14 +813,14 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task ExecuteNexusOperationAsync_HandlerSignalsMultiple_PropagatesAllBacklinks()
     {
         // Integration-level counterpart to the unit-level accumulation tests: a single operation
         // handler signals several workflows and the server returns one backlink per signal, all of
         // which must land on the caller's single NexusOperationCompleted event (mirrors the
         // Java/Go/TypeScript multi-callee tests).
-        Skip.IfNot(
+        Assert.SkipUnless(
             Environment.GetEnvironmentVariable("ENABLE_SIGNAL_BACKLINK_TESTS") == "1",
             "Set ENABLE_SIGNAL_BACKLINK_TESTS=1 and run against a server with " +
                 "history.enableCHASMSignalBacklinks=true");
@@ -891,7 +890,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task ExecuteNexusOperationAsync_AsyncHandlerSignal_PropagatesBacklinkOnStarted()
     {
         // Backlink propagation for an async operation: the handler signals a target workflow (the
@@ -899,7 +898,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         // returning an async start result. Because the operation is async, the backlink must land on
         // the caller's NexusOperationStarted event (not NexusOperationCompleted). Gated like the
         // other backlink tests on a server with history.enableCHASMSignalBacklinks.
-        Skip.IfNot(
+        Assert.SkipUnless(
             Environment.GetEnvironmentVariable("ENABLE_SIGNAL_BACKLINK_TESTS") == "1",
             "Set ENABLE_SIGNAL_BACKLINK_TESTS=1 and run against a server with " +
                 "history.enableCHASMSignalBacklinks=true");

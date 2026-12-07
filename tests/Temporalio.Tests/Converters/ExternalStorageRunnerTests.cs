@@ -11,7 +11,6 @@ using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Temporalio.Worker;
 using Xunit;
-using Xunit.Abstractions;
 
 public class ExternalStorageRunnerTests : TestBase
 {

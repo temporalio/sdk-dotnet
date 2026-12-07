@@ -1,7 +1,6 @@
 using Temporalio.Activities;
 using Temporalio.Worker;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Worker;
 

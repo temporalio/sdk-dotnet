@@ -3,7 +3,6 @@ using Temporalio.Client;
 using Temporalio.Common;
 using Temporalio.Common.EnvConfig;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Common.EnvConfig
 {

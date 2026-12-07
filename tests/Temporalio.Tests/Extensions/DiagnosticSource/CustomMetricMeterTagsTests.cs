@@ -3,7 +3,6 @@ namespace Temporalio.Tests.Extensions.DiagnosticSource;
 using System.Diagnostics.Metrics;
 using Temporalio.Extensions.DiagnosticSource;
 using Xunit;
-using Xunit.Abstractions;
 
 public class CustomMetricMeterTagsTests : TestBase
 {

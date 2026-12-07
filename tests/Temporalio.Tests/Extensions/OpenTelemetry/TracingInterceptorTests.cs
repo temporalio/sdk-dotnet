@@ -20,7 +20,6 @@ using Temporalio.Tests.Worker;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class TracingInterceptorTests : WorkflowEnvironmentTestBase
 {

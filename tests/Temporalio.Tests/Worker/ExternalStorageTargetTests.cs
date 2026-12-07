@@ -17,7 +17,6 @@ using Temporalio.Nexus;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 // These tests pin the storage target attached at each outbound offload site. Round-trip offload
 // and retrieval are covered by ExternalStorageEndToEndTests; here the driver records the target it

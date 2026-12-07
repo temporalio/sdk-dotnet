@@ -11,7 +11,7 @@ using Temporalio.Extensions.Hosting;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
+using Xunit.Sdk;
 
 public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
 {
@@ -360,12 +360,12 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
         public async Task<string> RunAsync() => "done-v2";
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task TemporalWorkerService_ExecuteAsync_MultipleVersionsSameQueue()
     {
         // This only applies to legacy versioning and therefore is ok to skip (and remove in the
         // future)
-        throw new SkipException("Since 1.24 this test is slow because legacy versioning has a known slowdown");
+        throw SkipException.ForSkip("Since 1.24 this test is slow because legacy versioning has a known slowdown");
 #pragma warning disable IDE0035, CS0162 // We know the below is now dead code
         var taskQueue = $"tq-{Guid.NewGuid()}";
         // Build with two workers on same queue but different versions

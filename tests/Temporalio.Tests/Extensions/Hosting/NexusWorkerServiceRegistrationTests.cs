@@ -6,7 +6,6 @@ using NexusRpc.Handlers;
 using Temporalio.Extensions.Hosting;
 using Temporalio.Nexus;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Extensions.Hosting;
 

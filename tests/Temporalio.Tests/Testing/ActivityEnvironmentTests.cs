@@ -3,7 +3,6 @@ namespace Temporalio.Tests.Testing;
 using Temporalio.Activities;
 using Temporalio.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 public class ActivityEnvironmentTests : TestBase
 {

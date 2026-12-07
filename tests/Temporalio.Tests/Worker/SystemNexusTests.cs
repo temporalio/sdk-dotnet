@@ -9,7 +9,6 @@ using Temporalio.Worker;
 using Temporalio.Worker.Interceptors;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class SystemNexusTests : WorkflowEnvironmentTestBase
 {

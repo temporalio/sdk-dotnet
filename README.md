@@ -148,8 +148,7 @@ To help debug native pieces and show full stdout/stderr, this is also available 
     dotnet run --project tests/Temporalio.Tests
 
 Extra args can be added after `--`, e.g. `-- -verbose` would show verbose logs and `-- --help` would show other
-options. If the arguments are anything but `--help`, the current assembly is prepended to the args before sending to the
-xUnit runner.
+options of the xUnit v3 in-process runner.
 
 Tests are eligible to run against Temporal Cloud unless they have a `CloudTestExclusion` attribute. Run or list the
 Cloud-eligible tests with:

@@ -17,7 +17,6 @@ using Temporalio.Tests.Converters;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 [CloudTestExclusion(
     CloudTestExclusionReason.RequiresCloudProvisioning,

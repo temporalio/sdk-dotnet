@@ -3,7 +3,6 @@ namespace Temporalio.Tests.Converters;
 using System.Collections.Generic;
 using Temporalio.Converters;
 using Xunit;
-using Xunit.Abstractions;
 
 public class PayloadCacheKeyTests : TestBase
 {

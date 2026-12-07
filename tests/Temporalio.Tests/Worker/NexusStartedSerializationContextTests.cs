@@ -12,7 +12,6 @@ using Temporalio.Nexus;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 /// <summary>
 /// Serialization context coverage for executions started, and updates sent, by a Nexus operation

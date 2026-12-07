@@ -13,16 +13,11 @@ public static class Program
             return await CloudNamespaceCommand.RunAsync(args[1..]);
         }
 
-        InProc = true;
+        // Runners such as the VSTest adapter behind `dotnet test` also launch this executable,
+        // passing -automated either directly or inside an "@@ <file>" response file. Only a direct
+        // run should log to the console, since a runner's output must stay machine-parseable.
+        InProc = !args.Contains("-automated") && !(args.Length > 0 && args[0] == "@@");
         Verbose = args.Contains("-verbose");
-        // Always put self assembly as first arg if "--help" isn't first arg
-        if (args.Length != 1 || args[0] != "--help")
-        {
-            var newArgs = new string[args.Length + 1];
-            newArgs[0] = typeof(Program).Assembly.Location;
-            Array.Copy(args, 0, newArgs, 1, args.Length);
-            args = newArgs;
-        }
-        return Xunit.ConsoleClient.Program.Main(args);
+        return await Xunit.Runner.InProc.SystemConsole.ConsoleRunner.Run(args);
     }
 }
