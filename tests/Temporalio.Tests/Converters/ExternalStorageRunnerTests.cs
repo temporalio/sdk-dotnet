@@ -158,6 +158,22 @@ public class ExternalStorageRunnerTests : TestBase
     }
 
     [Fact]
+    public async Task StoreAsync_SelectorThrows_ThrowsAStorageFailureWithTheCause()
+    {
+        var cause = new InvalidOperationException("no bucket for this payload");
+        var storage = new ExternalStorage(
+            new IStorageDriver[] { new MapDriver("mem") }, (context, payload) => throw cause)
+        {
+            PayloadSizeThreshold = 1,
+        };
+        var runner = Runner(storage);
+
+        var err = await Assert.ThrowsAsync<ExternalStorageException>(
+            () => runner.StoreAsync(new[] { Sized(50) }, null, metrics: null, default));
+        Assert.Same(cause, err.InnerException);
+    }
+
+    [Fact]
     public async Task StoreAsync_DriverReturnsWrongNumberOfClaims_Throws()
     {
         var runner = Runner(Storage(new MiscountDriver("mem"), threshold: 1));
