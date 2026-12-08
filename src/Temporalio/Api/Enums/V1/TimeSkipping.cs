@@ -25,15 +25,17 @@ namespace Temporalio.Api.Enums.V1 {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Cil0ZW1wb3JhbC9hcGkvZW51bXMvdjEvdGltZV9za2lwcGluZy5wcm90bxIV",
-            "dGVtcG9yYWwuYXBpLmVudW1zLnYxKuIBChhGYXN0Rm9yd2FyZFBvbGxpbmdS",
+            "dGVtcG9yYWwuYXBpLmVudW1zLnYxKpsCChhGYXN0Rm9yd2FyZFBvbGxpbmdS",
             "ZXN1bHQSKwonRkFTVF9GT1JXQVJEX1BPTExJTkdfUkVTVUxUX1VOU1BFQ0lG",
             "SUVEEAASLAooRkFTVF9GT1JXQVJEX1BPTExJTkdfUkVTVUxUX1BPTExfVElN",
             "RU9VVBABEjYKMkZBU1RfRk9SV0FSRF9QT0xMSU5HX1JFU1VMVF9GQVNUX0ZP",
             "UldBUkRfQ09NUExFVEVEEAISMwovRkFTVF9GT1JXQVJEX1BPTExJTkdfUkVT",
-            "VUxUX0ZBU1RfRk9SV0FSRF9GQUlMRUQQA0KJAQoYaW8udGVtcG9yYWwuYXBp",
-            "LmVudW1zLnYxQhFUaW1lU2tpcHBpbmdQcm90b1ABWiFnby50ZW1wb3JhbC5p",
-            "by9hcGkvZW51bXMvdjE7ZW51bXOqAhdUZW1wb3JhbGlvLkFwaS5FbnVtcy5W",
-            "MeoCGlRlbXBvcmFsaW86OkFwaTo6RW51bXM6OlYxYgZwcm90bzM="));
+            "VUxUX0ZBU1RfRk9SV0FSRF9GQUlMRUQQAxI3CjNGQVNUX0ZPUldBUkRfUE9M",
+            "TElOR19SRVNVTFRfRkFTVF9GT1JXQVJEX0lOQ09NUExFVEUQBEKJAQoYaW8u",
+            "dGVtcG9yYWwuYXBpLmVudW1zLnYxQhFUaW1lU2tpcHBpbmdQcm90b1ABWiFn",
+            "by50ZW1wb3JhbC5pby9hcGkvZW51bXMvdjE7ZW51bXOqAhdUZW1wb3JhbGlv",
+            "LkFwaS5FbnVtcy5WMeoCGlRlbXBvcmFsaW86OkFwaTo6RW51bXM6OlYxYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Temporalio.Api.Enums.V1.FastForwardPollingResult), }, null, null));
@@ -46,8 +48,9 @@ namespace Temporalio.Api.Enums.V1 {
   /// FastForwardPollingResult is the result of polling and waiting for a fast-forward to complete
   /// on a time-skipping execution.
   /// FAST_FORWARD_POLLING_RESULT_POLL_TIMEOUT and FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_COMPLETED
-  /// are the normal poll outcomes; FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_FAILED means the
-  /// fast-forward can no longer complete.
+  /// are the normal poll outcomes. FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_FAILED indicates an error,
+  /// while FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_INCOMPLETE means the execution ended before the
+  /// fast-forward completed.
   /// Experimental. Might change in the future.
   /// </summary>
   public enum FastForwardPollingResult {
@@ -64,13 +67,16 @@ namespace Temporalio.Api.Enums.V1 {
     /// </summary>
     [pbr::OriginalName("FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_COMPLETED")] FastForwardCompleted = 2,
     /// <summary>
-    /// The fast-forward can no longer complete, which usually indicates improper usage of
-    /// fast-forward on the client side. Possible reasons: the `fast_forward_id` does not match
-    /// the execution's current fast-forward, the execution ended before the fast-forward
-    /// completed, the fast-forward config was updated while the poll was in flight, etc.
+    /// The fast-forward can no longer complete due to an error.
+    /// Possible causes include a `fast_forward_id` that does not match the execution's current fast-forward
+    /// or a change to the fast-forward configuration while the poll was in flight.
     /// See `failed_reason` in the response for the specific cause.
     /// </summary>
     [pbr::OriginalName("FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_FAILED")] FastForwardFailed = 3,
+    /// <summary>
+    /// The execution ended before the fast-forward could complete.
+    /// </summary>
+    [pbr::OriginalName("FAST_FORWARD_POLLING_RESULT_FAST_FORWARD_INCOMPLETE")] FastForwardIncomplete = 4,
   }
 
   #endregion

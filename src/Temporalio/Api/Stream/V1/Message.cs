@@ -38,37 +38,37 @@ namespace Temporalio.Api.Stream.V1 {
             "cm9kdWNlchIRCgluYW1lc3BhY2UYASABKAkSEwoLd29ya2Zsb3dfaWQYAiAB",
             "KAkSDgoGcnVuX2lkGAMgASgJEhgKEHdvcmtmbG93X3Rhc2tfaWQYBCABKAMS",
             "PAoHYXR0ZW1wdBgFIAEoCzIrLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuV29y",
-            "a2Zsb3dUYXNrQXR0ZW1wdCK9AQoVTG9jYWxBY3Rpdml0eVByb2R1Y2VyEhEK",
+            "a2Zsb3dUYXNrQXR0ZW1wdCKwAQoVTG9jYWxBY3Rpdml0eVByb2R1Y2VyEhEK",
             "CW5hbWVzcGFjZRgBIAEoCRITCgt3b3JrZmxvd19pZBgCIAEoCRIOCgZydW5f",
-            "aWQYAyABKAkSGAoQd29ya2Zsb3dfdGFza19pZBgEIAEoAxITCgthY3Rpdml0",
-            "eV9pZBgFIAEoCRI9CgdhdHRlbXB0GAYgASgLMiwudGVtcG9yYWwuYXBpLnN0",
-            "cmVhbS52MS5Mb2NhbEFjdGl2aXR5QXR0ZW1wdCK9AQoYV29ya2Zsb3dBY3Rp",
-            "dml0eVByb2R1Y2VyEhEKCW5hbWVzcGFjZRgBIAEoCRITCgt3b3JrZmxvd19p",
-            "ZBgCIAEoCRIOCgZydW5faWQYAyABKAkSEwoLYWN0aXZpdHlfaWQYBCABKAkS",
-            "GgoSc2NoZWR1bGVkX2V2ZW50X2lkGAUgASgDEjgKB2F0dGVtcHQYBiABKAsy",
-            "Jy50ZW1wb3JhbC5hcGkuc3RyZWFtLnYxLkFjdGl2aXR5QXR0ZW1wdCKOAQoa",
-            "U3RhbmRhbG9uZUFjdGl2aXR5UHJvZHVjZXISEQoJbmFtZXNwYWNlGAEgASgJ",
-            "EhMKC2FjdGl2aXR5X2lkGAIgASgJEg4KBnJ1bl9pZBgDIAEoCRI4CgdhdHRl",
-            "bXB0GAQgASgLMicudGVtcG9yYWwuYXBpLnN0cmVhbS52MS5BY3Rpdml0eUF0",
-            "dGVtcHQiLwoOQ2xpZW50UHJvZHVjZXISEQoJbmFtZXNwYWNlGAEgASgJEgoK",
-            "AmlkGAIgASgJIvUCCghQcm9kdWNlchI8Cgh3b3JrZmxvdxgBIAEoCzIoLnRl",
-            "bXBvcmFsLmFwaS5zdHJlYW0udjEuV29ya2Zsb3dQcm9kdWNlckgAEkcKDmxv",
-            "Y2FsX2FjdGl2aXR5GAIgASgLMi0udGVtcG9yYWwuYXBpLnN0cmVhbS52MS5M",
-            "b2NhbEFjdGl2aXR5UHJvZHVjZXJIABJNChF3b3JrZmxvd19hY3Rpdml0eRgD",
-            "IAEoCzIwLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuV29ya2Zsb3dBY3Rpdml0",
-            "eVByb2R1Y2VySAASUQoTc3RhbmRhbG9uZV9hY3Rpdml0eRgEIAEoCzIyLnRl",
-            "bXBvcmFsLmFwaS5zdHJlYW0udjEuU3RhbmRhbG9uZUFjdGl2aXR5UHJvZHVj",
-            "ZXJIABI4CgZjbGllbnQYBSABKAsyJi50ZW1wb3JhbC5hcGkuc3RyZWFtLnYx",
-            "LkNsaWVudFByb2R1Y2VySABCBgoEa2luZCI9CgxBcHBlbmRSZWNvcmQSLQoE",
-            "Ym9keRgBIAEoCzIfLnRlbXBvcmFsLmFwaS5jb21tb24udjEuUGF5bG9hZCKB",
-            "AQoMU3RyZWFtUmVjb3JkEjIKCHByb2R1Y2VyGAEgASgLMiAudGVtcG9yYWwu",
-            "YXBpLnN0cmVhbS52MS5Qcm9kdWNlchItCgRib2R5GAIgASgLMh8udGVtcG9y",
-            "YWwuYXBpLmNvbW1vbi52MS5QYXlsb2FkEg4KBm9mZnNldBgDIAEoDCJOChJT",
-            "dHJlYW1FcnJvckRldGFpbHMSOAoGcmVhc29uGAEgASgOMigudGVtcG9yYWwu",
-            "YXBpLmVudW1zLnYxLlN0cmVhbUVycm9yUmVhc29uQokBChlpby50ZW1wb3Jh",
-            "bC5hcGkuc3RyZWFtLnYxQgxNZXNzYWdlUHJvdG9QAVojZ28udGVtcG9yYWwu",
-            "aW8vYXBpL3N0cmVhbS92MTtzdHJlYW2qAhhUZW1wb3JhbGlvLkFwaS5TdHJl",
-            "YW0uVjHqAhtUZW1wb3JhbGlvOjpBcGk6OlN0cmVhbTo6VjFiBnByb3RvMw=="));
+            "aWQYAyABKAkSEwoLYWN0aXZpdHlfaWQYBSABKAkSPQoHYXR0ZW1wdBgGIAEo",
+            "CzIsLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuTG9jYWxBY3Rpdml0eUF0dGVt",
+            "cHQSCwoDc2VxGAcgASgNIr0BChhXb3JrZmxvd0FjdGl2aXR5UHJvZHVjZXIS",
+            "EQoJbmFtZXNwYWNlGAEgASgJEhMKC3dvcmtmbG93X2lkGAIgASgJEg4KBnJ1",
+            "bl9pZBgDIAEoCRITCgthY3Rpdml0eV9pZBgEIAEoCRIaChJzY2hlZHVsZWRf",
+            "ZXZlbnRfaWQYBSABKAMSOAoHYXR0ZW1wdBgGIAEoCzInLnRlbXBvcmFsLmFw",
+            "aS5zdHJlYW0udjEuQWN0aXZpdHlBdHRlbXB0Io4BChpTdGFuZGFsb25lQWN0",
+            "aXZpdHlQcm9kdWNlchIRCgluYW1lc3BhY2UYASABKAkSEwoLYWN0aXZpdHlf",
+            "aWQYAiABKAkSDgoGcnVuX2lkGAMgASgJEjgKB2F0dGVtcHQYBCABKAsyJy50",
+            "ZW1wb3JhbC5hcGkuc3RyZWFtLnYxLkFjdGl2aXR5QXR0ZW1wdCIvCg5DbGll",
+            "bnRQcm9kdWNlchIRCgluYW1lc3BhY2UYASABKAkSCgoCaWQYAiABKAki9QIK",
+            "CFByb2R1Y2VyEjwKCHdvcmtmbG93GAEgASgLMigudGVtcG9yYWwuYXBpLnN0",
+            "cmVhbS52MS5Xb3JrZmxvd1Byb2R1Y2VySAASRwoObG9jYWxfYWN0aXZpdHkY",
+            "AiABKAsyLS50ZW1wb3JhbC5hcGkuc3RyZWFtLnYxLkxvY2FsQWN0aXZpdHlQ",
+            "cm9kdWNlckgAEk0KEXdvcmtmbG93X2FjdGl2aXR5GAMgASgLMjAudGVtcG9y",
+            "YWwuYXBpLnN0cmVhbS52MS5Xb3JrZmxvd0FjdGl2aXR5UHJvZHVjZXJIABJR",
+            "ChNzdGFuZGFsb25lX2FjdGl2aXR5GAQgASgLMjIudGVtcG9yYWwuYXBpLnN0",
+            "cmVhbS52MS5TdGFuZGFsb25lQWN0aXZpdHlQcm9kdWNlckgAEjgKBmNsaWVu",
+            "dBgFIAEoCzImLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuQ2xpZW50UHJvZHVj",
+            "ZXJIAEIGCgRraW5kIj0KDEFwcGVuZFJlY29yZBItCgRib2R5GAEgASgLMh8u",
+            "dGVtcG9yYWwuYXBpLmNvbW1vbi52MS5QYXlsb2FkIoEBCgxTdHJlYW1SZWNv",
+            "cmQSMgoIcHJvZHVjZXIYASABKAsyIC50ZW1wb3JhbC5hcGkuc3RyZWFtLnYx",
+            "LlByb2R1Y2VyEi0KBGJvZHkYAiABKAsyHy50ZW1wb3JhbC5hcGkuY29tbW9u",
+            "LnYxLlBheWxvYWQSDgoGb2Zmc2V0GAMgASgMIk4KElN0cmVhbUVycm9yRGV0",
+            "YWlscxI4CgZyZWFzb24YASABKA4yKC50ZW1wb3JhbC5hcGkuZW51bXMudjEu",
+            "U3RyZWFtRXJyb3JSZWFzb25CiQEKGWlvLnRlbXBvcmFsLmFwaS5zdHJlYW0u",
+            "djFCDE1lc3NhZ2VQcm90b1ABWiNnby50ZW1wb3JhbC5pby9hcGkvc3RyZWFt",
+            "L3YxO3N0cmVhbaoCGFRlbXBvcmFsaW8uQXBpLlN0cmVhbS5WMeoCG1RlbXBv",
+            "cmFsaW86OkFwaTo6U3RyZWFtOjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Enums.V1.StreamReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -76,7 +76,7 @@ namespace Temporalio.Api.Stream.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.LocalActivityAttempt), global::Temporalio.Api.Stream.V1.LocalActivityAttempt.Parser, new[]{ "Task", "Attempt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.ActivityAttempt), global::Temporalio.Api.Stream.V1.ActivityAttempt.Parser, new[]{ "AttemptScheduledTime", "Attempt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.WorkflowProducer), global::Temporalio.Api.Stream.V1.WorkflowProducer.Parser, new[]{ "Namespace", "WorkflowId", "RunId", "WorkflowTaskId", "Attempt" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.LocalActivityProducer), global::Temporalio.Api.Stream.V1.LocalActivityProducer.Parser, new[]{ "Namespace", "WorkflowId", "RunId", "WorkflowTaskId", "ActivityId", "Attempt" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.LocalActivityProducer), global::Temporalio.Api.Stream.V1.LocalActivityProducer.Parser, new[]{ "Namespace", "WorkflowId", "RunId", "ActivityId", "Attempt", "Seq" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.WorkflowActivityProducer), global::Temporalio.Api.Stream.V1.WorkflowActivityProducer.Parser, new[]{ "Namespace", "WorkflowId", "RunId", "ActivityId", "ScheduledEventId", "Attempt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.StandaloneActivityProducer), global::Temporalio.Api.Stream.V1.StandaloneActivityProducer.Parser, new[]{ "Namespace", "ActivityId", "RunId", "Attempt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Stream.V1.ClientProducer), global::Temporalio.Api.Stream.V1.ClientProducer.Parser, new[]{ "Namespace", "Id" }, null, null, null, null),
@@ -1276,9 +1276,9 @@ namespace Temporalio.Api.Stream.V1 {
       namespace_ = other.namespace_;
       workflowId_ = other.workflowId_;
       runId_ = other.runId_;
-      workflowTaskId_ = other.workflowTaskId_;
       activityId_ = other.activityId_;
       attempt_ = other.attempt_ != null ? other.attempt_.Clone() : null;
+      seq_ = other.seq_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1333,28 +1333,12 @@ namespace Temporalio.Api.Stream.V1 {
       }
     }
 
-    /// <summary>Field number for the "workflow_task_id" field.</summary>
-    public const int WorkflowTaskIdFieldNumber = 4;
-    private long workflowTaskId_;
-    /// <summary>
-    /// Retries retain the original scheduling task's id, including after a Workflow timer.
-    /// Zero identifies a Local Activity first scheduled in the run's first Workflow Task.
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public long WorkflowTaskId {
-      get { return workflowTaskId_; }
-      set {
-        workflowTaskId_ = value;
-      }
-    }
-
     /// <summary>Field number for the "activity_id" field.</summary>
     public const int ActivityIdFieldNumber = 5;
     private string activityId_ = "";
     /// <summary>
-    /// Required. The SDK keeps this id across retries so they share one Producer.
-    /// The id must distinguish Local Activities first scheduled in the same Workflow Task.
+    /// Required. The Activity id of the first schedule. It is part of the Producer identity,
+    /// so the SDK keeps it across retries.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1380,6 +1364,25 @@ namespace Temporalio.Api.Stream.V1 {
       }
     }
 
+    /// <summary>Field number for the "seq" field.</summary>
+    public const int SeqFieldNumber = 7;
+    private uint seq_;
+    /// <summary>
+    /// The sequence number of the command that first scheduled the Local Activity. It identifies
+    /// the Local Activity in its Workflow run. Retries retain it, including after a Workflow timer.
+    ///
+    /// (-- api-linter: core::0141::forbidden-types=disabled
+    ///     aip.dev/not-precedent: Sequence numbers are never negative. --)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Seq {
+      get { return seq_; }
+      set {
+        seq_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1398,9 +1401,9 @@ namespace Temporalio.Api.Stream.V1 {
       if (Namespace != other.Namespace) return false;
       if (WorkflowId != other.WorkflowId) return false;
       if (RunId != other.RunId) return false;
-      if (WorkflowTaskId != other.WorkflowTaskId) return false;
       if (ActivityId != other.ActivityId) return false;
       if (!object.Equals(Attempt, other.Attempt)) return false;
+      if (Seq != other.Seq) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1411,9 +1414,9 @@ namespace Temporalio.Api.Stream.V1 {
       if (Namespace.Length != 0) hash ^= Namespace.GetHashCode();
       if (WorkflowId.Length != 0) hash ^= WorkflowId.GetHashCode();
       if (RunId.Length != 0) hash ^= RunId.GetHashCode();
-      if (WorkflowTaskId != 0L) hash ^= WorkflowTaskId.GetHashCode();
       if (ActivityId.Length != 0) hash ^= ActivityId.GetHashCode();
       if (attempt_ != null) hash ^= Attempt.GetHashCode();
+      if (Seq != 0) hash ^= Seq.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1444,10 +1447,6 @@ namespace Temporalio.Api.Stream.V1 {
         output.WriteRawTag(26);
         output.WriteString(RunId);
       }
-      if (WorkflowTaskId != 0L) {
-        output.WriteRawTag(32);
-        output.WriteInt64(WorkflowTaskId);
-      }
       if (ActivityId.Length != 0) {
         output.WriteRawTag(42);
         output.WriteString(ActivityId);
@@ -1455,6 +1454,10 @@ namespace Temporalio.Api.Stream.V1 {
       if (attempt_ != null) {
         output.WriteRawTag(50);
         output.WriteMessage(Attempt);
+      }
+      if (Seq != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(Seq);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -1478,10 +1481,6 @@ namespace Temporalio.Api.Stream.V1 {
         output.WriteRawTag(26);
         output.WriteString(RunId);
       }
-      if (WorkflowTaskId != 0L) {
-        output.WriteRawTag(32);
-        output.WriteInt64(WorkflowTaskId);
-      }
       if (ActivityId.Length != 0) {
         output.WriteRawTag(42);
         output.WriteString(ActivityId);
@@ -1489,6 +1488,10 @@ namespace Temporalio.Api.Stream.V1 {
       if (attempt_ != null) {
         output.WriteRawTag(50);
         output.WriteMessage(Attempt);
+      }
+      if (Seq != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(Seq);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -1509,14 +1512,14 @@ namespace Temporalio.Api.Stream.V1 {
       if (RunId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(RunId);
       }
-      if (WorkflowTaskId != 0L) {
-        size += 1 + pb::CodedOutputStream.ComputeInt64Size(WorkflowTaskId);
-      }
       if (ActivityId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(ActivityId);
       }
       if (attempt_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Attempt);
+      }
+      if (Seq != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Seq);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1539,9 +1542,6 @@ namespace Temporalio.Api.Stream.V1 {
       if (other.RunId.Length != 0) {
         RunId = other.RunId;
       }
-      if (other.WorkflowTaskId != 0L) {
-        WorkflowTaskId = other.WorkflowTaskId;
-      }
       if (other.ActivityId.Length != 0) {
         ActivityId = other.ActivityId;
       }
@@ -1550,6 +1550,9 @@ namespace Temporalio.Api.Stream.V1 {
           Attempt = new global::Temporalio.Api.Stream.V1.LocalActivityAttempt();
         }
         Attempt.MergeFrom(other.Attempt);
+      }
+      if (other.Seq != 0) {
+        Seq = other.Seq;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1578,10 +1581,6 @@ namespace Temporalio.Api.Stream.V1 {
             RunId = input.ReadString();
             break;
           }
-          case 32: {
-            WorkflowTaskId = input.ReadInt64();
-            break;
-          }
           case 42: {
             ActivityId = input.ReadString();
             break;
@@ -1591,6 +1590,10 @@ namespace Temporalio.Api.Stream.V1 {
               Attempt = new global::Temporalio.Api.Stream.V1.LocalActivityAttempt();
             }
             input.ReadMessage(Attempt);
+            break;
+          }
+          case 56: {
+            Seq = input.ReadUInt32();
             break;
           }
         }
@@ -1620,10 +1623,6 @@ namespace Temporalio.Api.Stream.V1 {
             RunId = input.ReadString();
             break;
           }
-          case 32: {
-            WorkflowTaskId = input.ReadInt64();
-            break;
-          }
           case 42: {
             ActivityId = input.ReadString();
             break;
@@ -1633,6 +1632,10 @@ namespace Temporalio.Api.Stream.V1 {
               Attempt = new global::Temporalio.Api.Stream.V1.LocalActivityAttempt();
             }
             input.ReadMessage(Attempt);
+            break;
+          }
+          case 56: {
+            Seq = input.ReadUInt32();
             break;
           }
         }
@@ -2612,7 +2615,8 @@ namespace Temporalio.Api.Stream.V1 {
   /// <summary>
   /// Experimental. Might change in the future.
   /// The kind and ids identify a Producer. The attempt does not.
-  /// With fencing enabled, a write fails with `FENCED` after a later attempt of that Producer writes.
+  /// A Store can reject an older attempt with `FENCED` after a later attempt of that Producer writes.
+  /// A remembered resend still returns its original offsets.
   /// Records retain their Producer and attempt so that readers can apply their own retry policy.
   /// Attempts of different Producers have no order. A reset run cannot fence its base run.
   /// </summary>

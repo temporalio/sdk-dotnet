@@ -62,7 +62,7 @@ namespace Temporalio.Api.Enums.V1 {
     /// </summary>
     [pbr::OriginalName("STREAM_ID_CONFLICT_POLICY_FAIL")] Fail = 1,
     /// <summary>
-    /// The create returns the existing Stream without changing its expiry.
+    /// The create returns `created` false for the existing Stream.
     /// </summary>
     [pbr::OriginalName("STREAM_ID_CONFLICT_POLICY_USE_EXISTING")] UseExisting = 2,
   }
@@ -78,7 +78,7 @@ namespace Temporalio.Api.Enums.V1 {
     /// </summary>
     [pbr::OriginalName("STREAM_ERROR_REASON_NOT_FOUND")] NotFound = 1,
     /// <summary>
-    /// Retention has passed since create or the last append of a new batch (`NOT_FOUND`).
+    /// The Store's retention policy removed the Records (`NOT_FOUND`).
     /// </summary>
     [pbr::OriginalName("STREAM_ERROR_REASON_EXPIRED")] Expired = 2,
     /// <summary>
