@@ -152,7 +152,15 @@ namespace Temporalio.Converters
                 {
                     continue;
                 }
-                var driver = storage.DriverSelector(selectContext, payload);
+                IStorageDriver? driver;
+                try
+                {
+                    driver = storage.DriverSelector(selectContext, payload);
+                }
+                catch (Exception e)
+                {
+                    throw new ExternalStorageException("Storage driver selector failed.", e);
+                }
                 if (driver is null)
                 {
                     continue;
