@@ -28,33 +28,34 @@ namespace Temporalio.Api.Sdk.V1 {
             "YXBpLnNkay52MRoeZ29vZ2xlL3Byb3RvYnVmL2R1cmF0aW9uLnByb3RvGiJ0",
             "ZW1wb3JhbC9hcGkvZW51bXMvdjEvc3RyZWFtLnByb3RvGiR0ZW1wb3JhbC9h",
             "cGkvc3RyZWFtL3YxL21lc3NhZ2UucHJvdG8iJgoJU3RyZWFtUmVmEgoKAmlk",
-            "GAEgASgJEg0KBXN0b3JlGAIgASgJIpQBChNDcmVhdGVTdHJlYW1SZXF1ZXN0",
-            "EjIKCnN0cmVhbV9yZWYYASABKAsyHi50ZW1wb3JhbC5hcGkuc2RrLnYxLlN0",
-            "cmVhbVJlZhJJChJpZF9jb25mbGljdF9wb2xpY3kYAiABKA4yLS50ZW1wb3Jh",
-            "bC5hcGkuZW51bXMudjEuU3RyZWFtSWRDb25mbGljdFBvbGljeSJUChRDcmVh",
-            "dGVTdHJlYW1SZXNwb25zZRIrCgNyZWYYASABKAsyHi50ZW1wb3JhbC5hcGku",
-            "c2RrLnYxLlN0cmVhbVJlZhIPCgdjcmVhdGVkGAIgASgIIq4BChRBcHBlbmRS",
-            "ZWNvcmRzUmVxdWVzdBIrCgNyZWYYASABKAsyHi50ZW1wb3JhbC5hcGkuc2Rr",
-            "LnYxLlN0cmVhbVJlZhIyCghwcm9kdWNlchgCIAEoCzIgLnRlbXBvcmFsLmFw",
-            "aS5zdHJlYW0udjEuUHJvZHVjZXISNQoHcmVjb3JkcxgDIAMoCzIkLnRlbXBv",
-            "cmFsLmFwaS5zdHJlYW0udjEuQXBwZW5kUmVjb3JkIqgBChJSZWFkUmVjb3Jk",
-            "c1JlcXVlc3QSKwoDcmVmGAEgASgLMh4udGVtcG9yYWwuYXBpLnNkay52MS5T",
-            "dHJlYW1SZWYSFAoMYWZ0ZXJfb2Zmc2V0GAIgASgMEhMKC21heF9yZWNvcmRz",
-            "GAMgASgFEhEKCW1heF9ieXRlcxgEIAEoAxInCgR3YWl0GAUgASgLMhkuZ29v",
-            "Z2xlLnByb3RvYnVmLkR1cmF0aW9uIkQKFURlc2NyaWJlU3RyZWFtUmVxdWVz",
-            "dBIrCgNyZWYYASABKAsyHi50ZW1wb3JhbC5hcGkuc2RrLnYxLlN0cmVhbVJl",
-            "ZkJ5ChZpby50ZW1wb3JhbC5hcGkuc2RrLnYxQgtTdHJlYW1Qcm90b1ABWh1n",
-            "by50ZW1wb3JhbC5pby9hcGkvc2RrL3YxO3Nka6oCFVRlbXBvcmFsaW8uQXBp",
-            "LlNkay5WMeoCGFRlbXBvcmFsaW86OkFwaTo6U2RrOjpWMWIGcHJvdG8z"));
+            "GAEgASgJEg0KBXN0b3JlGAIgASgJIpgBChNDcmVhdGVTdHJlYW1SZXF1ZXN0",
+            "EjYKDm5ld19zdHJlYW1fcmVmGAEgASgLMh4udGVtcG9yYWwuYXBpLnNkay52",
+            "MS5TdHJlYW1SZWYSSQoSaWRfY29uZmxpY3RfcG9saWN5GAIgASgOMi0udGVt",
+            "cG9yYWwuYXBpLmVudW1zLnYxLlN0cmVhbUlkQ29uZmxpY3RQb2xpY3kiWwoU",
+            "Q3JlYXRlU3RyZWFtUmVzcG9uc2USMgoKc3RyZWFtX3JlZhgBIAEoCzIeLnRl",
+            "bXBvcmFsLmFwaS5zZGsudjEuU3RyZWFtUmVmEg8KB2NyZWF0ZWQYAiABKAgi",
+            "tQEKFEFwcGVuZFJlY29yZHNSZXF1ZXN0EjIKCnN0cmVhbV9yZWYYASABKAsy",
+            "Hi50ZW1wb3JhbC5hcGkuc2RrLnYxLlN0cmVhbVJlZhIyCghwcm9kdWNlchgC",
+            "IAEoCzIgLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuUHJvZHVjZXISNQoHcmVj",
+            "b3JkcxgDIAMoCzIkLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuQXBwZW5kUmVj",
+            "b3JkIq8BChJSZWFkUmVjb3Jkc1JlcXVlc3QSMgoKc3RyZWFtX3JlZhgBIAEo",
+            "CzIeLnRlbXBvcmFsLmFwaS5zZGsudjEuU3RyZWFtUmVmEhQKDGFmdGVyX29m",
+            "ZnNldBgCIAEoDBITCgttYXhfcmVjb3JkcxgDIAEoBRIRCgltYXhfYnl0ZXMY",
+            "BCABKAMSJwoEd2FpdBgFIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlv",
+            "biJLChVEZXNjcmliZVN0cmVhbVJlcXVlc3QSMgoKc3RyZWFtX3JlZhgBIAEo",
+            "CzIeLnRlbXBvcmFsLmFwaS5zZGsudjEuU3RyZWFtUmVmQnkKFmlvLnRlbXBv",
+            "cmFsLmFwaS5zZGsudjFCC1N0cmVhbVByb3RvUAFaHWdvLnRlbXBvcmFsLmlv",
+            "L2FwaS9zZGsvdjE7c2RrqgIVVGVtcG9yYWxpby5BcGkuU2RrLlYx6gIYVGVt",
+            "cG9yYWxpbzo6QXBpOjpTZGs6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Temporalio.Api.Enums.V1.StreamReflection.Descriptor, global::Temporalio.Api.Stream.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.StreamRef), global::Temporalio.Api.Sdk.V1.StreamRef.Parser, new[]{ "Id", "Store" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamRequest), global::Temporalio.Api.Sdk.V1.CreateStreamRequest.Parser, new[]{ "StreamRef", "IdConflictPolicy" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamResponse), global::Temporalio.Api.Sdk.V1.CreateStreamResponse.Parser, new[]{ "Ref", "Created" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.AppendRecordsRequest), global::Temporalio.Api.Sdk.V1.AppendRecordsRequest.Parser, new[]{ "Ref", "Producer", "Records" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.ReadRecordsRequest), global::Temporalio.Api.Sdk.V1.ReadRecordsRequest.Parser, new[]{ "Ref", "AfterOffset", "MaxRecords", "MaxBytes", "Wait" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.DescribeStreamRequest), global::Temporalio.Api.Sdk.V1.DescribeStreamRequest.Parser, new[]{ "Ref" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamRequest), global::Temporalio.Api.Sdk.V1.CreateStreamRequest.Parser, new[]{ "NewStreamRef", "IdConflictPolicy" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamResponse), global::Temporalio.Api.Sdk.V1.CreateStreamResponse.Parser, new[]{ "StreamRef", "Created" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.AppendRecordsRequest), global::Temporalio.Api.Sdk.V1.AppendRecordsRequest.Parser, new[]{ "StreamRef", "Producer", "Records" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.ReadRecordsRequest), global::Temporalio.Api.Sdk.V1.ReadRecordsRequest.Parser, new[]{ "StreamRef", "AfterOffset", "MaxRecords", "MaxBytes", "Wait" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.DescribeStreamRequest), global::Temporalio.Api.Sdk.V1.DescribeStreamRequest.Parser, new[]{ "StreamRef" }, null, null, null, null)
           }));
     }
     #endregion
@@ -336,7 +337,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public CreateStreamRequest(CreateStreamRequest other) : this() {
-      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
+      newStreamRef_ = other.newStreamRef_ != null ? other.newStreamRef_.Clone() : null;
       idConflictPolicy_ = other.idConflictPolicy_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -347,18 +348,20 @@ namespace Temporalio.Api.Sdk.V1 {
       return new CreateStreamRequest(this);
     }
 
-    /// <summary>Field number for the "stream_ref" field.</summary>
-    public const int StreamRefFieldNumber = 1;
-    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
+    /// <summary>Field number for the "new_stream_ref" field.</summary>
+    public const int NewStreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef newStreamRef_;
     /// <summary>
-    /// Required. The Stream to create. Its `id` must not be empty.
+    /// Required. The Stream to create. Its `id` must not be empty. Its name differs from the
+    /// `stream_ref` of the response, so that generated code takes the created Stream from the
+    /// response, with the Store that the SDK selected.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
-      get { return streamRef_; }
+    public global::Temporalio.Api.Sdk.V1.StreamRef NewStreamRef {
+      get { return newStreamRef_; }
       set {
-        streamRef_ = value;
+        newStreamRef_ = value;
       }
     }
 
@@ -389,7 +392,7 @@ namespace Temporalio.Api.Sdk.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (!object.Equals(StreamRef, other.StreamRef)) return false;
+      if (!object.Equals(NewStreamRef, other.NewStreamRef)) return false;
       if (IdConflictPolicy != other.IdConflictPolicy) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -398,7 +401,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
+      if (newStreamRef_ != null) hash ^= NewStreamRef.GetHashCode();
       if (IdConflictPolicy != global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy.Unspecified) hash ^= IdConflictPolicy.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -418,9 +421,9 @@ namespace Temporalio.Api.Sdk.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (streamRef_ != null) {
+      if (newStreamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(StreamRef);
+        output.WriteMessage(NewStreamRef);
       }
       if (IdConflictPolicy != global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy.Unspecified) {
         output.WriteRawTag(16);
@@ -436,9 +439,9 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (streamRef_ != null) {
+      if (newStreamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(StreamRef);
+        output.WriteMessage(NewStreamRef);
       }
       if (IdConflictPolicy != global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy.Unspecified) {
         output.WriteRawTag(16);
@@ -454,8 +457,8 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (streamRef_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
+      if (newStreamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(NewStreamRef);
       }
       if (IdConflictPolicy != global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy.Unspecified) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) IdConflictPolicy);
@@ -472,11 +475,11 @@ namespace Temporalio.Api.Sdk.V1 {
       if (other == null) {
         return;
       }
-      if (other.streamRef_ != null) {
-        if (streamRef_ == null) {
-          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+      if (other.newStreamRef_ != null) {
+        if (newStreamRef_ == null) {
+          NewStreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
         }
-        StreamRef.MergeFrom(other.StreamRef);
+        NewStreamRef.MergeFrom(other.NewStreamRef);
       }
       if (other.IdConflictPolicy != global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy.Unspecified) {
         IdConflictPolicy = other.IdConflictPolicy;
@@ -497,10 +500,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
           case 10: {
-            if (streamRef_ == null) {
-              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (newStreamRef_ == null) {
+              NewStreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(StreamRef);
+            input.ReadMessage(NewStreamRef);
             break;
           }
           case 16: {
@@ -523,10 +526,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
           case 10: {
-            if (streamRef_ == null) {
-              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (newStreamRef_ == null) {
+              NewStreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(StreamRef);
+            input.ReadMessage(NewStreamRef);
             break;
           }
           case 16: {
@@ -578,7 +581,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public CreateStreamResponse(CreateStreamResponse other) : this() {
-      ref_ = other.ref_ != null ? other.ref_.Clone() : null;
+      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
       created_ = other.created_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -589,18 +592,18 @@ namespace Temporalio.Api.Sdk.V1 {
       return new CreateStreamResponse(this);
     }
 
-    /// <summary>Field number for the "ref" field.</summary>
-    public const int RefFieldNumber = 1;
-    private global::Temporalio.Api.Sdk.V1.StreamRef ref_;
+    /// <summary>Field number for the "stream_ref" field.</summary>
+    public const int StreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
     /// <summary>
     /// The SDK fills the Store name so that another caller can route the reference.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Temporalio.Api.Sdk.V1.StreamRef Ref {
-      get { return ref_; }
+    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
+      get { return streamRef_; }
       set {
-        ref_ = value;
+        streamRef_ = value;
       }
     }
 
@@ -634,7 +637,7 @@ namespace Temporalio.Api.Sdk.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (!object.Equals(Ref, other.Ref)) return false;
+      if (!object.Equals(StreamRef, other.StreamRef)) return false;
       if (Created != other.Created) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -643,7 +646,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (ref_ != null) hash ^= Ref.GetHashCode();
+      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
       if (Created != false) hash ^= Created.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -663,9 +666,9 @@ namespace Temporalio.Api.Sdk.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (Created != false) {
         output.WriteRawTag(16);
@@ -681,9 +684,9 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (Created != false) {
         output.WriteRawTag(16);
@@ -699,8 +702,8 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (ref_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ref);
+      if (streamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
       }
       if (Created != false) {
         size += 1 + 1;
@@ -717,11 +720,11 @@ namespace Temporalio.Api.Sdk.V1 {
       if (other == null) {
         return;
       }
-      if (other.ref_ != null) {
-        if (ref_ == null) {
-          Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+      if (other.streamRef_ != null) {
+        if (streamRef_ == null) {
+          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
         }
-        Ref.MergeFrom(other.Ref);
+        StreamRef.MergeFrom(other.StreamRef);
       }
       if (other.Created != false) {
         Created = other.Created;
@@ -742,10 +745,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 16: {
@@ -768,10 +771,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 16: {
@@ -823,7 +826,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public AppendRecordsRequest(AppendRecordsRequest other) : this() {
-      ref_ = other.ref_ != null ? other.ref_.Clone() : null;
+      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
       producer_ = other.producer_ != null ? other.producer_.Clone() : null;
       records_ = other.records_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -835,18 +838,18 @@ namespace Temporalio.Api.Sdk.V1 {
       return new AppendRecordsRequest(this);
     }
 
-    /// <summary>Field number for the "ref" field.</summary>
-    public const int RefFieldNumber = 1;
-    private global::Temporalio.Api.Sdk.V1.StreamRef ref_;
+    /// <summary>Field number for the "stream_ref" field.</summary>
+    public const int StreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
     /// <summary>
     /// Required.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Temporalio.Api.Sdk.V1.StreamRef Ref {
-      get { return ref_; }
+    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
+      get { return streamRef_; }
       set {
-        ref_ = value;
+        streamRef_ = value;
       }
     }
 
@@ -888,7 +891,7 @@ namespace Temporalio.Api.Sdk.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (!object.Equals(Ref, other.Ref)) return false;
+      if (!object.Equals(StreamRef, other.StreamRef)) return false;
       if (!object.Equals(Producer, other.Producer)) return false;
       if(!records_.Equals(other.records_)) return false;
       return Equals(_unknownFields, other._unknownFields);
@@ -898,7 +901,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (ref_ != null) hash ^= Ref.GetHashCode();
+      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
       if (producer_ != null) hash ^= Producer.GetHashCode();
       hash ^= records_.GetHashCode();
       if (_unknownFields != null) {
@@ -919,9 +922,9 @@ namespace Temporalio.Api.Sdk.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (producer_ != null) {
         output.WriteRawTag(18);
@@ -938,9 +941,9 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (producer_ != null) {
         output.WriteRawTag(18);
@@ -957,8 +960,8 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (ref_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ref);
+      if (streamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
       }
       if (producer_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Producer);
@@ -976,11 +979,11 @@ namespace Temporalio.Api.Sdk.V1 {
       if (other == null) {
         return;
       }
-      if (other.ref_ != null) {
-        if (ref_ == null) {
-          Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+      if (other.streamRef_ != null) {
+        if (streamRef_ == null) {
+          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
         }
-        Ref.MergeFrom(other.Ref);
+        StreamRef.MergeFrom(other.StreamRef);
       }
       if (other.producer_ != null) {
         if (producer_ == null) {
@@ -1005,10 +1008,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 18: {
@@ -1038,10 +1041,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 18: {
@@ -1100,7 +1103,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public ReadRecordsRequest(ReadRecordsRequest other) : this() {
-      ref_ = other.ref_ != null ? other.ref_.Clone() : null;
+      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
       afterOffset_ = other.afterOffset_;
       maxRecords_ = other.maxRecords_;
       maxBytes_ = other.maxBytes_;
@@ -1114,18 +1117,18 @@ namespace Temporalio.Api.Sdk.V1 {
       return new ReadRecordsRequest(this);
     }
 
-    /// <summary>Field number for the "ref" field.</summary>
-    public const int RefFieldNumber = 1;
-    private global::Temporalio.Api.Sdk.V1.StreamRef ref_;
+    /// <summary>Field number for the "stream_ref" field.</summary>
+    public const int StreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
     /// <summary>
     /// Required.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Temporalio.Api.Sdk.V1.StreamRef Ref {
-      get { return ref_; }
+    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
+      get { return streamRef_; }
       set {
-        ref_ = value;
+        streamRef_ = value;
       }
     }
 
@@ -1202,7 +1205,7 @@ namespace Temporalio.Api.Sdk.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (!object.Equals(Ref, other.Ref)) return false;
+      if (!object.Equals(StreamRef, other.StreamRef)) return false;
       if (AfterOffset != other.AfterOffset) return false;
       if (MaxRecords != other.MaxRecords) return false;
       if (MaxBytes != other.MaxBytes) return false;
@@ -1214,7 +1217,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (ref_ != null) hash ^= Ref.GetHashCode();
+      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
       if (AfterOffset.Length != 0) hash ^= AfterOffset.GetHashCode();
       if (MaxRecords != 0) hash ^= MaxRecords.GetHashCode();
       if (MaxBytes != 0L) hash ^= MaxBytes.GetHashCode();
@@ -1237,9 +1240,9 @@ namespace Temporalio.Api.Sdk.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (AfterOffset.Length != 0) {
         output.WriteRawTag(18);
@@ -1267,9 +1270,9 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (AfterOffset.Length != 0) {
         output.WriteRawTag(18);
@@ -1297,8 +1300,8 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (ref_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ref);
+      if (streamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
       }
       if (AfterOffset.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeBytesSize(AfterOffset);
@@ -1324,11 +1327,11 @@ namespace Temporalio.Api.Sdk.V1 {
       if (other == null) {
         return;
       }
-      if (other.ref_ != null) {
-        if (ref_ == null) {
-          Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+      if (other.streamRef_ != null) {
+        if (streamRef_ == null) {
+          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
         }
-        Ref.MergeFrom(other.Ref);
+        StreamRef.MergeFrom(other.StreamRef);
       }
       if (other.AfterOffset.Length != 0) {
         AfterOffset = other.AfterOffset;
@@ -1361,10 +1364,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 18: {
@@ -1402,10 +1405,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
           case 18: {
@@ -1472,7 +1475,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public DescribeStreamRequest(DescribeStreamRequest other) : this() {
-      ref_ = other.ref_ != null ? other.ref_.Clone() : null;
+      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1482,18 +1485,18 @@ namespace Temporalio.Api.Sdk.V1 {
       return new DescribeStreamRequest(this);
     }
 
-    /// <summary>Field number for the "ref" field.</summary>
-    public const int RefFieldNumber = 1;
-    private global::Temporalio.Api.Sdk.V1.StreamRef ref_;
+    /// <summary>Field number for the "stream_ref" field.</summary>
+    public const int StreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
     /// <summary>
     /// Required.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Temporalio.Api.Sdk.V1.StreamRef Ref {
-      get { return ref_; }
+    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
+      get { return streamRef_; }
       set {
-        ref_ = value;
+        streamRef_ = value;
       }
     }
 
@@ -1512,7 +1515,7 @@ namespace Temporalio.Api.Sdk.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (!object.Equals(Ref, other.Ref)) return false;
+      if (!object.Equals(StreamRef, other.StreamRef)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1520,7 +1523,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (ref_ != null) hash ^= Ref.GetHashCode();
+      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1539,9 +1542,9 @@ namespace Temporalio.Api.Sdk.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -1553,9 +1556,9 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ref_ != null) {
+      if (streamRef_ != null) {
         output.WriteRawTag(10);
-        output.WriteMessage(Ref);
+        output.WriteMessage(StreamRef);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -1567,8 +1570,8 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (ref_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ref);
+      if (streamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1582,11 +1585,11 @@ namespace Temporalio.Api.Sdk.V1 {
       if (other == null) {
         return;
       }
-      if (other.ref_ != null) {
-        if (ref_ == null) {
-          Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+      if (other.streamRef_ != null) {
+        if (streamRef_ == null) {
+          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
         }
-        Ref.MergeFrom(other.Ref);
+        StreamRef.MergeFrom(other.StreamRef);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1604,10 +1607,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
         }
@@ -1626,10 +1629,10 @@ namespace Temporalio.Api.Sdk.V1 {
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
           case 10: {
-            if (ref_ == null) {
-              Ref = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
             }
-            input.ReadMessage(Ref);
+            input.ReadMessage(StreamRef);
             break;
           }
         }

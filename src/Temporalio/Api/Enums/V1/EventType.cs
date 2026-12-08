@@ -388,7 +388,7 @@ namespace Temporalio.Api.Enums.V1 {
     [pbr::OriginalName("EVENT_TYPE_WORKFLOW_EXECUTION_UNPAUSED")] WorkflowExecutionUnpaused = 59,
     /// <summary>
     /// Experimental.
-    /// An event that indicates time skipping advanced time or was disabled automatically after a bound was reached.
+    /// An event that indicates time skipping advanced time or was disabled automatically when the fast-forward completed.
     /// </summary>
     [pbr::OriginalName("EVENT_TYPE_WORKFLOW_EXECUTION_TIME_SKIPPING_TRANSITIONED")] WorkflowExecutionTimeSkippingTransitioned = 60,
   }

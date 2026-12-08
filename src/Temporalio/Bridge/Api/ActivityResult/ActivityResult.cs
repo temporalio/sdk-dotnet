@@ -26,35 +26,37 @@ namespace Temporalio.Bridge.Api.ActivityResult {
           string.Concat(
             "Cjd0ZW1wb3JhbC9zZGsvY29yZS9hY3Rpdml0eV9yZXN1bHQvYWN0aXZpdHlf",
             "cmVzdWx0LnByb3RvEhdjb3Jlc2RrLmFjdGl2aXR5X3Jlc3VsdBoeZ29vZ2xl",
-            "L3Byb3RvYnVmL2R1cmF0aW9uLnByb3RvGh9nb29nbGUvcHJvdG9idWYvdGlt",
-            "ZXN0YW1wLnByb3RvGiR0ZW1wb3JhbC9hcGkvY29tbW9uL3YxL21lc3NhZ2Uu",
-            "cHJvdG8aKHRlbXBvcmFsL2FwaS9lbnVtcy92MS9mYWlsZWRfY2F1c2UucHJv",
-            "dG8aJXRlbXBvcmFsL2FwaS9mYWlsdXJlL3YxL21lc3NhZ2UucHJvdG8ilQIK",
-            "F0FjdGl2aXR5RXhlY3V0aW9uUmVzdWx0EjUKCWNvbXBsZXRlZBgBIAEoCzIg",
-            "LmNvcmVzZGsuYWN0aXZpdHlfcmVzdWx0LlN1Y2Nlc3NIABIyCgZmYWlsZWQY",
-            "AiABKAsyIC5jb3Jlc2RrLmFjdGl2aXR5X3Jlc3VsdC5GYWlsdXJlSAASOgoJ",
-            "Y2FuY2VsbGVkGAMgASgLMiUuY29yZXNkay5hY3Rpdml0eV9yZXN1bHQuQ2Fu",
-            "Y2VsbGF0aW9uSAASSQoTd2lsbF9jb21wbGV0ZV9hc3luYxgEIAEoCzIqLmNv",
-            "cmVzZGsuYWN0aXZpdHlfcmVzdWx0LldpbGxDb21wbGV0ZUFzeW5jSABCCAoG",
-            "c3RhdHVzIvwBChJBY3Rpdml0eVJlc29sdXRpb24SNQoJY29tcGxldGVkGAEg",
-            "ASgLMiAuY29yZXNkay5hY3Rpdml0eV9yZXN1bHQuU3VjY2Vzc0gAEjIKBmZh",
-            "aWxlZBgCIAEoCzIgLmNvcmVzZGsuYWN0aXZpdHlfcmVzdWx0LkZhaWx1cmVI",
-            "ABI6CgljYW5jZWxsZWQYAyABKAsyJS5jb3Jlc2RrLmFjdGl2aXR5X3Jlc3Vs",
-            "dC5DYW5jZWxsYXRpb25IABI1CgdiYWNrb2ZmGAQgASgLMiIuY29yZXNkay5h",
-            "Y3Rpdml0eV9yZXN1bHQuRG9CYWNrb2ZmSABCCAoGc3RhdHVzIjoKB1N1Y2Nl",
-            "c3MSLwoGcmVzdWx0GAEgASgLMh8udGVtcG9yYWwuYXBpLmNvbW1vbi52MS5Q",
-            "YXlsb2FkInsKB0ZhaWx1cmUSMQoHZmFpbHVyZRgBIAEoCzIgLnRlbXBvcmFs",
-            "LmFwaS5mYWlsdXJlLnYxLkZhaWx1cmUSPQoFY2F1c2UYAiABKA4yLi50ZW1w",
-            "b3JhbC5hcGkuZW51bXMudjEuQWN0aXZpdHlUYXNrRmFpbGVkQ2F1c2UiQQoM",
-            "Q2FuY2VsbGF0aW9uEjEKB2ZhaWx1cmUYASABKAsyIC50ZW1wb3JhbC5hcGku",
-            "ZmFpbHVyZS52MS5GYWlsdXJlIhMKEVdpbGxDb21wbGV0ZUFzeW5jIo0BCglE",
-            "b0JhY2tvZmYSDwoHYXR0ZW1wdBgBIAEoDRIzChBiYWNrb2ZmX2R1cmF0aW9u",
-            "GAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEjoKFm9yaWdpbmFs",
-            "X3NjaGVkdWxlX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0",
-            "YW1wQjTqAjFUZW1wb3JhbGlvOjpJbnRlcm5hbDo6QnJpZGdlOjpBcGk6OkFj",
-            "dGl2aXR5UmVzdWx0YgZwcm90bzM="));
+            "L3Byb3RvYnVmL2R1cmF0aW9uLnByb3RvGiV0ZW1wb3JhbC9zZGsvY29yZS9j",
+            "b21tb24vY29tbW9uLnByb3RvGh9nb29nbGUvcHJvdG9idWYvdGltZXN0YW1w",
+            "LnByb3RvGiR0ZW1wb3JhbC9hcGkvY29tbW9uL3YxL21lc3NhZ2UucHJvdG8a",
+            "KHRlbXBvcmFsL2FwaS9lbnVtcy92MS9mYWlsZWRfY2F1c2UucHJvdG8aJXRl",
+            "bXBvcmFsL2FwaS9mYWlsdXJlL3YxL21lc3NhZ2UucHJvdG8ilQIKF0FjdGl2",
+            "aXR5RXhlY3V0aW9uUmVzdWx0EjUKCWNvbXBsZXRlZBgBIAEoCzIgLmNvcmVz",
+            "ZGsuYWN0aXZpdHlfcmVzdWx0LlN1Y2Nlc3NIABIyCgZmYWlsZWQYAiABKAsy",
+            "IC5jb3Jlc2RrLmFjdGl2aXR5X3Jlc3VsdC5GYWlsdXJlSAASOgoJY2FuY2Vs",
+            "bGVkGAMgASgLMiUuY29yZXNkay5hY3Rpdml0eV9yZXN1bHQuQ2FuY2VsbGF0",
+            "aW9uSAASSQoTd2lsbF9jb21wbGV0ZV9hc3luYxgEIAEoCzIqLmNvcmVzZGsu",
+            "YWN0aXZpdHlfcmVzdWx0LldpbGxDb21wbGV0ZUFzeW5jSABCCAoGc3RhdHVz",
+            "IvwBChJBY3Rpdml0eVJlc29sdXRpb24SNQoJY29tcGxldGVkGAEgASgLMiAu",
+            "Y29yZXNkay5hY3Rpdml0eV9yZXN1bHQuU3VjY2Vzc0gAEjIKBmZhaWxlZBgC",
+            "IAEoCzIgLmNvcmVzZGsuYWN0aXZpdHlfcmVzdWx0LkZhaWx1cmVIABI6Cglj",
+            "YW5jZWxsZWQYAyABKAsyJS5jb3Jlc2RrLmFjdGl2aXR5X3Jlc3VsdC5DYW5j",
+            "ZWxsYXRpb25IABI1CgdiYWNrb2ZmGAQgASgLMiIuY29yZXNkay5hY3Rpdml0",
+            "eV9yZXN1bHQuRG9CYWNrb2ZmSABCCAoGc3RhdHVzIjoKB1N1Y2Nlc3MSLwoG",
+            "cmVzdWx0GAEgASgLMh8udGVtcG9yYWwuYXBpLmNvbW1vbi52MS5QYXlsb2Fk",
+            "InsKB0ZhaWx1cmUSMQoHZmFpbHVyZRgBIAEoCzIgLnRlbXBvcmFsLmFwaS5m",
+            "YWlsdXJlLnYxLkZhaWx1cmUSPQoFY2F1c2UYAiABKA4yLi50ZW1wb3JhbC5h",
+            "cGkuZW51bXMudjEuQWN0aXZpdHlUYXNrRmFpbGVkQ2F1c2UiQQoMQ2FuY2Vs",
+            "bGF0aW9uEjEKB2ZhaWx1cmUYASABKAsyIC50ZW1wb3JhbC5hcGkuZmFpbHVy",
+            "ZS52MS5GYWlsdXJlIhMKEVdpbGxDb21wbGV0ZUFzeW5jItEBCglEb0JhY2tv",
+            "ZmYSDwoHYXR0ZW1wdBgBIAEoDRIzChBiYWNrb2ZmX2R1cmF0aW9uGAIgASgL",
+            "MhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEjoKFm9yaWdpbmFsX3NjaGVk",
+            "dWxlX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkIK",
+            "FWxvY2FsX2FjdGl2aXR5X29yaWdpbhgEIAEoCzIjLmNvcmVzZGsuY29tbW9u",
+            "LkxvY2FsQWN0aXZpdHlPcmlnaW5CNOoCMVRlbXBvcmFsaW86OkludGVybmFs",
+            "OjpCcmlkZ2U6OkFwaTo6QWN0aXZpdHlSZXN1bHRiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Enums.V1.FailedCauseReflection.Descriptor, global::Temporalio.Api.Failure.V1.MessageReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Temporalio.Bridge.Api.Common.CommonReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Enums.V1.FailedCauseReflection.Descriptor, global::Temporalio.Api.Failure.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.ActivityExecutionResult), global::Temporalio.Bridge.Api.ActivityResult.ActivityExecutionResult.Parser, new[]{ "Completed", "Failed", "Cancelled", "WillCompleteAsync" }, new[]{ "Status" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.ActivityResolution), global::Temporalio.Bridge.Api.ActivityResult.ActivityResolution.Parser, new[]{ "Completed", "Failed", "Cancelled", "Backoff" }, new[]{ "Status" }, null, null, null),
@@ -62,7 +64,7 @@ namespace Temporalio.Bridge.Api.ActivityResult {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.Failure), global::Temporalio.Bridge.Api.ActivityResult.Failure.Parser, new[]{ "Failure_", "Cause" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.Cancellation), global::Temporalio.Bridge.Api.ActivityResult.Cancellation.Parser, new[]{ "Failure" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.WillCompleteAsync), global::Temporalio.Bridge.Api.ActivityResult.WillCompleteAsync.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.DoBackoff), global::Temporalio.Bridge.Api.ActivityResult.DoBackoff.Parser, new[]{ "Attempt", "BackoffDuration", "OriginalScheduleTime" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ActivityResult.DoBackoff), global::Temporalio.Bridge.Api.ActivityResult.DoBackoff.Parser, new[]{ "Attempt", "BackoffDuration", "OriginalScheduleTime", "LocalActivityOrigin" }, null, null, null, null)
           }));
     }
     #endregion
@@ -1710,6 +1712,7 @@ namespace Temporalio.Bridge.Api.ActivityResult {
       attempt_ = other.attempt_;
       backoffDuration_ = other.backoffDuration_ != null ? other.backoffDuration_.Clone() : null;
       originalScheduleTime_ = other.originalScheduleTime_ != null ? other.originalScheduleTime_.Clone() : null;
+      localActivityOrigin_ = other.localActivityOrigin_ != null ? other.localActivityOrigin_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1763,6 +1766,22 @@ namespace Temporalio.Bridge.Api.ActivityResult {
       }
     }
 
+    /// <summary>Field number for the "local_activity_origin" field.</summary>
+    public const int LocalActivityOriginFieldNumber = 4;
+    private global::Temporalio.Bridge.Api.Common.LocalActivityOrigin localActivityOrigin_;
+    /// <summary>
+    /// The origin of this local activity. Lang must pass it to the retry that it schedules after
+    /// the backoff, so all attempts keep the same origin.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Bridge.Api.Common.LocalActivityOrigin LocalActivityOrigin {
+      get { return localActivityOrigin_; }
+      set {
+        localActivityOrigin_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1781,6 +1800,7 @@ namespace Temporalio.Bridge.Api.ActivityResult {
       if (Attempt != other.Attempt) return false;
       if (!object.Equals(BackoffDuration, other.BackoffDuration)) return false;
       if (!object.Equals(OriginalScheduleTime, other.OriginalScheduleTime)) return false;
+      if (!object.Equals(LocalActivityOrigin, other.LocalActivityOrigin)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1791,6 +1811,7 @@ namespace Temporalio.Bridge.Api.ActivityResult {
       if (Attempt != 0) hash ^= Attempt.GetHashCode();
       if (backoffDuration_ != null) hash ^= BackoffDuration.GetHashCode();
       if (originalScheduleTime_ != null) hash ^= OriginalScheduleTime.GetHashCode();
+      if (localActivityOrigin_ != null) hash ^= LocalActivityOrigin.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1821,6 +1842,10 @@ namespace Temporalio.Bridge.Api.ActivityResult {
         output.WriteRawTag(26);
         output.WriteMessage(OriginalScheduleTime);
       }
+      if (localActivityOrigin_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(LocalActivityOrigin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1843,6 +1868,10 @@ namespace Temporalio.Bridge.Api.ActivityResult {
         output.WriteRawTag(26);
         output.WriteMessage(OriginalScheduleTime);
       }
+      if (localActivityOrigin_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(LocalActivityOrigin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1861,6 +1890,9 @@ namespace Temporalio.Bridge.Api.ActivityResult {
       }
       if (originalScheduleTime_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(OriginalScheduleTime);
+      }
+      if (localActivityOrigin_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LocalActivityOrigin);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1888,6 +1920,12 @@ namespace Temporalio.Bridge.Api.ActivityResult {
           OriginalScheduleTime = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         OriginalScheduleTime.MergeFrom(other.OriginalScheduleTime);
+      }
+      if (other.localActivityOrigin_ != null) {
+        if (localActivityOrigin_ == null) {
+          LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+        }
+        LocalActivityOrigin.MergeFrom(other.LocalActivityOrigin);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1922,6 +1960,13 @@ namespace Temporalio.Bridge.Api.ActivityResult {
             input.ReadMessage(OriginalScheduleTime);
             break;
           }
+          case 34: {
+            if (localActivityOrigin_ == null) {
+              LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+            }
+            input.ReadMessage(LocalActivityOrigin);
+            break;
+          }
         }
       }
     #endif
@@ -1953,6 +1998,13 @@ namespace Temporalio.Bridge.Api.ActivityResult {
               OriginalScheduleTime = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(OriginalScheduleTime);
+            break;
+          }
+          case 34: {
+            if (localActivityOrigin_ == null) {
+              LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+            }
+            input.ReadMessage(LocalActivityOrigin);
             break;
           }
         }

@@ -1494,8 +1494,8 @@ namespace Temporalio.Api.History.V1 {
     private global::Temporalio.Api.Common.V1.TimeSkippingStatePropagation timeSkippingStatePropagation_;
     /// <summary>
     /// Experimental.
-    /// The time-skipping state propagated from a previous run of this workflow. This can be nil
-    /// if no time skipping has occurred or there is no previous run.
+    /// The time-skipping state inherited from the execution or previous run that started this run.
+    /// Unset if no time-skipping state was propagated.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -16184,8 +16184,8 @@ namespace Temporalio.Api.History.V1 {
     private global::Temporalio.Api.Common.V1.TimeSkippingStatePropagation timeSkippingStatePropagation_;
     /// <summary>
     /// Experimental.
-    /// The time-skipping state propagated from the parent workflow. This can be nil if no time skipping
-    /// has occurred or there is no previous run.
+    /// The time-skipping state propagated from the parent workflow.
+    /// Unset if no time-skipping state was propagated.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -23306,7 +23306,7 @@ namespace Temporalio.Api.History.V1 {
 
   /// <summary>
   /// Attributes for an event indicating that time skipping state changed for a workflow execution:
-  /// either time was advanced, or time skipping was stopped automatically due to the fast_forward completing.
+  /// either time was advanced, or time skipping was stopped automatically when the fast-forward completed.
   /// The worker_may_ignore field in HistoryEvent should always be set true for this event.
   /// Experimental. Might change in the future.
   /// </summary>
@@ -23375,7 +23375,7 @@ namespace Temporalio.Api.History.V1 {
     public const int DisabledAfterFastForwardFieldNumber = 2;
     private bool disabledAfterFastForward_;
     /// <summary>
-    /// When true, time skipping has been stopped automatically due to a call to fast_forward completing.
+    /// When true, time skipping has been stopped automatically because the fast-forward reached its target time.
     /// (-- api-linter: core::0140::prepositions=disabled
     ///     aip.dev/not-precedent: "after" is used to indicate temporal ordering. --)
     /// </summary>

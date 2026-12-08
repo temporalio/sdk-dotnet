@@ -26,21 +26,23 @@ namespace Temporalio.Bridge.Api.ExternalData {
           string.Concat(
             "CjN0ZW1wb3JhbC9zZGsvY29yZS9leHRlcm5hbF9kYXRhL2V4dGVybmFsX2Rh",
             "dGEucHJvdG8SFWNvcmVzZGsuZXh0ZXJuYWxfZGF0YRoeZ29vZ2xlL3Byb3Rv",
-            "YnVmL2R1cmF0aW9uLnByb3RvGh9nb29nbGUvcHJvdG9idWYvdGltZXN0YW1w",
-            "LnByb3RvIrICChdMb2NhbEFjdGl2aXR5TWFya2VyRGF0YRILCgNzZXEYASAB",
-            "KA0SDwoHYXR0ZW1wdBgCIAEoDRITCgthY3Rpdml0eV9pZBgDIAEoCRIVCg1h",
-            "Y3Rpdml0eV90eXBlGAQgASgJEjEKDWNvbXBsZXRlX3RpbWUYBSABKAsyGi5n",
-            "b29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKB2JhY2tvZmYYBiABKAsyGS5n",
-            "b29nbGUucHJvdG9idWYuRHVyYXRpb24SOgoWb3JpZ2luYWxfc2NoZWR1bGVf",
-            "dGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoQYWN0",
-            "aXZhdGlvbl9pbmRleBgIIAEoBEgAiAEBQhMKEV9hY3RpdmF0aW9uX2luZGV4",
-            "IjMKEVBhdGNoZWRNYXJrZXJEYXRhEgoKAmlkGAEgASgJEhIKCmRlcHJlY2F0",
-            "ZWQYAiABKAhCMuoCL1RlbXBvcmFsaW86OkludGVybmFsOjpCcmlkZ2U6OkFw",
-            "aTo6RXh0ZXJuYWxEYXRhYgZwcm90bzM="));
+            "YnVmL2R1cmF0aW9uLnByb3RvGiV0ZW1wb3JhbC9zZGsvY29yZS9jb21tb24v",
+            "Y29tbW9uLnByb3RvGh9nb29nbGUvcHJvdG9idWYvdGltZXN0YW1wLnByb3Rv",
+            "IvYCChdMb2NhbEFjdGl2aXR5TWFya2VyRGF0YRILCgNzZXEYASABKA0SDwoH",
+            "YXR0ZW1wdBgCIAEoDRITCgthY3Rpdml0eV9pZBgDIAEoCRIVCg1hY3Rpdml0",
+            "eV90eXBlGAQgASgJEjEKDWNvbXBsZXRlX3RpbWUYBSABKAsyGi5nb29nbGUu",
+            "cHJvdG9idWYuVGltZXN0YW1wEioKB2JhY2tvZmYYBiABKAsyGS5nb29nbGUu",
+            "cHJvdG9idWYuRHVyYXRpb24SOgoWb3JpZ2luYWxfc2NoZWR1bGVfdGltZRgH",
+            "IAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoQYWN0aXZhdGlv",
+            "bl9pbmRleBgIIAEoBEgAiAEBEkIKFWxvY2FsX2FjdGl2aXR5X29yaWdpbhgJ",
+            "IAEoCzIjLmNvcmVzZGsuY29tbW9uLkxvY2FsQWN0aXZpdHlPcmlnaW5CEwoR",
+            "X2FjdGl2YXRpb25faW5kZXgiMwoRUGF0Y2hlZE1hcmtlckRhdGESCgoCaWQY",
+            "ASABKAkSEgoKZGVwcmVjYXRlZBgCIAEoCEIy6gIvVGVtcG9yYWxpbzo6SW50",
+            "ZXJuYWw6OkJyaWRnZTo6QXBpOjpFeHRlcm5hbERhdGFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Temporalio.Bridge.Api.Common.CommonReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ExternalData.LocalActivityMarkerData), global::Temporalio.Bridge.Api.ExternalData.LocalActivityMarkerData.Parser, new[]{ "Seq", "Attempt", "ActivityId", "ActivityType", "CompleteTime", "Backoff", "OriginalScheduleTime", "ActivationIndex" }, new[]{ "ActivationIndex" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ExternalData.LocalActivityMarkerData), global::Temporalio.Bridge.Api.ExternalData.LocalActivityMarkerData.Parser, new[]{ "Seq", "Attempt", "ActivityId", "ActivityType", "CompleteTime", "Backoff", "OriginalScheduleTime", "ActivationIndex", "LocalActivityOrigin" }, new[]{ "ActivationIndex" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Bridge.Api.ExternalData.PatchedMarkerData), global::Temporalio.Bridge.Api.ExternalData.PatchedMarkerData.Parser, new[]{ "Id", "Deprecated" }, null, null, null, null)
           }));
     }
@@ -92,6 +94,7 @@ namespace Temporalio.Bridge.Api.ExternalData {
       backoff_ = other.backoff_ != null ? other.backoff_.Clone() : null;
       originalScheduleTime_ = other.originalScheduleTime_ != null ? other.originalScheduleTime_.Clone() : null;
       activationIndex_ = other.activationIndex_;
+      localActivityOrigin_ = other.localActivityOrigin_ != null ? other.localActivityOrigin_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -235,6 +238,21 @@ namespace Temporalio.Bridge.Api.ExternalData {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "local_activity_origin" field.</summary>
+    public const int LocalActivityOriginFieldNumber = 9;
+    private global::Temporalio.Bridge.Api.Common.LocalActivityOrigin localActivityOrigin_;
+    /// <summary>
+    /// Replay of a backoff must give the retry its original scheduling identity.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Bridge.Api.Common.LocalActivityOrigin LocalActivityOrigin {
+      get { return localActivityOrigin_; }
+      set {
+        localActivityOrigin_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -258,6 +276,7 @@ namespace Temporalio.Bridge.Api.ExternalData {
       if (!object.Equals(Backoff, other.Backoff)) return false;
       if (!object.Equals(OriginalScheduleTime, other.OriginalScheduleTime)) return false;
       if (ActivationIndex != other.ActivationIndex) return false;
+      if (!object.Equals(LocalActivityOrigin, other.LocalActivityOrigin)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -273,6 +292,7 @@ namespace Temporalio.Bridge.Api.ExternalData {
       if (backoff_ != null) hash ^= Backoff.GetHashCode();
       if (originalScheduleTime_ != null) hash ^= OriginalScheduleTime.GetHashCode();
       if (HasActivationIndex) hash ^= ActivationIndex.GetHashCode();
+      if (localActivityOrigin_ != null) hash ^= LocalActivityOrigin.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -323,6 +343,10 @@ namespace Temporalio.Bridge.Api.ExternalData {
         output.WriteRawTag(64);
         output.WriteUInt64(ActivationIndex);
       }
+      if (localActivityOrigin_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(LocalActivityOrigin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -365,6 +389,10 @@ namespace Temporalio.Bridge.Api.ExternalData {
         output.WriteRawTag(64);
         output.WriteUInt64(ActivationIndex);
       }
+      if (localActivityOrigin_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(LocalActivityOrigin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -398,6 +426,9 @@ namespace Temporalio.Bridge.Api.ExternalData {
       }
       if (HasActivationIndex) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ActivationIndex);
+      }
+      if (localActivityOrigin_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LocalActivityOrigin);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -443,6 +474,12 @@ namespace Temporalio.Bridge.Api.ExternalData {
       }
       if (other.HasActivationIndex) {
         ActivationIndex = other.ActivationIndex;
+      }
+      if (other.localActivityOrigin_ != null) {
+        if (localActivityOrigin_ == null) {
+          LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+        }
+        LocalActivityOrigin.MergeFrom(other.LocalActivityOrigin);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -500,6 +537,13 @@ namespace Temporalio.Bridge.Api.ExternalData {
             ActivationIndex = input.ReadUInt64();
             break;
           }
+          case 74: {
+            if (localActivityOrigin_ == null) {
+              LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+            }
+            input.ReadMessage(LocalActivityOrigin);
+            break;
+          }
         }
       }
     #endif
@@ -554,6 +598,13 @@ namespace Temporalio.Bridge.Api.ExternalData {
           }
           case 64: {
             ActivationIndex = input.ReadUInt64();
+            break;
+          }
+          case 74: {
+            if (localActivityOrigin_ == null) {
+              LocalActivityOrigin = new global::Temporalio.Bridge.Api.Common.LocalActivityOrigin();
+            }
+            input.ReadMessage(LocalActivityOrigin);
             break;
           }
         }

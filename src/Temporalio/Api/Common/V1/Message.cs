@@ -9289,19 +9289,44 @@ namespace Temporalio.Api.Common.V1 {
   /// <summary>
   /// The configuration for time skipping of an execution.
   /// When time skipping is enabled, virtual time advances automatically whenever there is no in-flight work.
-  /// Options like fast_forward, disable_propagation, and max_session_skip_count are provided for granular
+  /// Options like fast_forward_config, disable_propagation, and max_session_skip_count are provided for granular
   /// control of the execution's time skipping behavior. See each field's comment for a detailed explanation.
   ///
-  /// An example of workflows with time skipping:
+  /// Time skipping is automatic and per-execution.
+  ///
+  /// Automatic: when enabled, time skipping advances virtual time to the next upcoming time point in the
+  /// execution while the execution is idle. Time does not skip while there is pending in-flight work.
+  /// A fast-forward target is also subject to automatic time-skipping rules: it does not force the clock to
+  /// advance past in-flight work. It only provides a target time to skip to when possible. Once the target
+  /// is reached, time skipping is disabled entirely for that execution.
+  /// Currently unsupported: forceful manual time skipping that directly advances virtual time by a specified
+  /// duration while work is in flight.
+  ///
+  /// Per-execution: executions have isolated virtual clocks and time-skipping progress.
+  /// Holding time skipping for one execution does not hold time skipping for another, and advancing
+  /// one execution's clock does not advance another's.
+  /// For workflows, an execution is a chain of runs including retries, cron, and continue-as-new;
+  /// those runs share the execution's virtual clock.
+  /// Transitively related executions (e.g. child workflows or workflows started by a schedule) inherit the
+  /// starting execution's virtual time as their start time, then advance independently.
+  ///
+  /// Examples of executions with time skipping:
   /// For workflows, an execution is a chain of runs including retries, cron, and continue-as-new.
   /// In-flight work includes activities, child workflows, Nexus operations, signal/cancel external workflow operations, etc.
   /// User timers are not classified as in-flight work and will be skipped over; the virtual clock may also skip to the
   /// time point of the registered fast-forward when there is no in-flight work.
   /// Whenever time is skipped, the skip count is incremented by one; max_session_skip_count bounds the number of skips allowed within a single time-skipping session.
   /// For child workflows, by default, if the parent execution is skipping time, the child execution will also skip time,
-  /// but a parent's fast_forward won't affect its child's execution. A flag is provided to disable propagation of the
-  /// "enabled" flag to child workflows; regardless of that flag, a child workflow inherits the virtual time from the
-  /// parent execution as its start time.
+  /// but a parent's fast-forward target only propagates to its child's execution if enable_fast_forward_propagation is set.
+  /// The `disable_propagation` flag is provided to disable propagation of the "enabled" flag to child workflows; regardless of that flag,
+  /// a child workflow inherits the virtual time from the parent execution as its start time.
+  ///
+  /// For schedules, in-flight work includes running workflows started by the schedule when the overlap
+  /// policy is not ALLOW_ALL, active backfills, etc. Configure fast_forward_config to set a time bound for
+  /// a schedule's time skipping, so that a recurring schedule does not keep skipping to future actions indefinitely.
+  /// Workflows started by the schedule inherit the schedule's current virtual time as their start time,
+  /// then advance independently.
+  ///
   /// Experimental. Might change in the future.
   /// </summary>
   public sealed partial class TimeSkippingConfig : pb::IMessage<TimeSkippingConfig>
@@ -9355,7 +9380,7 @@ namespace Temporalio.Api.Common.V1 {
     public const int EnabledFieldNumber = 1;
     private bool enabled_;
     /// <summary>
-    /// Enables or disables time skipping for this workflow execution.
+    /// Enables or disables time skipping for this execution.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -9385,9 +9410,10 @@ namespace Temporalio.Api.Common.V1 {
     public const int DisablePropagationFieldNumber = 3;
     private bool disablePropagation_;
     /// <summary>
-    /// By default, executions started by another execution (e.g. a child workflow of a parent workflow or
-    /// a schedule with the time-skipping policy enabled) inherit the "enabled" flag and skip time when possible.
-    /// This flag disables that inheritance.
+    /// By default, executions started by another execution (e.g. child workflows or workflows started by
+    /// a schedule with time skipping enabled) inherit the "enabled" flag at startup and skip time when possible.
+    /// This flag disables that inheritance. It does not prevent virtual-time inheritance or propagation
+    /// across runs within the same execution.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -9639,6 +9665,7 @@ namespace Temporalio.Api.Common.V1 {
 
   /// <summary>
   /// Controls a time-skipping fast-forward for an execution.
+  /// Fast-forwarding is automatic and only skips time when there is no in-flight work; it does not force a clock jump.
   /// Experimental. Might change in the future.
   /// </summary>
   public sealed partial class FastForwardConfig : pb::IMessage<FastForwardConfig>
@@ -9711,9 +9738,9 @@ namespace Temporalio.Api.Common.V1 {
     /// Fast-forward the current execution by this duration ahead of the current execution time; required field.
     /// The duration yields a target time (current execution time + duration), surfaced as `target_time` in
     /// TimeSkippingFastForwardInfo. Once virtual time reaches that target, the fast-forward completes, time
-    /// skipping is disabled, and no further time is skipped. Time skipping can be resumed either
-    /// by updating the TimeSkippingConfig with a new FastForwardConfig, or by clearing the FastForwardConfig
-    /// to skip through to the end of the execution.
+    /// skipping is disabled, and no further time is skipped. To resume, update TimeSkippingConfig with
+    /// enabled set to true and either a new fast_forward_config or no fast_forward_config to skip through
+    /// to the end of the execution.
     ///
     /// If this duration exceeds the remaining execution timeout, time will not pass beyond the end
     /// of the execution, and the fast-forward won't have a chance to complete.
@@ -9733,7 +9760,8 @@ namespace Temporalio.Api.Common.V1 {
     /// <summary>
     /// By default, a fast-forward is confined to the current execution (including its chain of runs) and is not
     /// propagated to other transitively related executions (e.g. child workflows, or workflows started by a schedule).
-    /// Set this to true to make the fast-forward target time apply to those related executions as well.
+    /// Set this to true to propagate the same absolute fast-forward target time to those related executions
+    /// at startup, rather than calculating a new target from the duration for each execution.
     /// Note that different executions may complete the fast-forward at different physical times, so poll the
     /// specific execution you are waiting on.
     /// </summary>
@@ -9991,8 +10019,8 @@ namespace Temporalio.Api.Common.V1 {
     public const int InitialSkippedDurationFieldNumber = 1;
     private global::Google.Protobuf.WellKnownTypes.Duration initialSkippedDuration_;
     /// <summary>
-    /// The time skipped by the previous run. It is propagated both to executions started by the
-    /// current execution and through a chain of runs (CaN, cron, retry).
+    /// The accumulated skipped duration inherited from the execution or previous run that started this run.
+    /// It is propagated both to newly started executions and through a chain of runs (continue-as-new, cron, retry).
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10007,7 +10035,8 @@ namespace Temporalio.Api.Common.V1 {
     public const int FastForwardTargetTimeFieldNumber = 2;
     private global::Google.Protobuf.WellKnownTypes.Timestamp fastForwardTargetTime_;
     /// <summary>
-    /// The fast-forward target time. It only propagates across a chain of runs within the same execution.
+    /// The fast-forward target time. It propagates across a chain of runs within the same execution, and to
+    /// transitively related executions when FastForwardConfig.enable_fast_forward_propagation is set.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10233,7 +10262,7 @@ namespace Temporalio.Api.Common.V1 {
   }
 
   /// <summary>
-  /// Describes the current time-skipping state of a workflow execution.
+  /// Describes the current time-skipping state of an execution.
   /// Experimental. Might change in the future.
   /// </summary>
   public sealed partial class TimeSkippingInfo : pb::IMessage<TimeSkippingInfo>
@@ -10287,8 +10316,8 @@ namespace Temporalio.Api.Common.V1 {
     public const int CurrentTimeFieldNumber = 1;
     private global::Google.Protobuf.WellKnownTypes.Timestamp currentTime_;
     /// <summary>
-    /// Current virtual time of the execution. If the execution hasn't skipped
-    /// any time yet, it will be the same as wall clock time.
+    /// Current virtual time of the execution. It is the same as wall clock time if the execution has
+    /// neither skipped time itself nor inherited any skipped duration.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10635,7 +10664,7 @@ namespace Temporalio.Api.Common.V1 {
     public const int FastForwardDurationFieldNumber = 1;
     private global::Google.Protobuf.WellKnownTypes.Duration fastForwardDuration_;
     /// <summary>
-    /// The client-supplied `fast_forward` duration.
+    /// The duration from FastForwardConfig.duration.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10650,7 +10679,7 @@ namespace Temporalio.Api.Common.V1 {
     public const int FastForwardIdFieldNumber = 2;
     private string fastForwardId_ = "";
     /// <summary>
-    /// The client-supplied ID set alongside `fast_forward` duration.
+    /// The client-supplied ID from FastForwardConfig.id.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
