@@ -2568,6 +2568,7 @@ namespace Temporalio.Worker
                         {
                             cmd.Attempt = doBackoff.Attempt;
                             cmd.OriginalScheduleTime = doBackoff.OriginalScheduleTime;
+                            cmd.LocalActivityOrigin = doBackoff.LocalActivityOrigin;
                         }
                         var workflowCommand = new WorkflowCommand { ScheduleLocalActivity = cmd };
                         if (input.Options.Summary is { } summary)

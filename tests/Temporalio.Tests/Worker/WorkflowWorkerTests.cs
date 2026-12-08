@@ -3541,6 +3541,74 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             client);
     }
 
+    [Workflow]
+    public class LocalActivityBackoffOriginWorkflow
+    {
+        [Activity]
+        public static string FailTwiceActivity()
+        {
+            if (ActivityExecutionContext.Current.Info.Attempt < 3)
+            {
+                throw new ApplicationFailureException("Intentional failure");
+            }
+            return "done";
+        }
+
+        [WorkflowRun]
+        public async Task<string> RunAsync()
+        {
+            return await Workflow.ExecuteLocalActivityAsync(
+                () => FailTwiceActivity(),
+                new()
+                {
+                    StartToCloseTimeout = TimeSpan.FromMinutes(1),
+                    LocalRetryThreshold = TimeSpan.FromMilliseconds(1),
+                    RetryPolicy = new()
+                    {
+                        InitialInterval = TimeSpan.FromMilliseconds(200),
+                        MaximumAttempts = 3,
+                    },
+                });
+        }
+    }
+
+    [Fact]
+    public async Task ExecuteWorkflowAsync_LocalActivityTimerBackoff_KeepsOrigin()
+    {
+        await ExecuteWorkerAsync<LocalActivityBackoffOriginWorkflow>(
+            async worker =>
+            {
+                var handle = await Client.StartWorkflowAsync(
+                    (LocalActivityBackoffOriginWorkflow wf) => wf.RunAsync(),
+                    new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
+                Assert.Equal("done", await handle.GetResultAsync());
+
+                // Core records the origin only in backoff markers, so the second backoff marker,
+                // written by the first timer-scheduled retry, shows whether lang passed it on.
+                var backoffMarkers = (await handle.FetchHistoryAsync()).Events.
+                    Where(evt => evt.MarkerRecordedEventAttributes?.MarkerName == "core_local_activity").
+                    Select(evt => System.Text.Json.JsonDocument.Parse(
+                        evt.MarkerRecordedEventAttributes.Details["data"].Payloads_.Single().Data.ToStringUtf8()).RootElement).
+                    Where(data => data.TryGetProperty("backoff", out var backoff) &&
+                        backoff.ValueKind != System.Text.Json.JsonValueKind.Null).
+                    ToList();
+                Assert.Equal(2, backoffMarkers.Count);
+                var first = backoffMarkers[0];
+                var retry = backoffMarkers[1];
+                Assert.NotEqual(first.GetProperty("seq").GetUInt32(), retry.GetProperty("seq").GetUInt32());
+                foreach (var marker in backoffMarkers)
+                {
+                    var origin = marker.GetProperty("local_activity_origin");
+                    Assert.Equal(first.GetProperty("seq").GetUInt32(), origin.GetProperty("seq").GetUInt32());
+                    Assert.Equal(
+                        first.GetProperty("activity_id").GetString(),
+                        origin.GetProperty("activity_id").GetString());
+                }
+            },
+            new TemporalWorkerOptions().AddActivity(
+                LocalActivityBackoffOriginWorkflow.FailTwiceActivity));
+    }
+
     public record SimpleValue(string SomeString);
 
     [Workflow]
