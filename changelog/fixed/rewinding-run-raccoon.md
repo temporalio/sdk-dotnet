@@ -1,1 +1,0 @@
-Fixed `GetWorkflowHandle` to set `ResultRunId` from the given run ID, so `GetResultAsync` returns the result of that run instead of the latest run of the workflow ID. With `followRuns: false`, a handle for a run that continued as new now throws `WorkflowContinuedAsNewException` instead of returning the final result.
