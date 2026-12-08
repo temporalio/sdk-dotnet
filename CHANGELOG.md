@@ -5,6 +5,65 @@ Pending changes belong in changelog/; see changelog/README.md.
 
 # Changelog
 
+## [1.23.0] - 2026-12-08
+
+### Added
+
+- **Experimental**: External storage can now read references that were encoded with the configured payload codec and marked with `__temporal_external_storage_reference` metadata.
+- Plugins can report a version in worker heartbeats by implementing the new `ITemporalVersionedPlugin` interface or setting `SimplePluginOptions.Version`.
+- Core: Cloud API bindings support v0.27.0, including user group memberships, projects, project-scoped custom roles, and caller rate limit operations.
+- Core: Low-level Operator Service calls support namespace soft deletion, restoration, and restore progress queries.
+- **Experimental**: Added `Namespace` to `StorageDriverStoreContext` and `StorageDriverSelectContext`, holding the namespace of the client or worker performing the store.
+- **Experimental**: Added the `Temporalio.Extensions.Aws.SecretsManager` package, a client config extension that loads the client API key and mTLS material from AWS Secrets Manager secret IDs.
+- **Experimental**: `Temporalio.Extensions.Aws.Lambda` now loads Temporal client credentials from AWS Secrets Manager when secret IDs are configured with `TEMPORAL_EXT_AWS_SECRETS_MANAGER_*` environment variables or in the TOML config.
+
+### Changed
+
+- Core: TLS now uses AWS-LC and prefers `X25519MLKEM768` hybrid post-quantum key exchange, with classical fallback for compatibility.
+- **Experimental**: `Workflow.SignalWithStartWorkflowAsync` now defaults an omitted task queue to the caller's task queue.
+- Core: Workflow task completions and failures set `resource_id` to `workflow:<workflow_id>`, on every page of a paginated completion. Activity task completions, failures, cancellations, and heartbeats set it to `workflow:<workflow_id>`, or `activity:<activity_id>` for a standalone activity. Worker heartbeats set it to `worker:<worker_grouping_key>`, the grouping key each heartbeat already reports in its host info. Proxies can identify the workflow, activity, or worker without decoding task tokens or heartbeat contents.
+- Core: The error logged when worker shutdown times out waiting for slots to be released now names the task queue and how many workflow, activity, and local activity slots were still held.
+- **Experimental**: The S3 storage driver now writes payloads stored without a workflow or activity target under `v0/ns/{namespace}/d/sha256/{hash}`, using the namespace of the storing client or worker (`null` when it is unknown), instead of `v0/d/sha256/{hash}`. Existing objects remain retrievable.
+
+### :boom: Breaking Changes
+
+- **Experimental**: Remove the generic `WorkflowOutboundInterceptor.ScheduleSystemNexusOperationAsync` hook and its public input type. System Nexus operations use only their operation-specific interceptor chain before scheduling.
+- **Experimental**: `SignalWithStartWorkflowOptions` takes only the workflow ID in its constructor. Set its `TaskQueue` property to override the caller's task queue.
+- **Experimental**: Nexus completion notification source context is now optional. Set `OnCompleteRequest.SourceContext` in an initializer instead of passing it to the constructor.
+- Activities, workflows, and update handlers declared to return non-generic `Task` now always complete with a `binary/null` result. Previously the runtime task type was inspected, so returning a `Task<T>` recorded its value, and plain `async Task` methods recorded an empty JSON object (`{}`). To keep recording a result, declare the method as `Task<T>`.
+
+### Fixed
+
+- Core: Task polls now measure the 60-second grace for non-retryable errors from the first such error, not from the start of the poll. An error ending a long poll no longer stops the worker at once.
+- Core: A cancellation request for an already terminated Child Workflow no longer fails the parent Workflow Task.
+- Core: Canceling an external Workflow Signal whose delivery has already failed no longer fails the sending Workflow Task.
+- Core: When configured to fail workflows on nondeterminism, report the failure even if replay still needs more history pages.
+- Core: Workflow task heartbeats sent while a Local Activity runs now report the Workflow's versioning behavior instead of the worker's default. Previously, a Pinned Workflow on a worker defaulting to Auto-Upgrade could be moved to a new Worker Deployment Version and fail with a nondeterminism error.
+- Core: Cancelling a child workflow after it has continued-as-new now requests cancellation of the child's latest run rather than the original run, so the cancellation takes effect.
+- Fixed `WorkflowHandle.GetResultAsync` to retrieve and decode `CanceledFailureException.Details` when external storage or a payload codec is configured.
+- **Experimental**: Standalone Nexus operations started with `UseExisting` now attach `CompletionCallbacks` to an already-running operation instead of silently dropping them.
+- Schedule actions now send `WorkflowOptions.Priority` (including fairness keys) when creating or updating a schedule, and report it back when describing one, where it was previously dropped silently.
+- Core: Nexus operations cancelled or timed out before starting retain their cancellation or timeout failure type even when the corresponding history event omits its failure.
+- Core: A Nexus operation cancelled with `NexusOperationCancellationType.Abandon` or `TryCancel` no longer fails workflow tasks with a nondeterminism or unknown sequence number error when the server later records its start or outcome.
+- Core: A Nexus operation cancelled with `NexusOperationCancellationType.WaitCancellationRequested` whose cancel request fails is no longer resolved a second time when it later finishes.
+- Core: Workflows no longer get stuck failing workflow tasks when an activity cancelled with `ActivityCancellationType.Abandon` later fails or times out.
+- Core: Slot gauges now reflect the current number of used and available slots after concurrent worker updates.
+- Core: Replayed Local Activity timeouts now report an Activity failure with the timeout as its cause, matching live execution.
+- Core: When `WorkflowNondeterminismException` is in `TemporalWorkerOptions.WorkflowFailureExceptionTypes` or `WorkflowAttribute.FailureExceptionTypes`, a workflow that fails for nondeterminism during replay now fails once with that failure. Previously, the server could refuse the completion, leaving the workflow task timing out and retrying without failing the workflow.
+- Core: Calling into a worker after its shutdown has been finalized, such as completing or heartbeating an activity that finishes late, now returns an error instead of aborting the process.
+- Core: Fixed replay nondeterminism errors, including from later `Workflow.Patched` calls, after the server discarded a workflow task completion, such as one that only rejected an update on the first task of a workflow started with a start delay.
+- Core: Downloading an ephemeral dev or test server binary retries a transfer that breaks while the archive streams in, such as a reset connection, instead of failing the server start.
+- Core: A workflow whose first workflow task completion only rejects updates, such as an update rejected during a start delay, is now evicted from the cache afterward (reason `UNSPECIFIED`), because the server may discard that completion without recording it. Previously the cached workflow kept state from initialization that history never recorded, so it could fail a later task with a nondeterminism error when another worker had handled the first recorded task.
+- Core: A local activity that finishes while the SDK answers a query attached to a workflow task now records its result on the task that delivers it. This prevents replay nondeterminism when a signal or other event arrives before that task. Command-free task coalescing remains subject to [#1737](https://github.com/temporalio/sdk-rust/issues/1737).
+- Preserve workflow versioning overrides when creating, describing, and updating schedules.
+- Workflow `Semaphore` and `Mutex` wait cancellations now carry the caller's cancellation token.
+- **Experimental**: Schedule updates now offload an unchanged inline summary or details that exceeds the storage threshold, and encode the summary and details again when the workflow ID changes.
+- Fixed `GetWorkflowHandle` to set `ResultRunId` from the given run ID, so `GetResultAsync` returns the result of that run instead of the latest run of the workflow ID. With `followRuns: false`, a handle for a run that continued as new now throws `WorkflowContinuedAsNewException` instead of returning the final result.
+- **Experimental**: The client now offloads header payloads through external storage, so large headers no longer push start, signal, query, update or standalone activity requests past the server's size limits.
+- **Experimental**: An exception thrown by an `ExternalStorage` driver selector is now wrapped as an external storage failure, so the task reports the `EXTERNAL_STORAGE_FAILURE` cause and is counted with `failure_reason="ExternalStorageError"`.
+- Fixed a `NullReferenceException` when a workflow decoded a cancelled child workflow start carrying a failure, with a payload codec that implements `IWithSerializationContext<IPayloadCodec>`.
+- Fixed `WorkflowHandle.GetResultAsync` to retrieve and decode `TerminatedFailureException.Details` when external storage or a payload codec is configured.
+
 ## [1.22.0] - 2026-11-10
 
 ### Added
