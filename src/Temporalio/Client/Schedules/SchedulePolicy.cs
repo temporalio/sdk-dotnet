@@ -27,6 +27,12 @@ namespace Temporalio.Client.Schedules
         public bool PauseOnFailure { get; init; }
 
         /// <summary>
+        /// Gets a value indicating whether to keep the original workflow ID without appending a
+        /// timestamp when an action starts a workflow.
+        /// </summary>
+        public bool KeepOriginalWorkflowId { get; init; }
+
+        /// <summary>
         /// Convert from proto.
         /// </summary>
         /// <param name="proto">Proto.</param>
@@ -36,6 +42,7 @@ namespace Temporalio.Client.Schedules
             Overlap = proto.OverlapPolicy,
             CatchupWindow = proto.CatchupWindow?.ToTimeSpan(),
             PauseOnFailure = proto.PauseOnFailure,
+            KeepOriginalWorkflowId = proto.KeepOriginalWorkflowId,
         };
 
         /// <summary>
@@ -47,6 +54,7 @@ namespace Temporalio.Client.Schedules
             OverlapPolicy = Overlap,
             CatchupWindow = CatchupWindow.HasValue ? Duration.FromTimeSpan(CatchupWindow.Value) : null,
             PauseOnFailure = PauseOnFailure,
+            KeepOriginalWorkflowId = KeepOriginalWorkflowId,
         };
     }
 }
