@@ -178,11 +178,6 @@ namespace Temporalio.Worker
         /// When setting this value, the previous client will no longer apply for eager workflow
         /// start. This new client will now be registered with this worker for eager workflow start.
         /// </remarks>
-        /// <remarks>
-        /// The worker uses the payload cache of the client whose data converter it is using. Parts
-        /// of the worker that took the data converter when the worker was created, such as
-        /// workflows, keep using the data converter and payload cache of that original client.
-        /// </remarks>
         public IWorkerClient Client
         {
             get

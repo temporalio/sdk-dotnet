@@ -154,6 +154,33 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
     }
 
     [Fact]
+    public async Task ExecuteWorkflowAsync_CacheLookupThrows_RecordsMiss()
+    {
+        var meter = new TestUtils.CaptureMetricMeter();
+        var driver = new CountingStorageDriver("mem");
+        var client = await ClientAsync(driver, new ThrowingGetCache(), meter);
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+
+        using var worker = new TemporalWorker(
+            client, new TemporalWorkerOptions(taskQueue).AddWorkflow<ResultWorkflow>());
+        var result = await worker.ExecuteAsync(() => client.ExecuteWorkflowAsync(
+            (ResultWorkflow wf) => wf.RunAsync("hello"),
+            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue)));
+
+        Assert.Equal("result: hello", result);
+        Assert.Equal(2, driver.RetrieveCount);
+        var workerMiss = Assert.Single(
+            MetricValues(meter, "temporal_payload_cache_lookup_miss"),
+            value => value.Tags.ContainsKey("task_queue"));
+        Assert.Equal(1L, workerMiss.Value);
+        var clientMiss = Assert.Single(
+            MetricValues(meter, "temporal_payload_cache_lookup_miss"),
+            value => !value.Tags.ContainsKey("task_queue"));
+        Assert.Equal(1L, clientMiss.Value);
+        Assert.Empty(MetricValues(meter, "temporal_payload_cache_lookup_hit"));
+    }
+
+    [Fact]
     public async Task ExecuteWorkflowAsync_WorkerClientReplaced_ActivityConverterUsesNewClientCache()
     {
         var driver = new CountingStorageDriver("mem");
@@ -447,6 +474,15 @@ public class ExternalStoragePayloadCacheEndToEndTests : WorkflowEnvironmentTestB
             return Task.FromResult<IReadOnlyCollection<Payload>>(
                 claims.Select(c => stored[c.ClaimData["key"]]).ToList());
         }
+    }
+
+    private sealed class ThrowingGetCache : IPayloadCache
+    {
+        public Task<Payload?> GetAsync(string key, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("lookup failed");
+
+        public Task<bool> SetAsync(string key, Payload payload, CancellationToken cancellationToken) =>
+            Task.FromResult(true);
     }
 
     private sealed class CountingCache : IPayloadCache

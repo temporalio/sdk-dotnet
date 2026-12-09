@@ -44,7 +44,17 @@ namespace Temporalio.Converters
         /// <inheritdoc />
         public async Task<Payload?> GetAsync(string key, CancellationToken cancellationToken)
         {
-            var payload = await cache.GetAsync(key, cancellationToken).ConfigureAwait(false);
+            Payload? payload;
+            try
+            {
+                payload = await cache.GetAsync(key, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception e) when (
+                !(e is OperationCanceledException && cancellationToken.IsCancellationRequested))
+            {
+                counters.Value.LookupMiss.Add(1);
+                throw;
+            }
             if (payload is not null)
             {
                 counters.Value.LookupHit.Add(1);
@@ -92,7 +102,7 @@ namespace Temporalio.Converters
                     "Total payload bytes returned by cache lookups");
                 LookupMiss = meter.CreateCounter<long>(
                     prefix + "payload_cache_lookup_miss",
-                    description: "Payload cache lookups that returned no payload");
+                    description: "Payload cache lookups that returned no payload or failed");
                 Rejection = meter.CreateCounter<long>(
                     prefix + "payload_cache_rejection",
                     description: "Payloads the cache declined to store, tagged by reason");
