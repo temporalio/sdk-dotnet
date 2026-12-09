@@ -23,6 +23,7 @@ namespace Temporalio.Worker
         private readonly NexusWorker? nexusWorker;
         private readonly IReadOnlyCollection<ITemporalWorkerPlugin> plugins;
         private IWorkerClient client;
+        private DataConverter dataConverter;
         private int started;
         private Disposer? disposer;
 #pragma warning restore CA2213
@@ -80,6 +81,8 @@ namespace Temporalio.Worker
 
                 MetricMeter = MetricMeterBridge.LazyFromRuntime(BridgeWorker.Runtime);
 
+                dataConverter = CreateDataConverter(client);
+
                 // Interceptors are the client interceptors that implement IWorkerInterceptor followed
                 // by the explicitly provided ones in options.
                 var interceptors = client.Options.Interceptors?.OfType<IWorkerInterceptor>() ??
@@ -111,7 +114,7 @@ namespace Temporalio.Worker
                         Namespace: client.Options.Namespace,
                         TaskQueue: options.TaskQueue!,
                         Workflows: options.Workflows,
-                        DataConverter: client.Options.DataConverter,
+                        DataConverter: DataConverter,
                         Interceptors: Interceptors,
                         LoggerFactory: loggerFactory,
                         WorkflowInstanceFactory: options.WorkflowInstanceFactory,
@@ -193,6 +196,7 @@ namespace Temporalio.Worker
                 {
                     BridgeWorker.ReplaceClient((Bridge.Client)bridgeClient);
                     client = value;
+                    dataConverter = CreateDataConverter(value);
                 }
             }
         }
@@ -220,6 +224,21 @@ namespace Temporalio.Worker
         /// Gets the lazy metric meter.
         /// </summary>
         internal Lazy<MetricMeter> MetricMeter { get; }
+
+        /// <summary>
+        /// Gets the client's data converter with this worker's payload cache, which records cache
+        /// metrics for the worker's own tasks.
+        /// </summary>
+        internal DataConverter DataConverter
+        {
+            get
+            {
+                lock (clientLock)
+                {
+                    return dataConverter;
+                }
+            }
+        }
 
         /// <summary>
         /// Run this worker until failure or cancelled.
@@ -314,6 +333,31 @@ namespace Temporalio.Worker
             {
                 Interlocked.Exchange(ref disposer, null)?.Dispose();
             }
+        }
+
+        /// <summary>
+        /// Create the given client's data converter with this worker's payload cache.
+        /// </summary>
+        /// <param name="workerClient">Client whose data converter and payload cache to use.</param>
+        /// <returns>The data converter.</returns>
+        private DataConverter CreateDataConverter(IWorkerClient workerClient)
+        {
+            var clientOptions = workerClient.Options;
+            if (clientOptions.PayloadCache == null)
+            {
+                return clientOptions.DataConverter.WithPayloadCache(null);
+            }
+            var runtime = BridgeWorker.Runtime;
+            return clientOptions.DataConverter.WithPayloadCache(new(
+                new MetricsPayloadCache(
+                    clientOptions.PayloadCache,
+                    new(() => runtime),
+                    new Dictionary<string, object>()
+                    {
+                        { "namespace", clientOptions.Namespace },
+                        { "task_queue", Options.TaskQueue! },
+                    }),
+                clientOptions.Namespace));
         }
 
         private Task<TResult> ExecuteInternalAsync<TResult>(

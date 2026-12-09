@@ -61,7 +61,8 @@ namespace Temporalio.Converters
         /// <returns>A context, never null.</returns>
         internal static ExternalStorageContext For(DataConverter converter, bool skipStore = false) =>
             new(
-                ExternalStorageRunner.Create(converter.ExternalStorage, @namespace: null),
+                ExternalStorageRunner.Create(
+                    converter.ExternalStorage, @namespace: null, converter.PayloadCache),
                 target: null,
                 skipStore);
 
@@ -77,6 +78,9 @@ namespace Temporalio.Converters
         /// <returns>A context, never null.</returns>
         internal static ExternalStorageContext For(
             DataConverter converter, string @namespace, IStorageDriverTargetInfo? target) =>
-            new(ExternalStorageRunner.Create(converter.ExternalStorage, @namespace), target);
+            new(
+                ExternalStorageRunner.Create(
+                    converter.ExternalStorage, @namespace, converter.PayloadCache),
+                target);
     }
 }

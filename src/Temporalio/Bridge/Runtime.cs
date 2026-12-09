@@ -11,6 +11,8 @@ namespace Temporalio.Bridge
     /// </summary>
     internal class Runtime : SafeHandle
     {
+        private const string DefaultMetricPrefix = "temporal_";
+
         private static readonly Func<ForwardedLog, Exception?, string> ForwardLogMessageFormatter =
             LogMessageFormatter;
 
@@ -69,6 +71,8 @@ namespace Temporalio.Bridge
                 }
             }
             MetricMeter = new(() => Bridge.MetricMeter.CreateFromRuntime(this));
+            var metricPrefix = options.Telemetry.Metrics?.MetricPrefix;
+            MetricPrefix = string.IsNullOrEmpty(metricPrefix) ? DefaultMetricPrefix : metricPrefix!;
         }
 
         /// <inheritdoc />
@@ -83,6 +87,11 @@ namespace Temporalio.Bridge
         /// Gets the lazy metric meter for this runtime. Can be null.
         /// </summary>
         internal Lazy<MetricMeter?> MetricMeter { get; private init; }
+
+        /// <summary>
+        /// Gets the prefix Core applies to the metrics it defines.
+        /// </summary>
+        internal string MetricPrefix { get; private init; }
 
         /// <summary>
         /// Read a JSON object into string keys and raw JSON values.
