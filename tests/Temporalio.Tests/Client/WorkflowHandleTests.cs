@@ -4,6 +4,8 @@ using System;
 using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
 using Temporalio.Tests.Converters;
+using Temporalio.Worker;
+using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -12,6 +14,23 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
     public WorkflowHandleTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
+    }
+
+    [Workflow]
+    public class CancelWithDetailsWorkflow
+    {
+        [WorkflowRun]
+        public async Task RunAsync(string detail)
+        {
+            try
+            {
+                await Workflow.WaitConditionAsync(() => false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw new Exceptions.CanceledFailureException("Canceled", new object?[] { detail });
+            }
+        }
     }
 
     [Fact]
@@ -287,17 +306,21 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
             client = new TemporalClient(Client.Connection, options);
         }
 
-        // No worker polls this task queue, so the test completes the workflow task itself.
         var taskQueue = $"tq-{Guid.NewGuid()}";
-        var handle = await client.StartWorkflowAsync(
-            (IKitchenSinkWorkflow wf) => wf.RunAsync(new KSWorkflowParams()),
-            new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
-        await TestUtils.CancelWithDetailsAsync(client, handle, taskQueue, "Some details");
+        using var worker = new TemporalWorker(
+            client, new TemporalWorkerOptions(taskQueue).AddWorkflow<CancelWithDetailsWorkflow>());
+        await worker.ExecuteAsync(async () =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (CancelWithDetailsWorkflow wf) => wf.RunAsync("Some details"),
+                new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
+            await handle.CancelAsync();
 
-        var exc = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(
-            async () => await handle.GetResultAsync());
-        var inner = Assert.IsType<Exceptions.CanceledFailureException>(exc.InnerException);
-        Assert.Equal("Some details", inner.Details.ElementAt<string>(0));
+            var exc = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(
+                async () => await handle.GetResultAsync());
+            var inner = Assert.IsType<Exceptions.CanceledFailureException>(exc.InnerException);
+            Assert.Equal("Some details", inner.Details.ElementAt<string>(0));
+        });
     }
 
     [Theory]
