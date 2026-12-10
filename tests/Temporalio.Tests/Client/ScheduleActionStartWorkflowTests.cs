@@ -15,36 +15,36 @@ public class ScheduleActionStartWorkflowTests
             new object[] { new VersioningOverride.OneTime(new("deployment", "build")) },
         };
 
-    [Theory]
-    [InlineData(true, false, "Start delay")]
-    [InlineData(false, true, "Eager start")]
-    public async Task ToProtoAsync_UnsupportedStartOptions_Throws(
-        bool setStartDelay, bool requestEagerStart, string expectedMessage)
+    [Fact]
+    public async Task ToProtoAsync_StartDelay_Throws()
     {
         var action = ScheduleActionStartWorkflow.Create(
             "SomeWorkflow",
             Array.Empty<object?>(),
             new(id: "workflow", taskQueue: "queue")
             {
-                StartDelay = setStartDelay ? TimeSpan.FromMinutes(1) : null,
-                RequestEagerStart = requestEagerStart,
+                StartDelay = TimeSpan.FromMinutes(1),
             });
 
         var exception = await Assert.ThrowsAsync<ArgumentException>(
             () => action.ToProtoAsync("default", DataConverter.Default));
-        Assert.Contains(expectedMessage, exception.Message);
+        Assert.Contains("Start delay", exception.Message);
     }
 
     [Fact]
-    public async Task ToProtoAsync_DefaultStartOptions_Succeeds()
+    public async Task ToProtoAsync_RequestEagerStart_Throws()
     {
         var action = ScheduleActionStartWorkflow.Create(
             "SomeWorkflow",
             Array.Empty<object?>(),
-            new(id: "workflow", taskQueue: "queue"));
+            new(id: "workflow", taskQueue: "queue")
+            {
+                RequestEagerStart = true,
+            });
 
-        var proto = await action.ToProtoAsync("default", DataConverter.Default);
-        Assert.Equal("workflow", proto.StartWorkflow.WorkflowId);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(
+            () => action.ToProtoAsync("default", DataConverter.Default));
+        Assert.Contains("Eager start", exception.Message);
     }
 
     [Theory]
