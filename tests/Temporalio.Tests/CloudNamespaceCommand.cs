@@ -117,7 +117,8 @@ internal static class CloudNamespaceCommand
         while (true)
         {
             var response = await client.CloudService.GetAsyncOperationAsync(
-                new() { AsyncOperationId = operationId });
+                new() { AsyncOperationId = operationId },
+                new() { Retry = true });
             var operation = response.AsyncOperation ??
                 throw new InvalidOperationException($"Cloud operation {operationId} could not be read");
             if (operation.State == AsyncOperation.Types.State.Fulfilled)
