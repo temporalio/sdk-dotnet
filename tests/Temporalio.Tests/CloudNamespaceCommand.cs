@@ -11,6 +11,9 @@ internal static class CloudNamespaceCommand
     private const string CloudRegion = "aws-ca-central-1";
     private static readonly TimeSpan OperationTimeout = TimeSpan.FromMinutes(10);
 
+    // Retrying the writes is safe because each sends a fixed AsyncOperationId that Cloud dedupes on.
+    private static readonly RpcOptions RetryRpcOptions = new() { Retry = true };
+
     public static async Task<int> RunAsync(string[] args)
     {
         if (args.Length == 2 && args[0] == "create" && args[1] is "mtls" or "api-key")
@@ -54,11 +57,13 @@ internal static class CloudNamespaceCommand
         {
             spec.ApiKeyAuth = new() { Enabled = true };
         }
-        var result = await client.CloudService.CreateNamespaceAsync(new()
-        {
-            AsyncOperationId = Guid.NewGuid().ToString(),
-            Spec = spec,
-        });
+        var result = await client.CloudService.CreateNamespaceAsync(
+            new()
+            {
+                AsyncOperationId = Guid.NewGuid().ToString(),
+                Spec = spec,
+            },
+            RetryRpcOptions);
         if (string.IsNullOrEmpty(result.Namespace))
         {
             throw new InvalidOperationException("Create namespace response did not include a namespace");
@@ -74,7 +79,9 @@ internal static class CloudNamespaceCommand
     private static async Task DeleteAsync(string namespaceName)
     {
         var client = await ConnectAsync();
-        var existing = await client.CloudService.GetNamespaceAsync(new() { Namespace = namespaceName });
+        var existing = await client.CloudService.GetNamespaceAsync(
+            new() { Namespace = namespaceName },
+            RetryRpcOptions);
         var resourceVersion = existing.Namespace?.ResourceVersion;
         if (string.IsNullOrEmpty(resourceVersion))
         {
@@ -82,12 +89,14 @@ internal static class CloudNamespaceCommand
                 $"Cloud namespace {namespaceName} did not include a resource version");
         }
 
-        var result = await client.CloudService.DeleteNamespaceAsync(new()
-        {
-            Namespace = namespaceName,
-            ResourceVersion = resourceVersion,
-            AsyncOperationId = Guid.NewGuid().ToString(),
-        });
+        var result = await client.CloudService.DeleteNamespaceAsync(
+            new()
+            {
+                Namespace = namespaceName,
+                ResourceVersion = resourceVersion,
+                AsyncOperationId = Guid.NewGuid().ToString(),
+            },
+            RetryRpcOptions);
         await WaitForOperationAsync(client, result.AsyncOperation);
     }
 
@@ -118,7 +127,7 @@ internal static class CloudNamespaceCommand
         {
             var response = await client.CloudService.GetAsyncOperationAsync(
                 new() { AsyncOperationId = operationId },
-                new() { Retry = true });
+                RetryRpcOptions);
             var operation = response.AsyncOperation ??
                 throw new InvalidOperationException($"Cloud operation {operationId} could not be read");
             if (operation.State == AsyncOperation.Types.State.Fulfilled)
