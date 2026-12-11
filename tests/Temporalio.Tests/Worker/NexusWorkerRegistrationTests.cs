@@ -54,7 +54,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<string> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(input);
     }
 
@@ -75,7 +75,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomethingAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -105,12 +105,12 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomethingAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -130,12 +130,12 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomethingAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -160,7 +160,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -190,7 +190,7 @@ public class NexusWorkerRegistrationTests
                 AddNexusService(new TemporalOperationAttrBadParamsService()));
         Assert.Contains("Failed obtaining operation handler from DoSomething", exc.Message);
         Assert.Contains(
-            "must accept parameters (TemporalOperationStartContext, ITemporalNexusClient, String)",
+            "must accept parameters (ITemporalNexusClient, String)",
             Assert.IsType<ArgumentException>(exc.InnerException).Message);
     }
 
@@ -200,7 +200,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public static Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 #pragma warning restore CA1052
@@ -222,7 +222,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<int>> Sum(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, List<string> values) =>
+            ITemporalNexusClient client, List<string> values) =>
             Task.FromResult(TemporalOperationResult<int>.SyncResult(0));
     }
 
@@ -243,7 +243,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         public Task<int> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(0);
     }
 
@@ -265,7 +265,7 @@ public class NexusWorkerRegistrationTests
         [TemporalOperation]
         [NexusOperationHandler]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -284,7 +284,7 @@ public class NexusWorkerRegistrationTests
     {
         [TemporalOperation]
         private Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 

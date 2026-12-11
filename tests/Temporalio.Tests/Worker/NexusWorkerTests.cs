@@ -51,18 +51,18 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     [NexusServiceHandler(typeof(IStringService))]
     public class TemporalOperationStringService
     {
-        private readonly Func<TemporalOperationStartContext, ITemporalNexusClient, string,
+        private readonly Func<ITemporalNexusClient, string,
             Task<TemporalOperationResult<string>>> startFunc;
 
         public TemporalOperationStringService(
-            Func<TemporalOperationStartContext, ITemporalNexusClient, string,
+            Func<ITemporalNexusClient, string,
                 Task<TemporalOperationResult<string>>> startFunc) =>
             this.startFunc = startFunc;
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
-            startFunc(ctx, client, input);
+            ITemporalNexusClient client, string input) =>
+            startFunc(client, input);
     }
 
     [NexusServiceHandler(typeof(IStringService))]
@@ -138,6 +138,72 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
             Assert.Equal(endpoint, result);
         });
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_InfoPopulatedAndInterceptorSeesHeaders()
+    {
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        NexusOperationInfo? capturedInfo = null;
+        var interceptor = new EventCaptureWorkerInterceptor();
+        var options = new TemporalWorkerOptions(taskQueue)
+        {
+            Interceptors = new IWorkerInterceptor[] { interceptor },
+        }.AddNexusService(new HandlerFactoryStringService(() =>
+            OperationHandler.Sync<string, string>((_, name) =>
+            {
+                capturedInfo = NexusOperationExecutionContext.Current.Info;
+                return name;
+            })));
+        var endpoint = await CreateNexusEndpointAsync(taskQueue);
+
+        await RunInWorkflowAsync(options, async () =>
+        {
+            var result = await Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).
+                ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
+            Assert.Equal("some-name", result);
+        });
+        Assert.NotNull(capturedInfo);
+        Assert.Equal(Client.Options.Namespace, capturedInfo.Namespace);
+        Assert.Equal(taskQueue, capturedInfo.TaskQueue);
+        Assert.Equal(endpoint, capturedInfo.Endpoint);
+        Assert.Equal("StringService", capturedInfo.Service);
+        Assert.Equal("DoSomething", capturedInfo.Operation);
+        Assert.False(string.IsNullOrEmpty(capturedInfo.RequestId));
+        // The server supplies request-timeout even when the caller sets no headers.
+        var startContext = Assert.IsType<OperationStartContext>(interceptor.StartContext);
+        Assert.NotNull(startContext.Headers);
+        Assert.True(startContext.Headers.ContainsKey("request-timeout"));
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_InfoRequestId_DiffersPerOperation()
+    {
+        var requestIds = new ConcurrentQueue<string?>();
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new HandlerFactoryStringService(() =>
+                OperationHandler.Sync<string, string>((_, name) =>
+                {
+                    requestIds.Enqueue(NexusOperationExecutionContext.Current.Info.RequestId);
+                    return name;
+                })));
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+
+        await RunInWorkflowAsync(workerOptions, async () =>
+        {
+            var nexusClient = Workflow.CreateNexusWorkflowClient<IStringService>(endpoint);
+            await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("first"));
+            await nexusClient.ExecuteNexusOperationAsync(svc => svc.DoSomething("second"));
+        });
+
+        Assert.Collection(
+            requestIds,
+            first => Assert.False(string.IsNullOrEmpty(first)),
+            second =>
+            {
+                Assert.False(string.IsNullOrEmpty(second));
+                Assert.NotEqual(requestIds.First(), second);
+            });
     }
 
     [Workflow]
@@ -1140,27 +1206,31 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         public List<string> Events { get; } = new();
 
+        public OperationStartContext? StartContext { get; private set; }
+
         public NexusOperationInboundInterceptor InterceptNexusOperation(
             NexusOperationInboundInterceptor nextInterceptor) =>
-            new NexusInbound(Events, nextInterceptor);
+            new NexusInbound(this, nextInterceptor);
 
         private class NexusInbound : NexusOperationInboundInterceptor
         {
-            private readonly List<string> events;
+            private readonly EventCaptureWorkerInterceptor capture;
 
-            public NexusInbound(List<string> events, NexusOperationInboundInterceptor next)
-                : base(next) => this.events = events;
+            public NexusInbound(
+                EventCaptureWorkerInterceptor capture, NexusOperationInboundInterceptor next)
+                : base(next) => this.capture = capture;
 
             public override Task<OperationStartResult<object?>> ExecuteNexusOperationStartAsync(
                 ExecuteNexusOperationStartInput input)
             {
-                events.Add($"start-operation: {input.Context.Operation}");
+                capture.StartContext = input.Context;
+                capture.Events.Add($"start-operation: {input.Context.Operation}");
                 return base.ExecuteNexusOperationStartAsync(input);
             }
 
             public override Task ExecuteNexusOperationCancelAsync(ExecuteNexusOperationCancelInput input)
             {
-                events.Add($"cancel-operation: {input.Context.Operation}");
+                capture.Events.Add($"cancel-operation: {input.Context.Operation}");
                 return base.ExecuteNexusOperationCancelAsync(input);
             }
         }
@@ -2203,7 +2273,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         // Build the worker options w/ the nexus service using the new generic handler
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                     await client.StartWorkflowAsync(
                         (SimpleWorkflow wf) => wf.RunAsync(input),
                         new() { Id = $"wf-{Guid.NewGuid()}" }))).
@@ -2225,7 +2295,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         // Build the worker options w/ the nexus service using the new generic handler
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                     await client.StartWorkflowAsync(
                         (WaitForeverWorkflow wf) => wf.RunAsync(input),
                         new() { Id = $"wf-{Guid.NewGuid()}" }))).
@@ -2258,7 +2328,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         // Build the worker options w/ a handler that returns a sync result
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                (context, client, input) =>
+                (client, input) =>
                     Task.FromResult(TemporalOperationResult<string>.SyncResult($"Hello, {input}"))));
         var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
 
@@ -2273,20 +2343,21 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     [Fact]
     public async Task ExecuteNexusOperationAsync_GenericHandler_LinksAndContext_Populated()
     {
-        // Capture the context and client passed to the generic handler so we can assert plumbing
-        TemporalOperationStartContext? capturedContext = null;
+        NexusOperationInfo? capturedInfo = null;
         ITemporalNexusClient? capturedClient = null;
+        var interceptor = new EventCaptureWorkerInterceptor();
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                 {
-                    capturedContext = context;
+                    capturedInfo = NexusOperationExecutionContext.Current.Info;
                     capturedClient = client;
                     return await client.StartWorkflowAsync(
                         (SimpleWorkflow wf) => wf.RunAsync(input),
                         new() { Id = $"wf-{Guid.NewGuid()}" });
                 })).
             AddWorkflow<SimpleWorkflow>();
+        workerOptions.Interceptors = new IWorkerInterceptor[] { interceptor };
         var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
 
         var handle = await RunInWorkflowAsync(workerOptions, async () =>
@@ -2296,14 +2367,18 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             Assert.Equal("Hello from workflow, some-name", result);
         });
 
-        // Context fields populated
-        Assert.NotNull(capturedContext);
-        Assert.Equal("StringService", capturedContext.Service);
-        Assert.Equal("DoSomething", capturedContext.Operation);
-        Assert.True(Guid.TryParse(capturedContext.RequestId, out _));
-        Assert.False(string.IsNullOrEmpty(capturedContext.Underlying.CallbackUrl));
+        Assert.NotNull(capturedInfo);
+        Assert.Equal(Env.Client.Options.Namespace, capturedInfo.Namespace);
+        Assert.Equal(workerOptions.TaskQueue, capturedInfo.TaskQueue);
+        Assert.Equal(endpoint, capturedInfo.Endpoint);
+        Assert.Equal("StringService", capturedInfo.Service);
+        Assert.Equal("DoSomething", capturedInfo.Operation);
+        Assert.False(string.IsNullOrEmpty(capturedInfo.RequestId));
+        var interceptedContext = Assert.IsType<OperationStartContext>(interceptor.StartContext);
+        Assert.Equal(interceptedContext.RequestId, capturedInfo.RequestId);
+        Assert.False(string.IsNullOrEmpty(interceptedContext.CallbackUrl));
         // Inbound link points to the caller workflow's scheduled event
-        var wfEvent = Assert.Single(capturedContext.InboundLinks).ToWorkflowEvent();
+        var wfEvent = Assert.Single(interceptedContext.InboundLinks).ToWorkflowEvent();
         Assert.Equal(handle.Id, wfEvent.WorkflowId);
         Assert.Equal(Api.Enums.V1.EventType.NexusOperationScheduled, wfEvent.EventRef.EventType);
 
@@ -2323,6 +2398,43 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
+    public async Task ExecuteNexusOperationAsync_GenericHandler_InvocationTokenIsCanceledOnTimeout()
+    {
+        var observedCancellation = new TaskCompletionSource<CancellationToken>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new TemporalOperationStringService(async (client, input) =>
+            {
+                var token = NexusOperationExecutionContext.Current.CancellationToken;
+                try
+                {
+                    return TemporalOperationResult<string>.SyncResult(await pending.Task.WaitAsync(token));
+                }
+                catch (OperationCanceledException e) when (e.CancellationToken == token)
+                {
+                    observedCancellation.TrySetResult(token);
+                    throw;
+                }
+            }));
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+
+        await RunInWorkflowAsync(
+            workerOptions,
+            () => Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).ExecuteNexusOperationAsync(
+                svc => svc.DoSomething("wait"),
+                new() { ScheduleToCloseTimeout = TimeSpan.FromSeconds(4) }),
+            checkResultFunc: async handle =>
+            {
+                var failure = await Assert.ThrowsAsync<WorkflowFailedException>(() => handle.GetResultAsync());
+                Assert.IsType<TimeoutFailureException>(
+                    Assert.IsType<NexusOperationFailureException>(failure.InnerException).InnerException);
+                // Worker shutdown also cancels the token, so observe it before the worker stops.
+                Assert.True((await observedCancellation.Task.WaitAsync(TimeSpan.FromSeconds(5))).IsCancellationRequested);
+            });
+    }
+
+    [Fact]
     public async Task ExecuteNexusOperationAsync_GenericHandler_CancelOperation_CancelsUnderlying()
     {
         // The default CancelWorkflowRunAsync should cancel the underlying workflow when the
@@ -2330,7 +2442,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workflowId = $"wf-{Guid.NewGuid()}";
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                     await client.StartWorkflowAsync(
                         (WaitForeverWorkflow wf) => wf.RunAsync(input),
                         new() { Id = workflowId }))).
@@ -2370,7 +2482,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             AddNexusService(new HandlerFactoryStringService(() =>
             {
                 capturedHandler ??= new CancelOverrideHandler(
-                    async (context, client, input) =>
+                    async (client, input) =>
                         await client.StartWorkflowAsync(
                             (WaitForeverWorkflow wf) => wf.RunAsync(input),
                             new() { Id = workflowId }));
@@ -2396,6 +2508,10 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Assert.NotNull(capturedHandler);
         Assert.True(capturedHandler.CancelCallCount > 0);
         Assert.Equal(workflowId, capturedHandler.CapturedWorkflowId);
+        var info = Assert.IsType<NexusOperationInfo>(capturedHandler.CapturedInfo);
+        Assert.Equal("StringService", info.Service);
+        Assert.Equal("DoSomething", info.Operation);
+        Assert.Null(info.RequestId);
     }
 
     [Fact]
@@ -2404,7 +2520,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         // Use the by-name overload of TemporalNexusClient.StartWorkflowAsync
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                     await client.StartWorkflowAsync<string>(
                         "SimpleWorkflow",
                         new object?[] { input },
@@ -2429,7 +2545,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workflowId = $"wf-{Guid.NewGuid()}";
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                     await client.StartWorkflowAsync(
                         (WaitForSignalWorkflow wf) => wf.RunAsync(input),
                         new()
@@ -2457,10 +2573,9 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     [Fact]
     public async Task ExecuteNexusOperationAsync_GenericHandler_NoInputOverload_Succeeds()
     {
-        // Exercise the no-input [TemporalOperation] path (2-arg method signature)
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationNoInputStringService(
-                (context, client) =>
+                client =>
                     Task.FromResult(TemporalOperationResult<string>.SyncResult("hello-no-input"))));
         var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
 
@@ -2752,7 +2867,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new HandlerFactoryStringService(() =>
                 TemporalOperationHandler.FromHandleFactory<string, string>(
-                    async (context, client, input) =>
+                    async (client, input) =>
                         await client.StartActivityAsync<string>(
                             () => ActivityStubs.EchoAsync(input),
                             new()
@@ -2787,7 +2902,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new HandlerFactoryStringService(() =>
                 TemporalOperationHandler.FromHandleFactory<string, string>(
-                    async (context, client, input) =>
+                    async (client, input) =>
                         await client.StartActivityAsync<string>(
                             "Echo",
                             new object?[] { input },
@@ -2817,7 +2932,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
                 AddNexusService(new HandlerFactoryStringService(() =>
                     TemporalOperationHandler.FromHandleFactory<string, string>(
-                        async (context, client, input) =>
+                        async (client, input) =>
                             await client.StartActivityAsync<string>(
                                 "WaitForCancel",
                                 Array.Empty<object?>(),
@@ -2871,7 +2986,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 AddNexusService(new HandlerFactoryStringService(() =>
                 {
                     capturedHandler ??= new CancelActivityOverrideHandler(
-                        async (context, client, input) =>
+                        async (client, input) =>
                             await client.StartActivityAsync<string>(
                                 "WaitForCancel",
                                 Array.Empty<object?>(),
@@ -2913,7 +3028,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     private class CancelActivityOverrideHandler : TemporalOperationHandler<string, string>
     {
         public CancelActivityOverrideHandler(
-            Func<TemporalOperationStartContext, ITemporalNexusClient, string,
+            Func<ITemporalNexusClient, string,
                 Task<TemporalOperationResult<string>>> startFunc)
             : base(startFunc)
         {
@@ -2923,12 +3038,11 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
 
         public string? CapturedActivityId { get; private set; }
 
-        protected override Task CancelActivityExecutionAsync(
-            TemporalOperationCancelContext context, CancelActivityExecutionInput input)
+        protected override Task CancelActivityExecutionAsync(CancelActivityExecutionInput input)
         {
             CancelCallCount++;
             CapturedActivityId = input.ActivityId;
-            return base.CancelActivityExecutionAsync(context, input);
+            return base.CancelActivityExecutionAsync(input);
         }
     }
 
@@ -2942,18 +3056,18 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     [NexusServiceHandler(typeof(INoInputService))]
     public class TemporalOperationNoInputStringService
     {
-        private readonly Func<TemporalOperationStartContext, ITemporalNexusClient,
+        private readonly Func<ITemporalNexusClient,
             Task<TemporalOperationResult<string>>> startFunc;
 
         public TemporalOperationNoInputStringService(
-            Func<TemporalOperationStartContext, ITemporalNexusClient,
+            Func<ITemporalNexusClient,
                 Task<TemporalOperationResult<string>>> startFunc) =>
             this.startFunc = startFunc;
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoIt(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client) =>
-            startFunc(ctx, client);
+            ITemporalNexusClient client) =>
+            startFunc(client);
     }
 
     [NexusServiceHandler(typeof(INoInputService))]
@@ -2973,7 +3087,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             client.StartWorkflowAsync(
                 (SimpleWorkflow wf) => wf.RunAsync(input),
                 new() { Id = $"wf-{Guid.NewGuid()}" });
@@ -2999,7 +3113,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult($"sync: {input}"));
     }
 
@@ -3022,7 +3136,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoIt(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client) =>
+            ITemporalNexusClient client) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult("no-input-result"));
     }
 
@@ -3045,21 +3159,21 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<NoValue>> NoReturn(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string param) =>
+            ITemporalNexusClient client, string param) =>
             client.StartWorkflowAsync(
                 (NoReturnWorkflow wf) => wf.RunAsync(param),
                 new() { Id = $"wf-{Guid.NewGuid()}" });
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> NoParam(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client) =>
+            ITemporalNexusClient client) =>
             client.StartWorkflowAsync(
                 (NoParamWorkflow wf) => wf.RunAsync(),
                 new() { Id = $"wf-{Guid.NewGuid()}" });
 
         [TemporalOperation]
         public Task<TemporalOperationResult<NoValue>> NoReturnOrParam(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client) =>
+            ITemporalNexusClient client) =>
             client.StartWorkflowAsync(
                 (NoReturnOrParamWorkflow wf) => wf.RunAsync(),
                 new() { Id = $"wf-{Guid.NewGuid()}" });
@@ -3098,7 +3212,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> ViaTemporalAttr(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult($"temporal: {input}"));
 
         [NexusOperationHandler]
@@ -3136,7 +3250,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<int>> Sum(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, List<int> values) =>
+            ITemporalNexusClient client, List<int> values) =>
             Task.FromResult(TemporalOperationResult<int>.SyncResult(values.Sum()));
     }
 
@@ -3163,7 +3277,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult($"{prefix}: {input}"));
     }
 
@@ -3186,7 +3300,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             throw new HandlerException(HandlerErrorType.BadRequest, $"boom: {input}");
     }
 
@@ -3228,10 +3342,12 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 new(targetWorkflowId, targetTaskQueue));
         }
         var attempts = 0;
+        var requestIds = new ConcurrentQueue<string?>();
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                 {
+                    requestIds.Enqueue(NexusOperationExecutionContext.Current.Info.RequestId);
                     if (signalWithStart)
                     {
                         var options = new WorkflowOptions(targetWorkflowId, targetTaskQueue);
@@ -3270,6 +3386,10 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             client: new TemporalClient(Client.Connection, clientOptions));
 
         Assert.Equal(2, attempts);
+        Assert.Collection(
+            requestIds,
+            firstAttempt => Assert.False(string.IsNullOrEmpty(firstAttempt)),
+            retry => Assert.Equal(requestIds.First(), retry));
         Assert.Single(
             (await Client.GetWorkflowHandle(targetWorkflowId).FetchHistoryAsync()).Events,
             evt => evt.WorkflowExecutionSignaledEventAttributes != null);
@@ -3293,7 +3413,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Exception? signalWithStartExc = null;
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationStringService(
-                async (context, client, input) =>
+                async (client, input) =>
                 {
                     // A failed signal must not use up the invocation's only signal.
                     missingSignalExc = await Record.ExceptionAsync(() =>
@@ -3362,7 +3482,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     private class CancelOverrideHandler : TemporalOperationHandler<string, string>
     {
         public CancelOverrideHandler(
-            Func<TemporalOperationStartContext, ITemporalNexusClient, string,
+            Func<ITemporalNexusClient, string,
                 Task<TemporalOperationResult<string>>> startFunc)
             : base(startFunc)
         {
@@ -3372,12 +3492,14 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
 
         public string? CapturedWorkflowId { get; private set; }
 
-        protected override Task CancelWorkflowRunAsync(
-            TemporalOperationCancelContext context, CancelWorkflowRunInput input)
+        public NexusOperationInfo? CapturedInfo { get; private set; }
+
+        protected override Task CancelWorkflowRunAsync(CancelWorkflowRunInput input)
         {
             CancelCallCount++;
             CapturedWorkflowId = input.WorkflowId;
-            return base.CancelWorkflowRunAsync(context, input);
+            CapturedInfo = NexusOperationExecutionContext.Current.Info;
+            return base.CancelWorkflowRunAsync(input);
         }
     }
 

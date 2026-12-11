@@ -443,7 +443,13 @@ namespace Temporalio.Worker
         private NexusOperationExecutionContext NewExecutionContext(OperationContext handlerContext, string endpoint) =>
             new(
                 handlerContext: handlerContext,
-                info: new(worker.Client.Options.Namespace, worker.Options.TaskQueue!, endpoint),
+                info: new(
+                    Namespace: worker.Client.Options.Namespace,
+                    TaskQueue: worker.Options.TaskQueue!,
+                    Endpoint: endpoint,
+                    Service: handlerContext.Service,
+                    Operation: handlerContext.Operation,
+                    RequestId: (handlerContext as OperationStartContext)?.RequestId),
                 logger: worker.LoggerFactory.CreateLogger($"Temporalio.Nexus:{handlerContext.Operation}"),
                 runtimeMetricMeter: worker.MetricMeter,
                 temporalClient: worker.Client as ITemporalClient);

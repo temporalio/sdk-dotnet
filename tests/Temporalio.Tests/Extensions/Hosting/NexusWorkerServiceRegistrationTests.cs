@@ -95,7 +95,7 @@ public class NexusWorkerServiceRegistrationTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<int>> IncrementAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<int>.SyncResult(1));
     }
 
@@ -119,12 +119,12 @@ public class NexusWorkerServiceRegistrationTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomethingAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -149,12 +149,12 @@ public class NexusWorkerServiceRegistrationTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
 
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomethingAsync(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
@@ -177,7 +177,7 @@ public class NexusWorkerServiceRegistrationTests : WorkflowEnvironmentTestBase
     {
         [TemporalOperation]
         public Task<TemporalOperationResult<string>> DoSomething(
-            TemporalOperationStartContext ctx, ITemporalNexusClient client, string input) =>
+            ITemporalNexusClient client, string input) =>
             Task.FromResult(TemporalOperationResult<string>.SyncResult(input));
     }
 
