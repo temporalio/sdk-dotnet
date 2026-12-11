@@ -20,7 +20,8 @@ namespace Temporalio.Converters
 
         /// <summary>
         /// Gets the external storage configuration. When set, payloads at or above its size threshold
-        /// are offloaded to a storage driver and replaced on the wire by a reference.
+        /// are offloaded to a storage driver and replaced on the wire by a reference. The reference
+        /// is encoded with <see cref="PayloadCodec" />, like any other payload.
         /// </summary>
         /// <remarks>
         /// WARNING: This API is experimental and may change in the future.
