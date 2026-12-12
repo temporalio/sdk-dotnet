@@ -17,7 +17,8 @@ namespace Temporalio.Client.Schedules
     /// <param name="Args">Arguments for the workflow. Note, when fetching this from the server,
     /// the every value here is an instance of <see cref="IEncodedRawValue" />.</param>
     /// <param name="Options">Start workflow options. ID and TaskQueue are required. Some options
-    /// like ID reuse policy, cron schedule, and start signal cannot be set or an error will occur.
+    /// like ID reuse policy, cron schedule, start signal, start delay, and request eager start
+    /// cannot be set or an error will occur.
     /// </param>
     /// <param name="Headers">Headers sent with each workflow scheduled.</param>
     public record ScheduleActionStartWorkflow(
@@ -39,8 +40,8 @@ namespace Temporalio.Client.Schedules
         /// <typeparam name="TResult">Result type of the workflow.</typeparam>
         /// <param name="workflowRunCall">Invocation of workflow run method with a result.</param>
         /// <param name="options">Start workflow options. ID and TaskQueue are required. Some
-        /// options like ID reuse policy, cron schedule, and start signal cannot be set or an error
-        /// will occur.</param>
+        /// options like ID reuse policy, cron schedule, start signal, start delay, and request
+        /// eager start cannot be set or an error will occur.</param>
         /// <returns>Start workflow action.</returns>
         public static ScheduleActionStartWorkflow Create<TWorkflow, TResult>(
             Expression<Func<TWorkflow, Task<TResult>>> workflowRunCall, WorkflowOptions options)
@@ -58,8 +59,8 @@ namespace Temporalio.Client.Schedules
         /// <typeparam name="TWorkflow">Workflow class type.</typeparam>
         /// <param name="workflowRunCall">Invocation of workflow run method without a result.</param>
         /// <param name="options">Start workflow options. ID and TaskQueue are required. Some
-        /// options like ID reuse policy, cron schedule, and start signal cannot be set or an error
-        /// will occur.</param>
+        /// options like ID reuse policy, cron schedule, start signal, start delay, and request
+        /// eager start cannot be set or an error will occur.</param>
         /// <returns>Start workflow action.</returns>
         public static ScheduleActionStartWorkflow Create<TWorkflow>(
             Expression<Func<TWorkflow, Task>> workflowRunCall, WorkflowOptions options)
@@ -77,8 +78,8 @@ namespace Temporalio.Client.Schedules
         /// <param name="workflow">Workflow run method.</param>
         /// <param name="args">Workflow arguments.</param>
         /// <param name="options">Start workflow options. ID and TaskQueue are required. Some
-        /// options like ID reuse policy, cron schedule, and start signal cannot be set or an error
-        /// will occur.</param>
+        /// options like ID reuse policy, cron schedule, start signal, start delay, and request
+        /// eager start cannot be set or an error will occur.</param>
         /// <returns>Start workflow action.</returns>
         public static ScheduleActionStartWorkflow Create(
             string workflow, IReadOnlyCollection<object?> args, WorkflowOptions options) =>
@@ -157,6 +158,14 @@ namespace Temporalio.Client.Schedules
             if (Options.StartSignal != null || Options.StartSignalArgs != null)
             {
                 throw new ArgumentException("Start signal and/or start signal args cannot be set on scheduled workflow");
+            }
+            if (Options.StartDelay != null)
+            {
+                throw new ArgumentException("Start delay cannot be set on scheduled workflow");
+            }
+            if (Options.RequestEagerStart)
+            {
+                throw new ArgumentException("Eager start cannot be requested on scheduled workflow");
             }
             if (Options.Rpc != null)
             {
