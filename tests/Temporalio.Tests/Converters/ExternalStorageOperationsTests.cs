@@ -34,13 +34,9 @@ public class ExternalStorageOperationsTests
     }
 
     [Fact]
-    public async Task StoreAsync_EncodeReferences_EncodesAndMarksThenRetrieveDecodes()
+    public async Task StoreAsync_ByDefault_EncodesAndMarksThenRetrieveDecodes()
     {
-        var runner = Runner(new ExternalStorage(new MapDriver())
-        {
-            PayloadSizeThreshold = 1,
-            EncodeReferences = true,
-        });
+        var runner = Runner(new ExternalStorage(new MapDriver()) { PayloadSizeThreshold = 1 });
         var codec = new Base64PayloadCodec();
         var original = Sized(100);
 
@@ -57,7 +53,11 @@ public class ExternalStorageOperationsTests
     [Fact]
     public async Task StoreAsync_EncodeReferencesOff_LeavesReferencesPlain()
     {
-        var runner = Runner(new ExternalStorage(new MapDriver()) { PayloadSizeThreshold = 1 });
+        var runner = Runner(new ExternalStorage(new MapDriver())
+        {
+            PayloadSizeThreshold = 1,
+            EncodeReferences = false,
+        });
         var message = new Payloads { Payloads_ = { Sized(100) } };
 
         await ExternalStorageOperations.StoreAsync(

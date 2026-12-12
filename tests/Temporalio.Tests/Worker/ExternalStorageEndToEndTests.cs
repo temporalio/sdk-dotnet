@@ -1,6 +1,7 @@
 namespace Temporalio.Tests.Worker;
 
 using System.Collections.Concurrent;
+using Google.Protobuf;
 using NexusRpc;
 using NexusRpc.Handlers;
 using Temporalio.Activities;
@@ -99,6 +100,75 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
 
         [WorkflowSignal]
         public async Task SubmitAsync(string value) => signaled = value;
+    }
+
+    [Workflow]
+    public class ContextKeyedWorkflow
+    {
+        private string? started;
+        private bool finished;
+
+        [WorkflowRun]
+        public async Task<string> RunAsync(string externalId, string endpoint)
+        {
+            var activity = await Workflow.ExecuteActivityAsync(
+                () => ActivityWorkflow.Echo("hi"),
+                new() { StartToCloseTimeout = TimeSpan.FromSeconds(10) });
+            var local = await Workflow.ExecuteLocalActivityAsync(
+                () => ActivityWorkflow.Echo("local"),
+                new() { StartToCloseTimeout = TimeSpan.FromSeconds(10) });
+            var child = await Workflow.StartChildWorkflowAsync(
+                (SignaledWorkflow wf) => wf.RunAsync());
+            await child.SignalAsync(wf => wf.SubmitAsync("child"));
+            var childResult = await child.GetResultAsync();
+            await Workflow.GetExternalWorkflowHandle<SignaledWorkflow>(externalId)
+                .SignalAsync(wf => wf.SubmitAsync("external"));
+            var nexus = await Workflow.CreateNexusWorkflowClient<IEchoService>(endpoint)
+                .ExecuteNexusOperationAsync(svc => svc.Echo("hi"));
+            await Workflow.WaitConditionAsync(() => finished);
+            return string.Join(", ", started, activity, local, childResult, nexus);
+        }
+
+        [WorkflowSignal]
+        public async Task StartAsync(string value) => started = value;
+
+        [WorkflowSignal]
+        public async Task FinishAsync() => finished = true;
+
+        [WorkflowQuery]
+        public string Query(string input) => $"query: {input}";
+
+        [WorkflowUpdate]
+        public async Task<string> UpdateAsync(string input) => $"update: {input}";
+    }
+
+    [Workflow]
+    public class SignaledWorkflow
+    {
+        private string? signaled;
+        private bool updated;
+
+        [WorkflowRun]
+        public async Task<string> RunAsync(bool continueAfterUpdate = false)
+        {
+            if (continueAfterUpdate)
+            {
+                await Workflow.WaitConditionAsync(() => updated);
+                throw Workflow.CreateContinueAsNewException((SignaledWorkflow wf) => wf.RunAsync(false));
+            }
+            await Workflow.WaitConditionAsync(() => signaled != null);
+            return signaled!;
+        }
+
+        [WorkflowSignal]
+        public async Task SubmitAsync(string value) => signaled = value;
+
+        [WorkflowUpdate]
+        public async Task<string> UpdateAsync(string input)
+        {
+            updated = true;
+            return $"update: {input}";
+        }
     }
 
     [Workflow]
@@ -304,7 +374,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     public async Task TerminationDetail_EncodedReference_IsDecodedAndRetrieved()
     {
         var driver = new InMemoryStorageDriver("mem");
-        var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
+        var client = ClientWith(CodecConverter(driver));
         var handle = await client.StartWorkflowAsync(
             (ResultWorkflow wf) => wf.RunAsync("hi"),
             new(id: $"workflow-{Guid.NewGuid()}", taskQueue: $"tq-{Guid.NewGuid()}"));
@@ -343,7 +413,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     public async Task CancellationDetail_EncodedReference_IsDecodedAndRetrieved()
     {
         var driver = new InMemoryStorageDriver("mem");
-        var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
+        var client = ClientWith(CodecConverter(driver));
         var taskQueue = $"tq-{Guid.NewGuid()}";
         var handle = await client.StartWorkflowAsync(
             (ResultWorkflow wf) => wf.RunAsync("hi"), new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
@@ -401,7 +471,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     public async Task StandaloneActivity_EncodedReferences_RoundTrip()
     {
         var driver = new InMemoryStorageDriver("mem");
-        var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
+        var client = ClientWith(CodecConverter(driver));
         await ExecuteWorkerAsync<ResultWorkflow>(
             client,
             async worker =>
@@ -418,11 +488,16 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         Assert.Equal(2, driver.StoreCount);
     }
 
-    [Fact]
-    public async Task Workflow_EncodedReferences_RoundTripAndReplayWithEncodingOff()
+    // Plain references are what histories written before references were encoded hold, and must
+    // still resolve without the codec ever seeing one.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Workflow_References_RoundTripAndReplay(bool plainReferences)
     {
         var driver = new InMemoryStorageDriver("mem");
-        var client = ClientWith(EncodingConverter(driver, encodeReferences: true));
+        var codec = new ReferenceCountingCodec();
+        var client = ClientWith(CodecConverter(driver, plainReferences, codec));
         await ExecuteWorkerAsync<EncodedReferencesWorkflow>(
             client,
             async worker =>
@@ -430,41 +505,56 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 var handle = await client.StartWorkflowAsync(
                     (EncodedReferencesWorkflow wf) => wf.RunAsync("hi"), NewOptions(worker));
                 await handle.SignalAsync(wf => wf.SubmitAsync("signaled"));
-                // A worker that can't read an encoded reference fails the task and retries it
-                // rather than failing the workflow, so this would otherwise wait forever.
+                // A worker that can't read a reference fails the task and retries it rather than
+                // failing the workflow, so this would otherwise wait forever.
                 Assert.Equal(
                     "activity: hi, child: signaled",
                     await handle.GetResultAsync().WaitAsync(TimeSpan.FromSeconds(30)));
 
+                void AssertWritten(Payloads payloads)
+                {
+                    var payload = Assert.Single(payloads.Payloads_);
+                    if (plainReferences)
+                    {
+                        AssertReference(payload);
+                        Assert.False(ExternalStorageReferences.IsMarked(payload));
+                    }
+                    else
+                    {
+                        AssertEncodedReference(payload);
+                    }
+                }
+
                 // Written by the client, the workflow worker and the activity worker in turn.
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.WorkflowExecutionStartedEventAttributes != null))
                     .WorkflowExecutionStartedEventAttributes.Input);
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.WorkflowExecutionSignaledEventAttributes != null))
                     .WorkflowExecutionSignaledEventAttributes.Input);
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.ActivityTaskScheduledEventAttributes != null))
                     .ActivityTaskScheduledEventAttributes.Input);
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.ActivityTaskCompletedEventAttributes != null))
                     .ActivityTaskCompletedEventAttributes.Result);
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.StartChildWorkflowExecutionInitiatedEventAttributes != null))
                     .StartChildWorkflowExecutionInitiatedEventAttributes.Input);
-                AssertEncodedReference((await FirstEventAsync(
+                AssertWritten((await FirstEventAsync(
                     handle, e => e.WorkflowExecutionCompletedEventAttributes != null))
                     .WorkflowExecutionCompletedEventAttributes.Result);
 
-                // A worker that reads encoded references but does not write them, as during a
-                // rollout, replays the history.
+                // A worker that writes the other kind of reference, as during a rollout, replays
+                // the history.
                 var replay = await new WorkflowReplayer(
                     new WorkflowReplayerOptions
                     {
-                        DataConverter = EncodingConverter(driver, encodeReferences: false),
+                        DataConverter = CodecConverter(driver, !plainReferences, codec),
                     }.AddWorkflow<EncodedReferencesWorkflow>())
                     .ReplayWorkflowAsync(await handle.FetchHistoryAsync());
                 Assert.Null(replay.ReplayFailure);
+                Assert.Equal(!plainReferences, codec.DecodedReferences > 0);
             },
             new TemporalWorkerOptions()
                 .AddActivity(ActivityWorkflow.Echo)
@@ -520,7 +610,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     public async Task ClientHeaders_AreStoredAsEncodedReferencesAndRead()
     {
         var driver = new InMemoryStorageDriver("mem");
-        var converter = EncodingConverter(driver, encodeReferences: true);
+        var converter = CodecConverter(driver);
         var inbound = new ConcurrentQueue<(string InOp, string OutOp)>();
         var options = (TemporalClientOptions)Client.Options.Clone();
         options.DataConverter = converter;
@@ -588,6 +678,151 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 Assert.Contains(("Activity:ExecuteActivity", "Client:StartActivity"), inbound);
             },
             new TemporalWorkerOptions().AddActivity(StandaloneEcho));
+    }
+
+    // Every payload, headers included, is stored, and its reference is encoded by a codec that
+    // only decodes under the context it encoded with. Nothing is cached, so each workflow task
+    // decodes every reference in the history again.
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.NeedsCloudAdaptation,
+        "Requires Cloud Nexus endpoint setup and cleanup.")]
+    public async Task References_AreDecodedWithTheContextTheyWereEncodedWith()
+    {
+        var codec = new ContextKeyedCodec();
+        var converter = DataConverter.Default with
+        {
+            PayloadCodec = codec,
+            ExternalStorage = new ExternalStorage(new InMemoryStorageDriver("mem"))
+            {
+                PayloadSizeThreshold = 1,
+            },
+        };
+        var inbound = new ConcurrentQueue<(string InOp, string? OutOp)>();
+        var options = (TemporalClientOptions)Client.Options.Clone();
+        options.DataConverter = converter;
+        options.Interceptors = new[]
+        {
+            new HeaderCallbackInterceptor
+            {
+                OnOutbound = name => new Dictionary<string, Payload>
+                {
+                    ["operation"] = DataConverter.Default.PayloadConverter.ToPayload(name),
+                },
+                OnInbound = (name, headers) => inbound.Enqueue(
+                    (name, headers != null && headers.TryGetValue("operation", out var header) ?
+                        DataConverter.Default.PayloadConverter.ToValue<string>(header) : null)),
+            },
+        };
+        var client = new TemporalClient(Client.Connection, options);
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        var endpoint = $"nexus-endpoint-{taskQueue}";
+        await Env.TestEnv.CreateNexusEndpointAsync(endpoint, taskQueue);
+
+        await ExecuteWorkerAsync<ContextKeyedWorkflow>(
+            client,
+            async worker =>
+            {
+                try
+                {
+                    var externalStart = WithStartWorkflowOperation.Create(
+                        (SignaledWorkflow wf) => wf.RunAsync(true),
+                        new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue)
+                        {
+                            IdConflictPolicy = Temporalio.Api.Enums.V1.WorkflowIdConflictPolicy.Fail,
+                        });
+                    Assert.Equal(
+                        "update: with start",
+                        await client.ExecuteUpdateWithStartWorkflowAsync(
+                            (SignaledWorkflow wf) => wf.UpdateAsync("with start"),
+                            new(externalStart)));
+                    var external = await externalStart.GetHandleAsync();
+                    // The workflow signals by ID, so the signal must find the continued run.
+                    await Assert.ThrowsAsync<WorkflowContinuedAsNewException>(
+                        () => external.GetResultAsync(followRuns: false));
+
+                    var workflowOptions = new WorkflowOptions(
+                        id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue);
+                    workflowOptions.SignalWithStart(
+                        (ContextKeyedWorkflow wf) => wf.StartAsync("started"));
+                    var handle = await client.StartWorkflowAsync(
+                        (ContextKeyedWorkflow wf) => wf.RunAsync(external.Id, endpoint),
+                        workflowOptions);
+                    Assert.Equal("query: q", await handle.QueryAsync(wf => wf.Query("q")));
+                    Assert.Equal(
+                        "update: u", await handle.ExecuteUpdateAsync(wf => wf.UpdateAsync("u")));
+                    await handle.SignalAsync(wf => wf.FinishAsync());
+                    // A reference decoded under the wrong context fails the task, which is
+                    // retried rather than failing the workflow.
+                    Assert.Equal(
+                        "started, activity: hi, activity: local, child, nexus: hi",
+                        await handle.GetResultAsync().WaitAsync(TimeSpan.FromSeconds(30)));
+                    Assert.Equal(
+                        "external",
+                        await external.GetResultAsync().WaitAsync(TimeSpan.FromSeconds(30)));
+                    Assert.Equal(
+                        "standalone: hi",
+                        await client.ExecuteActivityAsync(
+                            () => StandaloneEcho("hi"),
+                            new($"act-{Guid.NewGuid()}", taskQueue)
+                            {
+                                ScheduleToCloseTimeout = TimeSpan.FromMinutes(1),
+                            }));
+
+                    var started = (await FirstEventAsync(
+                        handle, e => e.WorkflowExecutionStartedEventAttributes != null))
+                        .WorkflowExecutionStartedEventAttributes.Header.Fields["operation"];
+                    AssertEncodedReference(started);
+                    Assert.Equal(
+                        ContextKeyedCodec.Encoding, started.Metadata["encoding"].ToStringUtf8());
+
+                    var replay = await new WorkflowReplayer(
+                        new WorkflowReplayerOptions
+                        {
+                            DataConverter = converter,
+                            Namespace = client.Options.Namespace,
+                        }
+                            .AddWorkflow<ContextKeyedWorkflow>()
+                            .AddWorkflow<SignaledWorkflow>())
+                        .ReplayWorkflowsAsync(new[]
+                        {
+                            await handle.FetchHistoryAsync(),
+                            await (external with { RunId = external.FirstExecutionRunId })
+                                .FetchHistoryAsync(),
+                            await external.FetchHistoryAsync(),
+                        });
+                    Assert.All(replay, r => Assert.Null(r.ReplayFailure));
+                }
+                finally
+                {
+                    Assert.True(codec.Mismatches.Count == 0, string.Join("\n", codec.Mismatches));
+                }
+
+                Assert.Equal(
+                    new HashSet<(string, string?)>
+                    {
+                        ("Workflow:ExecuteWorkflow", "Client:UpdateWithStart:StartWorkflow"),
+                        ("Workflow:HandleUpdate", "Client:UpdateWithStart:Update"),
+                        ("Workflow:ExecuteWorkflow", "Workflow:ContinueAsNew"),
+                        ("Workflow:ExecuteWorkflow", "Client:StartWorkflow"),
+                        ("Workflow:HandleSignal", "Client:StartWorkflow"),
+                        ("Workflow:HandleQuery", "Client:QueryWorkflow"),
+                        ("Workflow:HandleUpdate", "Client:StartWorkflowUpdate"),
+                        ("Workflow:HandleSignal", "Client:SignalWorkflow"),
+                        ("Activity:ExecuteActivity", "Workflow:ScheduleActivity"),
+                        ("Activity:ExecuteActivity", "Workflow:ScheduleLocalActivity"),
+                        ("Workflow:ExecuteWorkflow", "Workflow:StartChildWorkflow"),
+                        ("Workflow:HandleSignal", "Workflow:SignalChildWorkflow"),
+                        ("Workflow:HandleSignal", "Workflow:SignalExternalWorkflow"),
+                        ("Activity:ExecuteActivity", "Client:StartActivity"),
+                    },
+                    inbound.ToHashSet());
+            },
+            new TemporalWorkerOptions(taskQueue) { MaxCachedWorkflows = 0 }
+                .AddWorkflow<SignaledWorkflow>()
+                .AddActivity(ActivityWorkflow.Echo)
+                .AddActivity(StandaloneEcho)
+                .AddNexusService(new EchoService()));
     }
 
     [Fact]
@@ -834,15 +1069,15 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
     }
 
     // Every payload is offloaded, so every one becomes a reference.
-    private static DataConverter EncodingConverter(
-        InMemoryStorageDriver driver, bool encodeReferences) =>
+    private static DataConverter CodecConverter(
+        InMemoryStorageDriver driver, bool plainReferences = false, IPayloadCodec? codec = null) =>
         DataConverter.Default with
         {
-            PayloadCodec = new Base64PayloadCodec(),
+            PayloadCodec = codec ?? new Base64PayloadCodec(),
             ExternalStorage = new ExternalStorage(driver)
             {
                 PayloadSizeThreshold = 1,
-                EncodeReferences = encodeReferences,
+                EncodeReferences = !plainReferences,
             },
         };
 
@@ -917,6 +1152,89 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyCollection<Payload>>(
                 claims.Select(c => stored[c.ClaimData["key"]]).ToList());
+    }
+
+    // Counts the references it is asked to decode, encoding and decoding like Base64PayloadCodec.
+    private sealed class ReferenceCountingCodec : IPayloadCodec
+    {
+        private readonly Base64PayloadCodec inner = new();
+        private int decodedReferences;
+
+        public int DecodedReferences => decodedReferences;
+
+        public Task<IReadOnlyCollection<Payload>> EncodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            inner.EncodeAsync(payloads);
+
+        public Task<IReadOnlyCollection<Payload>> DecodeAsync(IReadOnlyCollection<Payload> payloads)
+        {
+            Interlocked.Add(
+                ref decodedReferences, payloads.Count(ExternalStorageReferences.NeedsRetrieval));
+            return inner.DecodeAsync(payloads);
+        }
+    }
+
+    // Refuses to decode a payload under any other serialization context than the one it was
+    // encoded with, like a codec with a key per context would.
+    private sealed class ContextKeyedCodec : IPayloadCodec, IWithSerializationContext<IPayloadCodec>
+    {
+        public const string Encoding = "binary/context-keyed";
+        private readonly ConcurrentQueue<string> mismatches;
+        private readonly string context;
+
+        public ContextKeyedCodec()
+            : this(new(), "none")
+        {
+        }
+
+        private ContextKeyedCodec(ConcurrentQueue<string> mismatches, string context)
+        {
+            this.mismatches = mismatches;
+            this.context = context;
+        }
+
+        public List<string> Mismatches => mismatches.Distinct().ToList();
+
+        // A workflow decodes an activity's result without the activity's ID unless it set one, and
+        // a client decodes a standalone activity's result without its type or task queue.
+        public IPayloadCodec WithSerializationContext(ISerializationContext context) =>
+            new ContextKeyedCodec(
+                mismatches,
+                context is ISerializationContext.Activity activity ?
+                    $"Activity {activity.Namespace} {activity.WorkflowId ?? activity.ActivityId} " +
+                        $"{activity.WorkflowType} {activity.IsLocal}" :
+                    context.ToString()!);
+
+        public Task<IReadOnlyCollection<Payload>> EncodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            Task.FromResult<IReadOnlyCollection<Payload>>(payloads.Select(p => new Payload()
+            {
+                Data = p.ToByteString(),
+                Metadata =
+                {
+                    ["encoding"] = ByteString.CopyFromUtf8(Encoding),
+                    ["context"] = ByteString.CopyFromUtf8(context),
+                    ["kind"] = ByteString.CopyFromUtf8(
+                        ExternalStorageReferences.IsPlainReference(p) ? "reference" : "value"),
+                },
+            }).ToList());
+
+        public Task<IReadOnlyCollection<Payload>> DecodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            Task.FromResult<IReadOnlyCollection<Payload>>(payloads.Select(p =>
+            {
+                if (!p.Metadata.TryGetValue("encoding", out var encoding) ||
+                    encoding.ToStringUtf8() != Encoding)
+                {
+                    return p;
+                }
+                var encodedFor = p.Metadata["context"].ToStringUtf8();
+                if (encodedFor != context)
+                {
+                    var mismatch =
+                        $"{p.Metadata["kind"].ToStringUtf8()} encoded under {encodedFor}, decoded under {context}";
+                    mismatches.Enqueue(mismatch);
+                    throw new InvalidOperationException(mismatch);
+                }
+                return Payload.Parser.ParseFrom(p.Data);
+            }).ToList());
     }
 
     // Refuses to decode a payload encoded for another workflow ID, like a codec that signs with it.

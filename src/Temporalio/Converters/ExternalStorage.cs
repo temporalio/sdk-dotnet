@@ -165,9 +165,12 @@ namespace Temporalio.Converters
 
         /// <summary>
         /// Gets a value indicating whether the references that replace stored payloads are encoded
-        /// with the payload codec and marked. Off by default, and for testing only: an SDK that
-        /// cannot read encoded references fails on them.
+        /// with the payload codec and marked. On by default. SDK releases that predate encoded
+        /// references cannot read them: .NET before 1.23.0, Go before v1.53.0, Java before v1.42.0,
+        /// Python before 1.38.0, TypeScript before v1.28.0, Ruby before v1.13.0 and Rust before
+        /// v1.4.0. Tests turn it off to write the plain, unmarked references that histories written
+        /// by older SDKs hold.
         /// </summary>
-        internal bool EncodeReferences { get; init; }
+        internal bool EncodeReferences { get; init; } = true;
     }
 }
