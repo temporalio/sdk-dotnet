@@ -170,7 +170,8 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("StringService", capturedInfo.Service);
         Assert.Equal("DoSomething", capturedInfo.Operation);
         Assert.False(string.IsNullOrEmpty(capturedInfo.RequestId));
-        // The server supplies request-timeout even when the caller sets no headers.
+        // Temporal operation handlers no longer receive request headers. Use the server-supplied
+        // request-timeout header to verify the inbound interceptor can still read them.
         var startContext = Assert.IsType<OperationStartContext>(interceptor.StartContext);
         Assert.NotNull(startContext.Headers);
         Assert.True(startContext.Headers.ContainsKey("request-timeout"));
@@ -2571,7 +2572,7 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    public async Task ExecuteNexusOperationAsync_GenericHandler_NoInputOverload_Succeeds()
+    public async Task ExecuteNexusOperationAsync_TemporalOperationAttribute_ClientOnlyHandler_Succeeds()
     {
         var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
             AddNexusService(new TemporalOperationNoInputStringService(

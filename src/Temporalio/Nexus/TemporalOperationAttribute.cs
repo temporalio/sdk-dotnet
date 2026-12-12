@@ -9,10 +9,10 @@ namespace Temporalio.Nexus
     /// than acting as an operation handler factory.
     /// </summary>
     /// <remarks>
-    /// <para>WARNING: Nexus support is experimental.</para>
+    /// <para>WARNING: Temporal operation handlers are experimental.</para>
     /// <para>The method must be an instance method with signature
     /// <c>Task&lt;TemporalOperationResult&lt;TResult&gt;&gt; Method(ITemporalNexusClient client[, TInput input])</c>.
-    /// Omit the input parameter for operations with <see cref="NexusRpc.Handlers.NoValue"/> input.
+    /// For an operation with no input, the method takes only the client.
     /// Cancel calls are handled by the built-in
     /// <see cref="TemporalOperationHandler{TInput, TResult}"/> logic (typically canceling the
     /// underlying workflow).</para>
