@@ -86,7 +86,7 @@ jobs:
       - name: Build (non-Docker)
         if: ${{ !matrix.container }}
         working-directory: src/Temporalio/Bridge
-        run: cargo build --locked --profile release-lto
+        run: cargo build-bridge --profile release-lto
 
       - name: Build (Docker non-Alpine)
         if: ${{ matrix.container && matrix.os != 'alpine-latest' && matrix.os != 'alpine-arm' }}
@@ -103,7 +103,7 @@ jobs:
              && mise install \
              && export PROTOC="$(mise which protoc)" \
              && cd src/Temporalio/Bridge \
-             && cargo build --locked --profile release-lto \
+             && cargo build-bridge --profile release-lto \
             '
 
       - name: Build (Docker Alpine)
@@ -121,7 +121,7 @@ jobs:
              && mise install \
              && export PROTOC="$(mise which protoc)" \
              && cd src/Temporalio/Bridge \
-             && RUSTFLAGS="-C target-feature=-crt-static" cargo build --locked --profile release-lto \
+             && RUSTFLAGS="-C target-feature=-crt-static" cargo build-bridge --profile release-lto \
             '
 
       - name: Upload bridge library
