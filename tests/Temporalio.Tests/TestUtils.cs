@@ -5,7 +5,6 @@ using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Temporalio.Client;
 using Temporalio.Common;
-using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Temporalio.Runtime;
 using Xunit;
@@ -296,51 +295,6 @@ public static class TestUtils
             Assert.NotNull(execInfo.VersioningInfo);
             Assert.NotNull(execInfo.VersioningInfo.DeploymentVersion);
             Assert.Equal(expectedBuildId, execInfo.VersioningInfo.DeploymentVersion.BuildId);
-        });
-    }
-
-    /// <summary>
-    /// Cancel a workflow with details by completing its first workflow task over raw gRPC, encoding
-    /// the details as a worker would. The .NET SDK has no way to cancel with details.
-    /// </summary>
-    /// <param name="client">Client whose converter encodes the details.</param>
-    /// <param name="handle">Workflow to cancel. Nothing else may poll its task queue.</param>
-    /// <param name="taskQueue">Task queue the workflow was started on.</param>
-    /// <param name="details">Cancellation details.</param>
-    /// <returns>Task for completion.</returns>
-    public static async Task CancelWithDetailsAsync(
-        ITemporalClient client, WorkflowHandle handle, string taskQueue, params object?[] details)
-    {
-        var ns = client.Options.Namespace;
-        var converter = client.Options.DataConverter.WithSerializationContext(
-            new ISerializationContext.Workflow(Namespace: ns, WorkflowId: handle.Id));
-        var storage = ExternalStorageContext.For(
-            converter,
-            ns,
-            new IStorageDriverTargetInfo.Workflow(
-                ns, handle.Id, RunId: handle.ResultRunId, WorkflowType: null));
-        var payloads = new Temporalio.Api.Common.V1.Payloads();
-        payloads.Payloads_.AddRange(await converter.ToPayloadsAsync(details, storage));
-
-        var task = await client.WorkflowService.PollWorkflowTaskQueueAsync(new()
-        {
-            Namespace = ns,
-            TaskQueue = new() { Name = taskQueue },
-            Identity = client.Connection.Options.Identity,
-        });
-        await client.WorkflowService.RespondWorkflowTaskCompletedAsync(new()
-        {
-            Namespace = ns,
-            TaskToken = task.TaskToken,
-            Identity = client.Connection.Options.Identity,
-            Commands =
-            {
-                new Temporalio.Api.Command.V1.Command
-                {
-                    CommandType = Temporalio.Api.Enums.V1.CommandType.CancelWorkflowExecution,
-                    CancelWorkflowExecutionCommandAttributes = new() { Details = payloads },
-                },
-            },
         });
     }
 }

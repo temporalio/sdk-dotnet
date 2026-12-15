@@ -1229,7 +1229,16 @@ namespace Temporalio.Worker
                     // workflow as cancelled. But this is a Temporal limitation in that cancellation
                     // is a state not an event.
                     logger.LogDebug(e, "Workflow raised cancel with run ID {RunId}", Info.RunId);
-                    AddCommand(new() { CancelWorkflowExecution = new() }, eventGroupMarkers: null);
+                    var cmd = new CancelWorkflowExecution();
+                    if (e is CanceledFailureException
+                        {
+                            Details: OutboundFailureDetails { Details: { Count: > 0 } details },
+                        })
+                    {
+                        cmd.Details = new();
+                        cmd.Details.Payloads_.AddRange(payloadConverterResultContext.ToPayloads(details));
+                    }
+                    AddCommand(new() { CancelWorkflowExecution = cmd }, eventGroupMarkers: null);
                 }
                 catch (Exception e) when (IsWorkflowFailureException(e))
                 {
