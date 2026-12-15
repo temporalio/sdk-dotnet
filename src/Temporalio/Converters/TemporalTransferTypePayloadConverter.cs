@@ -74,6 +74,14 @@ namespace Temporalio.Converters
             return ReferenceEquals(contextInner, inner) ? this : new TemporalTransferTypePayloadConverter(contextInner);
         }
 
+        /// <summary>
+        /// Looks up the transfer type converter registered for a model type.
+        /// </summary>
+        /// <param name="type">The model type.</param>
+        /// <returns>The converter, if registered.</returns>
+        internal static ITemporalTransferTypeConverter? GetConverter(Type type) =>
+            Converters.GetOrAdd(type, CreateConverter);
+
         private static ITemporalTransferTypeConverter? CreateConverter(Type type)
         {
             var attr = type.GetCustomAttribute<TemporalTransferTypeConverterAttribute>(

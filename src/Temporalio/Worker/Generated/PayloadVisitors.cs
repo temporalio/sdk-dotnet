@@ -363,6 +363,16 @@ namespace Temporalio.Worker
                         payload,
                         Walk,
                         env),
+                ["temporal.api.notificationservice.v1.NexusCompletionSource"] = (payload, env) =>
+                    VisitEnvelopeAsync<global::Temporalio.Api.NotificationService.V1.NexusCompletionSource>(
+                        payload,
+                        VisitNoPayloadEnvelope,
+                        env),
+                ["temporal.api.notificationservice.v1.CompletionSource"] = (payload, env) =>
+                    VisitEnvelopeAsync<global::Temporalio.Api.NotificationService.V1.CompletionSource>(
+                        payload,
+                        VisitNoPayloadEnvelope,
+                        env),
                 ["temporal.api.notificationservice.v1.OnCompleteResponse"] = (payload, env) =>
                     VisitEnvelopeAsync<global::Temporalio.Api.NotificationService.V1.OnCompleteResponse>(
                         payload,

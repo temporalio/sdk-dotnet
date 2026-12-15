@@ -19,6 +19,11 @@ namespace Temporalio.Client
         public DataConverter? DataConverterOverride { get; init; }
 
         /// <summary>
+        /// Gets the Nexus context for the Activity report.
+        /// </summary>
+        internal ISerializationContext.Nexus? NexusSerializationContext { get; init; }
+
+        /// <summary>
         /// Issue a heartbeat for this activity.
         /// </summary>
         /// <param name="options">Heartbeat options.</param>
@@ -29,7 +34,10 @@ namespace Temporalio.Client
         /// </exception>
         public Task HeartbeatAsync(AsyncActivityHeartbeatOptions? options = null) =>
             Client.OutboundInterceptor.HeartbeatAsyncActivityAsync(new(
-                Activity: Activity, Options: options, DataConverterOverride: DataConverterOverride));
+                Activity: Activity, Options: options, DataConverterOverride: DataConverterOverride)
+            {
+                NexusSerializationContext = NexusSerializationContext,
+            });
 
         /// <summary>
         /// Complete this activity.
@@ -40,7 +48,10 @@ namespace Temporalio.Client
         public Task CompleteAsync(
             object? result = null, AsyncActivityCompleteOptions? options = null) =>
             Client.OutboundInterceptor.CompleteAsyncActivityAsync(new(
-                Activity: Activity, Result: result, Options: options, DataConverterOverride: DataConverterOverride));
+                Activity: Activity, Result: result, Options: options, DataConverterOverride: DataConverterOverride)
+            {
+                NexusSerializationContext = NexusSerializationContext,
+            });
 
         /// <summary>
         /// Fail this activity.
@@ -50,7 +61,10 @@ namespace Temporalio.Client
         /// <returns>Completion task.</returns>
         public Task FailAsync(Exception exception, AsyncActivityFailOptions? options = null) =>
             Client.OutboundInterceptor.FailAsyncActivityAsync(new(
-                Activity: Activity, Exception: exception, Options: options, DataConverterOverride: DataConverterOverride));
+                Activity: Activity, Exception: exception, Options: options, DataConverterOverride: DataConverterOverride)
+            {
+                NexusSerializationContext = NexusSerializationContext,
+            });
 
         /// <summary>
         /// Report this activity as cancelled.
@@ -60,24 +74,27 @@ namespace Temporalio.Client
         public Task ReportCancellationAsync(
             AsyncActivityReportCancellationOptions? options = null) =>
             Client.OutboundInterceptor.ReportCancellationAsyncActivityAsync(new(
-                Activity: Activity, Options: options, DataConverterOverride: DataConverterOverride));
+                Activity: Activity, Options: options, DataConverterOverride: DataConverterOverride)
+            {
+                NexusSerializationContext = NexusSerializationContext,
+            });
 
         /// <summary>
         /// If the data converter supports customizing based on serialization context, recreate this
         /// handle with a data converter override using the given context.
         /// </summary>
         /// <param name="context">Context to provide to data converter.</param>
-        /// <returns>New handle if context supported on data converter, same handle otherwise.</returns>
+        /// <returns>Handle carrying the converter and any Nexus outcome context.</returns>
         public AsyncActivityHandle WithSerializationContext(ISerializationContext context)
         {
             var converter = DataConverterOverride ?? Client.Options.DataConverter;
             var newConverter = converter.WithSerializationContext(context);
-            // Don't do anything if same object
-            if (ReferenceEquals(converter, newConverter))
+            var nexusContext = context as ISerializationContext.Nexus;
+            if (ReferenceEquals(converter, newConverter) && NexusSerializationContext == nexusContext)
             {
                 return this;
             }
-            return this with { DataConverterOverride = newConverter };
+            return this with { DataConverterOverride = newConverter, NexusSerializationContext = nexusContext };
         }
 
         /// <summary>

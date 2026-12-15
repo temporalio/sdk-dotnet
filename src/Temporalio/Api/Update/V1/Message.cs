@@ -55,12 +55,15 @@ namespace Temporalio.Api.Update.V1 {
             "Y2USIwobYWNjZXB0ZWRfcmVxdWVzdF9tZXNzYWdlX2lkGAEgASgJEiwKJGFj",
             "Y2VwdGVkX3JlcXVlc3Rfc2VxdWVuY2luZ19ldmVudF9pZBgCIAEoAxI5ChBh",
             "Y2NlcHRlZF9yZXF1ZXN0GAMgASgLMh8udGVtcG9yYWwuYXBpLnVwZGF0ZS52",
-            "MS5SZXF1ZXN0ImgKCFJlc3BvbnNlEioKBG1ldGEYASABKAsyHC50ZW1wb3Jh",
-            "bC5hcGkudXBkYXRlLnYxLk1ldGESMAoHb3V0Y29tZRgCIAEoCzIfLnRlbXBv",
-            "cmFsLmFwaS51cGRhdGUudjEuT3V0Y29tZUKJAQoZaW8udGVtcG9yYWwuYXBp",
-            "LnVwZGF0ZS52MUIMTWVzc2FnZVByb3RvUAFaI2dvLnRlbXBvcmFsLmlvL2Fw",
-            "aS91cGRhdGUvdjE7dXBkYXRlqgIYVGVtcG9yYWxpby5BcGkuVXBkYXRlLlYx",
-            "6gIbVGVtcG9yYWxpbzo6QXBpOjpVcGRhdGU6OlYxYgZwcm90bzM="));
+            "MS5SZXF1ZXN0Is8BCghSZXNwb25zZRIqCgRtZXRhGAEgASgLMhwudGVtcG9y",
+            "YWwuYXBpLnVwZGF0ZS52MS5NZXRhEjAKB291dGNvbWUYAiABKAsyHy50ZW1w",
+            "b3JhbC5hcGkudXBkYXRlLnYxLk91dGNvbWUSZQomcHJvcGFnYXRlZF9uZXh1",
+            "c19zZXJpYWxpemF0aW9uX2NvbnRleHQYAyABKAsyNS50ZW1wb3JhbC5hcGku",
+            "bmV4dXMudjEuUHJvcGFnYXRlZFNlcmlhbGl6YXRpb25Db250ZXh0QokBChlp",
+            "by50ZW1wb3JhbC5hcGkudXBkYXRlLnYxQgxNZXNzYWdlUHJvdG9QAVojZ28u",
+            "dGVtcG9yYWwuaW8vYXBpL3VwZGF0ZS92MTt1cGRhdGWqAhhUZW1wb3JhbGlv",
+            "LkFwaS5VcGRhdGUuVjHqAhtUZW1wb3JhbGlvOjpBcGk6OlVwZGF0ZTo6VjFi",
+            "BnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Enums.V1.UpdateReflection.Descriptor, global::Temporalio.Api.Failure.V1.MessageReflection.Descriptor, global::Temporalio.Api.Nexus.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -72,7 +75,7 @@ namespace Temporalio.Api.Update.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Update.V1.Request), global::Temporalio.Api.Update.V1.Request.Parser, new[]{ "Meta", "Input", "RequestId", "CompletionCallbacks", "Links", "PropagatedNexusSerializationContext" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Update.V1.Rejection), global::Temporalio.Api.Update.V1.Rejection.Parser, new[]{ "RejectedRequestMessageId", "RejectedRequestSequencingEventId", "RejectedRequest", "Failure" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Update.V1.Acceptance), global::Temporalio.Api.Update.V1.Acceptance.Parser, new[]{ "AcceptedRequestMessageId", "AcceptedRequestSequencingEventId", "AcceptedRequest" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Update.V1.Response), global::Temporalio.Api.Update.V1.Response.Parser, new[]{ "Meta", "Outcome" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Update.V1.Response), global::Temporalio.Api.Update.V1.Response.Parser, new[]{ "Meta", "Outcome", "PropagatedNexusSerializationContext" }, null, null, null, null)
           }));
     }
     #endregion
@@ -2361,6 +2364,7 @@ namespace Temporalio.Api.Update.V1 {
     public Response(Response other) : this() {
       meta_ = other.meta_ != null ? other.meta_.Clone() : null;
       outcome_ = other.outcome_ != null ? other.outcome_.Clone() : null;
+      propagatedNexusSerializationContext_ = other.propagatedNexusSerializationContext_ != null ? other.propagatedNexusSerializationContext_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2394,6 +2398,21 @@ namespace Temporalio.Api.Update.V1 {
       }
     }
 
+    /// <summary>Field number for the "propagated_nexus_serialization_context" field.</summary>
+    public const int PropagatedNexusSerializationContextFieldNumber = 3;
+    private global::Temporalio.Api.Nexus.V1.PropagatedSerializationContext propagatedNexusSerializationContext_;
+    /// <summary>
+    /// Nexus serialization context used for the outcome of this update, when applicable.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Api.Nexus.V1.PropagatedSerializationContext PropagatedNexusSerializationContext {
+      get { return propagatedNexusSerializationContext_; }
+      set {
+        propagatedNexusSerializationContext_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2411,6 +2430,7 @@ namespace Temporalio.Api.Update.V1 {
       }
       if (!object.Equals(Meta, other.Meta)) return false;
       if (!object.Equals(Outcome, other.Outcome)) return false;
+      if (!object.Equals(PropagatedNexusSerializationContext, other.PropagatedNexusSerializationContext)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2420,6 +2440,7 @@ namespace Temporalio.Api.Update.V1 {
       int hash = 1;
       if (meta_ != null) hash ^= Meta.GetHashCode();
       if (outcome_ != null) hash ^= Outcome.GetHashCode();
+      if (propagatedNexusSerializationContext_ != null) hash ^= PropagatedNexusSerializationContext.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2446,6 +2467,10 @@ namespace Temporalio.Api.Update.V1 {
         output.WriteRawTag(18);
         output.WriteMessage(Outcome);
       }
+      if (propagatedNexusSerializationContext_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(PropagatedNexusSerializationContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2464,6 +2489,10 @@ namespace Temporalio.Api.Update.V1 {
         output.WriteRawTag(18);
         output.WriteMessage(Outcome);
       }
+      if (propagatedNexusSerializationContext_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(PropagatedNexusSerializationContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2479,6 +2508,9 @@ namespace Temporalio.Api.Update.V1 {
       }
       if (outcome_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Outcome);
+      }
+      if (propagatedNexusSerializationContext_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PropagatedNexusSerializationContext);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2503,6 +2535,12 @@ namespace Temporalio.Api.Update.V1 {
           Outcome = new global::Temporalio.Api.Update.V1.Outcome();
         }
         Outcome.MergeFrom(other.Outcome);
+      }
+      if (other.propagatedNexusSerializationContext_ != null) {
+        if (propagatedNexusSerializationContext_ == null) {
+          PropagatedNexusSerializationContext = new global::Temporalio.Api.Nexus.V1.PropagatedSerializationContext();
+        }
+        PropagatedNexusSerializationContext.MergeFrom(other.PropagatedNexusSerializationContext);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2533,6 +2571,13 @@ namespace Temporalio.Api.Update.V1 {
             input.ReadMessage(Outcome);
             break;
           }
+          case 26: {
+            if (propagatedNexusSerializationContext_ == null) {
+              PropagatedNexusSerializationContext = new global::Temporalio.Api.Nexus.V1.PropagatedSerializationContext();
+            }
+            input.ReadMessage(PropagatedNexusSerializationContext);
+            break;
+          }
         }
       }
     #endif
@@ -2560,6 +2605,13 @@ namespace Temporalio.Api.Update.V1 {
               Outcome = new global::Temporalio.Api.Update.V1.Outcome();
             }
             input.ReadMessage(Outcome);
+            break;
+          }
+          case 26: {
+            if (propagatedNexusSerializationContext_ == null) {
+              PropagatedNexusSerializationContext = new global::Temporalio.Api.Nexus.V1.PropagatedSerializationContext();
+            }
+            input.ReadMessage(PropagatedNexusSerializationContext);
             break;
           }
         }

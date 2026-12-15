@@ -27,6 +27,8 @@ namespace Temporalio.Worker
         private IList<ActivityDefinition> activities = new List<ActivityDefinition>();
         private IList<WorkflowDefinition> workflows = new List<WorkflowDefinition>();
         private IList<ServiceHandlerInstance> nexusServices = new List<ServiceHandlerInstance>();
+        private IList<(string Service, string Operation)> nexusCompletionSourceOperations =
+            new List<(string Service, string Operation)>();
 
         private int? maxConcurrentWorkflowTaskPolls;
         private int? maxConcurrentActivityTaskPolls;
@@ -103,6 +105,13 @@ namespace Temporalio.Worker
         /// list.
         /// </summary>
         public IList<ServiceHandlerInstance> NexusServices => nexusServices;
+
+        /// <summary>
+        /// Gets the receiving operations that decode callback outcomes using their original Nexus context.
+        /// </summary>
+        /// <remarks>Requires Server support for completion source descriptors. This API is experimental.</remarks>
+        public IList<(string Service, string Operation)> NexusCompletionSourceOperations =>
+            nexusCompletionSourceOperations;
 
         /// <summary>
         /// Gets or sets the task factory for activities. Default is <see cref="Task.Factory" />.
@@ -548,6 +557,8 @@ namespace Temporalio.Worker
             options.activities = new List<ActivityDefinition>(Activities);
             options.workflows = new List<WorkflowDefinition>(Workflows);
             options.nexusServices = new List<ServiceHandlerInstance>(NexusServices);
+            options.nexusCompletionSourceOperations =
+                new List<(string Service, string Operation)>(NexusCompletionSourceOperations);
             if (options.DeploymentOptions != null)
             {
                 options.DeploymentOptions = (WorkerDeploymentOptions)options.DeploymentOptions.Clone();

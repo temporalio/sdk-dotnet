@@ -2,8 +2,10 @@ namespace Temporalio.Tests.Worker;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Google.Protobuf;
+using Microsoft.Extensions.Logging.Abstractions;
 using NexusRpc;
 using NexusRpc.Handlers;
 using Temporalio.Api.Common.V1;
@@ -158,6 +160,148 @@ public class NexusPayloadSerializerTests
 
         Assert.Equal("converted-workflow-input", Assert.Single(result.Args!));
         Assert.Equal(1, converter.DecodeCount);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task DeserializeAsync_CompletionSource_SelectsContextForEachField(bool includeSource, bool fail)
+    {
+        var handlerContext = new OperationStartContext(
+            Service: "notification",
+            Operation: "on-complete",
+            CancellationToken: CancellationToken.None,
+            RequestId: "notification-task");
+        NexusOperationExecutionContext.AsyncLocalCurrent.Value = new(
+            handlerContext,
+            new("caller-ns", "tq", string.Empty, handlerContext.Service, handlerContext.Operation, handlerContext.RequestId),
+            NullLogger.Instance,
+            new(() => throw new InvalidOperationException("No metrics expected in this test")),
+            temporalClient: null);
+        try
+        {
+            var observed = new List<(string, string)>();
+            var dataConverter = DataConverter.Default with
+            {
+                PayloadConverter = new ContextRecordingPayloadConverter(observed, null),
+                PayloadCodec = new ContextCheckingPayloadCodec(observed, null),
+            };
+            var wire = new Api.NotificationService.V1.OnCompleteRequest
+            {
+                SourceContext = ContextCheckingPayloadCodec.PayloadWithContext("tracking ID", "notification/on-complete"),
+            };
+            var outcomeContext = includeSource ? "reports/export" : "notification/on-complete";
+            if (fail)
+            {
+                wire.Failure = new()
+                {
+                    Message = "export failed",
+                    ApplicationFailureInfo = new()
+                    {
+                        Details = new()
+                        {
+                            Payloads_ = { ContextCheckingPayloadCodec.PayloadWithContext("failure detail", outcomeContext) },
+                        },
+                    },
+                };
+            }
+            else
+            {
+                wire.Success = ContextCheckingPayloadCodec.PayloadWithContext("report URL", outcomeContext);
+            }
+            if (includeSource)
+            {
+                wire.Source = new()
+                {
+                    Nexus = new() { Endpoint = "reports-e", Service = "reports", Operation = "export", OperationId = "op-123" },
+                };
+            }
+            Assert.True(new BinaryProtoConverter().TryToPayload(wire, out var payload));
+            SystemNexusPayloads.MarkSystemPayload(payload!);
+            var model = typeof(Temporalio.Nexus.Notifications.OnCompleteRequest<string, string>);
+            var serializer = new NexusPayloadSerializer(dataConverter, "caller-ns", new[] { ("notification", "on-complete") });
+            if (!includeSource)
+            {
+                var error = await Assert.ThrowsAsync<HandlerException>(
+                    () => serializer.DeserializeAsync(new(payload!.ToByteArray()), model));
+                Assert.Equal(HandlerErrorType.BadRequest, error.ErrorType);
+                Assert.Equal(HandlerErrorRetryBehavior.NonRetryable, error.ErrorRetryBehavior);
+                serializer = new NexusPayloadSerializer(dataConverter, "caller-ns");
+            }
+
+            var result = Assert.IsType<Temporalio.Nexus.Notifications.OnCompleteRequest<string, string>>(
+                await serializer.DeserializeAsync(new(payload!.ToByteArray()), model));
+            Assert.Equal("tracking ID", result.SourceContext);
+            if (fail)
+            {
+                var failure = Assert.IsType<Temporalio.Nexus.Notifications.OnCompleteRequestResult<string>.Failure>(result.Result);
+                Assert.Equal("failure detail", Assert.IsType<ApplicationFailureException>(failure.Value).Details.ElementAt<string>(0));
+                Assert.Contains(("failure detail", outcomeContext), observed);
+            }
+            else
+            {
+                Assert.Equal("report URL", Assert.IsType<Temporalio.Nexus.Notifications.OnCompleteRequestResult<string>.Success>(result.Result).Value);
+                Assert.Contains(("report URL", outcomeContext), observed);
+            }
+            Assert.Contains(("tracking ID", "notification/on-complete"), observed);
+        }
+        finally
+        {
+            NexusOperationExecutionContext.AsyncLocalCurrent.Value = null;
+        }
+    }
+
+    private sealed class ContextCheckingPayloadCodec(
+        List<(string, string)> observed,
+        ISerializationContext.Nexus? context) : IPayloadCodec, IWithSerializationContext<IPayloadCodec>
+    {
+        public static Payload PayloadWithContext(string value, string context)
+        {
+            var payload = DataConverter.Default.PayloadConverter.ToPayload(value);
+            payload.Metadata["test-context"] = ByteString.CopyFromUtf8(context);
+            return payload;
+        }
+
+        public Task<IReadOnlyCollection<Payload>> EncodeAsync(IReadOnlyCollection<Payload> payloads) =>
+            Task.FromResult(payloads);
+
+        public Task<IReadOnlyCollection<Payload>> DecodeAsync(IReadOnlyCollection<Payload> payloads)
+        {
+            foreach (var payload in payloads)
+            {
+                if (payload.Metadata.TryGetValue("test-context", out var expected))
+                {
+                    var actual = $"{context?.Service}/{context?.Operation}";
+                    Assert.Equal(expected.ToStringUtf8(), actual);
+                    observed.Add((Assert.IsType<string>(DataConverter.Default.PayloadConverter.ToValue(payload, typeof(string))), actual));
+                }
+            }
+            return Task.FromResult(payloads);
+        }
+
+        public IPayloadCodec WithSerializationContext(ISerializationContext serializationContext) =>
+            new ContextCheckingPayloadCodec(observed, serializationContext as ISerializationContext.Nexus);
+    }
+
+    private sealed class ContextRecordingPayloadConverter(
+        List<(string, string)> observed,
+        ISerializationContext.Nexus? context) : IPayloadConverter, IWithSerializationContext<IPayloadConverter>
+    {
+        public Payload ToPayload(object? value) => DataConverter.Default.PayloadConverter.ToPayload(value);
+
+        public object? ToValue(Payload payload, Type type)
+        {
+            var value = DataConverter.Default.PayloadConverter.ToValue(payload, type);
+            if (value is string text && context != null)
+            {
+                observed.Add((text, $"{context.Service}/{context.Operation}"));
+            }
+            return value;
+        }
+
+        public IPayloadConverter WithSerializationContext(ISerializationContext serializationContext) =>
+            new ContextRecordingPayloadConverter(observed, serializationContext as ISerializationContext.Nexus);
     }
 
     private class ReplacingPayloadConverter : IPayloadConverter

@@ -15,5 +15,11 @@ namespace Temporalio.Client.Interceptors
     public record HeartbeatAsyncActivityInput(
         AsyncActivityHandle.Reference Activity,
         AsyncActivityHeartbeatOptions? Options,
-        DataConverter? DataConverterOverride = null);
+        DataConverter? DataConverterOverride = null)
+    {
+        /// <summary>
+        /// Gets the Nexus context for the Activity report.
+        /// </summary>
+        internal ISerializationContext.Nexus? NexusSerializationContext { get; init; }
+    }
 }

@@ -17,5 +17,11 @@ namespace Temporalio.Client.Interceptors
         AsyncActivityHandle.Reference Activity,
         object? Result,
         AsyncActivityCompleteOptions? Options,
-        DataConverter? DataConverterOverride = null);
+        DataConverter? DataConverterOverride = null)
+    {
+        /// <summary>
+        /// Gets the Nexus context for the Activity report.
+        /// </summary>
+        internal ISerializationContext.Nexus? NexusSerializationContext { get; init; }
+    }
 }

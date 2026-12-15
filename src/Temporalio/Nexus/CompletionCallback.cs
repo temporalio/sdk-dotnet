@@ -62,6 +62,11 @@ namespace Temporalio.Nexus
         internal abstract Type OutputType { get; }
 
         /// <summary>
+        /// Gets the serialization context for tracking data when the caller opts in.
+        /// </summary>
+        internal ISerializationContext.Nexus? ReceivingContext { get; init; }
+
+        /// <summary>
         /// Creates a callback from service and operation names.
         /// </summary>
         /// <param name="service">The name of the callback service.</param>
@@ -130,8 +135,13 @@ namespace Temporalio.Nexus
         /// <param name="storage">External storage to offload a large source context through.</param>
         /// <returns>The protobuf callback message.</returns>
         internal async Task<CallbackProto> ToProtoAsync(
-            DataConverter converter, ExternalStorageContext storage) =>
-            new()
+            DataConverter converter, ExternalStorageContext storage)
+        {
+            if (ReceivingContext is { } receivingContext)
+            {
+                converter = converter.WithSerializationContext(receivingContext);
+            }
+            return new()
             {
                 NexusHandler = new()
                 {
@@ -141,6 +151,7 @@ namespace Temporalio.Nexus
                     SourceContext = await converter.ToPayloadAsync(SourceContext, storage).ConfigureAwait(false),
                 },
             };
+        }
     }
 
     /// <summary>
@@ -170,5 +181,15 @@ namespace Temporalio.Nexus
 
         /// <inheritdoc />
         internal override Type OutputType => typeof(TOutput);
+
+        /// <summary>
+        /// Encodes tracking data for a worker that opts in to completion-source decoding.
+        /// </summary>
+        /// <returns>A callback using the receiving operation's serialization context.</returns>
+        public CompletionCallback<TOutput> WithReceivingContext() =>
+            new(Service, Operation, TaskQueue, SourceContext)
+            {
+                ReceivingContext = new(string.Empty, Service, Operation),
+            };
     }
 }

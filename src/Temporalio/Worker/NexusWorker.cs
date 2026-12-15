@@ -69,7 +69,10 @@ namespace Temporalio.Worker
 
             handler = new Handler(
                 worker.Options.NexusServices,
-                new NexusPayloadSerializer(dataConverter, worker.Client.Options.Namespace),
+                new NexusPayloadSerializer(
+                    dataConverter,
+                    worker.Client.Options.Namespace,
+                    worker.Options.NexusCompletionSourceOperations),
                 middleware);
         }
 
@@ -367,14 +370,47 @@ namespace Temporalio.Worker
                 var requestCodec = requestContext is { } context
                     ? worker.Client.Options.DataConverter.WithSerializationContext(context).PayloadCodec
                     : worker.Client.Options.DataConverter.PayloadCodec;
-                await ExternalStorageOperations.RetrieveAsync(
-                    externalStorage,
-                    PayloadVisitors.Walk,
-                    task,
-                    requestCodec,
-                    deriveCodec: null,
-                    metrics: null,
-                    running.CancellationTokenSource.Token).ConfigureAwait(false);
+                var callback = NexusPayloadSerializer.UsesCompletionSource(
+                    worker.Options.NexusCompletionSourceOperations, requestContext)
+                    ? NexusPayloadSerializer.ReadCompletionNotification(task.Request.StartOperation?.Payload)
+                    : null;
+                if (callback == null)
+                {
+                    await ExternalStorageOperations.RetrieveAsync(
+                        externalStorage,
+                        PayloadVisitors.Walk,
+                        task,
+                        requestCodec,
+                        deriveCodec: null,
+                        metrics: null,
+                        running.CancellationTokenSource.Token).ConfigureAwait(false);
+                }
+                else
+                {
+                    var original = NexusPayloadSerializer.CompletionOutcomeContext(callback);
+                    var outcomeCodec = worker.DataConverter.WithSerializationContext(original).PayloadCodec;
+                    var tracking = callback.SourceContext;
+                    callback.SourceContext = null;
+                    await ExternalStorageOperations.RetrieveAsync(
+                        externalStorage,
+                        PayloadVisitors.Walk,
+                        callback,
+                        outcomeCodec,
+                        deriveCodec: null,
+                        metrics: null,
+                        running.CancellationTokenSource.Token).ConfigureAwait(false);
+                    if (tracking != null)
+                    {
+                        var retrieved = await ExternalStorageOperations.RetrieveAsync(
+                            externalStorage,
+                            new[] { tracking },
+                            requestCodec,
+                            metrics: null,
+                            running.CancellationTokenSource.Token).ConfigureAwait(false);
+                        callback.SourceContext = retrieved.Single();
+                    }
+                    task.Request.StartOperation!.Payload.Data = callback.ToByteString();
+                }
 
                 // Handle each case
                 switch (task.Request.VariantCase)

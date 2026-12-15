@@ -27,21 +27,29 @@ namespace Temporalio.Api.NotificationService.V1 {
             "Cjp0ZW1wb3JhbC9hcGkvbm90aWZpY2F0aW9uc2VydmljZS92MS9yZXF1ZXN0",
             "X3Jlc3BvbnNlLnByb3RvEiN0ZW1wb3JhbC5hcGkubm90aWZpY2F0aW9uc2Vy",
             "dmljZS52MRokdGVtcG9yYWwvYXBpL2NvbW1vbi92MS9tZXNzYWdlLnByb3Rv",
-            "GiV0ZW1wb3JhbC9hcGkvZmFpbHVyZS92MS9tZXNzYWdlLnByb3RvIr8BChFP",
-            "bkNvbXBsZXRlUmVxdWVzdBIyCgdzdWNjZXNzGAEgASgLMh8udGVtcG9yYWwu",
-            "YXBpLmNvbW1vbi52MS5QYXlsb2FkSAASMwoHZmFpbHVyZRgCIAEoCzIgLnRl",
-            "bXBvcmFsLmFwaS5mYWlsdXJlLnYxLkZhaWx1cmVIABI3Cg5zb3VyY2VfY29u",
-            "dGV4dBgDIAEoCzIfLnRlbXBvcmFsLmFwaS5jb21tb24udjEuUGF5bG9hZEII",
-            "CgZyZXN1bHQiFAoST25Db21wbGV0ZVJlc3BvbnNlQtIBCiZpby50ZW1wb3Jh",
-            "bC5hcGkubm90aWZpY2F0aW9uc2VydmljZS52MUIUUmVxdWVzdFJlc3BvbnNl",
-            "UHJvdG9QAVo9Z28udGVtcG9yYWwuaW8vYXBpL25vdGlmaWNhdGlvbnNlcnZp",
-            "Y2UvdjE7bm90aWZpY2F0aW9uc2VydmljZaoCJVRlbXBvcmFsaW8uQXBpLk5v",
-            "dGlmaWNhdGlvblNlcnZpY2UuVjHqAihUZW1wb3JhbGlvOjpBcGk6Ok5vdGlm",
-            "aWNhdGlvblNlcnZpY2U6OlYxYgZwcm90bzM="));
+            "GiV0ZW1wb3JhbC9hcGkvZmFpbHVyZS92MS9tZXNzYWdlLnByb3RvImMKFU5l",
+            "eHVzQ29tcGxldGlvblNvdXJjZRIQCghlbmRwb2ludBgBIAEoCRIPCgdzZXJ2",
+            "aWNlGAIgASgJEhEKCW9wZXJhdGlvbhgDIAEoCRIUCgxvcGVyYXRpb25faWQY",
+            "BCABKAkiZwoQQ29tcGxldGlvblNvdXJjZRJLCgVuZXh1cxgBIAEoCzI6LnRl",
+            "bXBvcmFsLmFwaS5ub3RpZmljYXRpb25zZXJ2aWNlLnYxLk5leHVzQ29tcGxl",
+            "dGlvblNvdXJjZUgAQgYKBGtpbmQihgIKEU9uQ29tcGxldGVSZXF1ZXN0EjIK",
+            "B3N1Y2Nlc3MYASABKAsyHy50ZW1wb3JhbC5hcGkuY29tbW9uLnYxLlBheWxv",
+            "YWRIABIzCgdmYWlsdXJlGAIgASgLMiAudGVtcG9yYWwuYXBpLmZhaWx1cmUu",
+            "djEuRmFpbHVyZUgAEjcKDnNvdXJjZV9jb250ZXh0GAMgASgLMh8udGVtcG9y",
+            "YWwuYXBpLmNvbW1vbi52MS5QYXlsb2FkEkUKBnNvdXJjZRgEIAEoCzI1LnRl",
+            "bXBvcmFsLmFwaS5ub3RpZmljYXRpb25zZXJ2aWNlLnYxLkNvbXBsZXRpb25T",
+            "b3VyY2VCCAoGcmVzdWx0IhQKEk9uQ29tcGxldGVSZXNwb25zZULSAQomaW8u",
+            "dGVtcG9yYWwuYXBpLm5vdGlmaWNhdGlvbnNlcnZpY2UudjFCFFJlcXVlc3RS",
+            "ZXNwb25zZVByb3RvUAFaPWdvLnRlbXBvcmFsLmlvL2FwaS9ub3RpZmljYXRp",
+            "b25zZXJ2aWNlL3YxO25vdGlmaWNhdGlvbnNlcnZpY2WqAiVUZW1wb3JhbGlv",
+            "LkFwaS5Ob3RpZmljYXRpb25TZXJ2aWNlLlYx6gIoVGVtcG9yYWxpbzo6QXBp",
+            "OjpOb3RpZmljYXRpb25TZXJ2aWNlOjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Failure.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.NotificationService.V1.OnCompleteRequest), global::Temporalio.Api.NotificationService.V1.OnCompleteRequest.Parser, new[]{ "Success", "Failure", "SourceContext" }, new[]{ "Result" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.NotificationService.V1.NexusCompletionSource), global::Temporalio.Api.NotificationService.V1.NexusCompletionSource.Parser, new[]{ "Endpoint", "Service", "Operation", "OperationId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.NotificationService.V1.CompletionSource), global::Temporalio.Api.NotificationService.V1.CompletionSource.Parser, new[]{ "Nexus" }, new[]{ "Kind" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.NotificationService.V1.OnCompleteRequest), global::Temporalio.Api.NotificationService.V1.OnCompleteRequest.Parser, new[]{ "Success", "Failure", "SourceContext", "Source" }, new[]{ "Result" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.NotificationService.V1.OnCompleteResponse), global::Temporalio.Api.NotificationService.V1.OnCompleteResponse.Parser, null, null, null, null, null)
           }));
     }
@@ -49,6 +57,559 @@ namespace Temporalio.Api.NotificationService.V1 {
 
   }
   #region Messages
+  /// <summary>
+  /// NexusCompletionSource identifies the Nexus operation that completed.
+  /// </summary>
+  public sealed partial class NexusCompletionSource : pb::IMessage<NexusCompletionSource>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<NexusCompletionSource> _parser = new pb::MessageParser<NexusCompletionSource>(() => new NexusCompletionSource());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<NexusCompletionSource> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[0]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public NexusCompletionSource() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public NexusCompletionSource(NexusCompletionSource other) : this() {
+      endpoint_ = other.endpoint_;
+      service_ = other.service_;
+      operation_ = other.operation_;
+      operationId_ = other.operationId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public NexusCompletionSource Clone() {
+      return new NexusCompletionSource(this);
+    }
+
+    /// <summary>Field number for the "endpoint" field.</summary>
+    public const int EndpointFieldNumber = 1;
+    private string endpoint_ = "";
+    /// <summary>
+    /// The endpoint targeted by the completing operation.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Endpoint {
+      get { return endpoint_; }
+      set {
+        endpoint_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "service" field.</summary>
+    public const int ServiceFieldNumber = 2;
+    private string service_ = "";
+    /// <summary>
+    /// The service targeted by the completing operation.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Service {
+      get { return service_; }
+      set {
+        service_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "operation" field.</summary>
+    public const int OperationFieldNumber = 3;
+    private string operation_ = "";
+    /// <summary>
+    /// The operation name within the service.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Operation {
+      get { return operation_; }
+      set {
+        operation_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "operation_id" field.</summary>
+    public const int OperationIdFieldNumber = 4;
+    private string operationId_ = "";
+    /// <summary>
+    /// The execution ID of the completing standalone Nexus operation.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OperationId {
+      get { return operationId_; }
+      set {
+        operationId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as NexusCompletionSource);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(NexusCompletionSource other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Endpoint != other.Endpoint) return false;
+      if (Service != other.Service) return false;
+      if (Operation != other.Operation) return false;
+      if (OperationId != other.OperationId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Endpoint.Length != 0) hash ^= Endpoint.GetHashCode();
+      if (Service.Length != 0) hash ^= Service.GetHashCode();
+      if (Operation.Length != 0) hash ^= Operation.GetHashCode();
+      if (OperationId.Length != 0) hash ^= OperationId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Endpoint.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Endpoint);
+      }
+      if (Service.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Service);
+      }
+      if (Operation.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Operation);
+      }
+      if (OperationId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(OperationId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Endpoint.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Endpoint);
+      }
+      if (Service.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Service);
+      }
+      if (Operation.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Operation);
+      }
+      if (OperationId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(OperationId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Endpoint.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Endpoint);
+      }
+      if (Service.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Service);
+      }
+      if (Operation.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Operation);
+      }
+      if (OperationId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OperationId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(NexusCompletionSource other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Endpoint.Length != 0) {
+        Endpoint = other.Endpoint;
+      }
+      if (other.Service.Length != 0) {
+        Service = other.Service;
+      }
+      if (other.Operation.Length != 0) {
+        Operation = other.Operation;
+      }
+      if (other.OperationId.Length != 0) {
+        OperationId = other.OperationId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Endpoint = input.ReadString();
+            break;
+          }
+          case 18: {
+            Service = input.ReadString();
+            break;
+          }
+          case 26: {
+            Operation = input.ReadString();
+            break;
+          }
+          case 34: {
+            OperationId = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Endpoint = input.ReadString();
+            break;
+          }
+          case 18: {
+            Service = input.ReadString();
+            break;
+          }
+          case 26: {
+            Operation = input.ReadString();
+            break;
+          }
+          case 34: {
+            OperationId = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// CompletionSource identifies the execution that produced the result.
+  /// </summary>
+  public sealed partial class CompletionSource : pb::IMessage<CompletionSource>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<CompletionSource> _parser = new pb::MessageParser<CompletionSource>(() => new CompletionSource());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<CompletionSource> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CompletionSource() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CompletionSource(CompletionSource other) : this() {
+      switch (other.KindCase) {
+        case KindOneofCase.Nexus:
+          Nexus = other.Nexus.Clone();
+          break;
+      }
+
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CompletionSource Clone() {
+      return new CompletionSource(this);
+    }
+
+    /// <summary>Field number for the "nexus" field.</summary>
+    public const int NexusFieldNumber = 1;
+    /// <summary>
+    /// A completed standalone Nexus operation.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Api.NotificationService.V1.NexusCompletionSource Nexus {
+      get { return kindCase_ == KindOneofCase.Nexus ? (global::Temporalio.Api.NotificationService.V1.NexusCompletionSource) kind_ : null; }
+      set {
+        kind_ = value;
+        kindCase_ = value == null ? KindOneofCase.None : KindOneofCase.Nexus;
+      }
+    }
+
+    private object kind_;
+    /// <summary>Enum of possible cases for the "kind" oneof.</summary>
+    public enum KindOneofCase {
+      None = 0,
+      Nexus = 1,
+    }
+    private KindOneofCase kindCase_ = KindOneofCase.None;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public KindOneofCase KindCase {
+      get { return kindCase_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearKind() {
+      kindCase_ = KindOneofCase.None;
+      kind_ = null;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as CompletionSource);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(CompletionSource other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Nexus, other.Nexus)) return false;
+      if (KindCase != other.KindCase) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (kindCase_ == KindOneofCase.Nexus) hash ^= Nexus.GetHashCode();
+      hash ^= (int) kindCase_;
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (kindCase_ == KindOneofCase.Nexus) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Nexus);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (kindCase_ == KindOneofCase.Nexus) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Nexus);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (kindCase_ == KindOneofCase.Nexus) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Nexus);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(CompletionSource other) {
+      if (other == null) {
+        return;
+      }
+      switch (other.KindCase) {
+        case KindOneofCase.Nexus:
+          if (Nexus == null) {
+            Nexus = new global::Temporalio.Api.NotificationService.V1.NexusCompletionSource();
+          }
+          Nexus.MergeFrom(other.Nexus);
+          break;
+      }
+
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            global::Temporalio.Api.NotificationService.V1.NexusCompletionSource subBuilder = new global::Temporalio.Api.NotificationService.V1.NexusCompletionSource();
+            if (kindCase_ == KindOneofCase.Nexus) {
+              subBuilder.MergeFrom(Nexus);
+            }
+            input.ReadMessage(subBuilder);
+            Nexus = subBuilder;
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            global::Temporalio.Api.NotificationService.V1.NexusCompletionSource subBuilder = new global::Temporalio.Api.NotificationService.V1.NexusCompletionSource();
+            if (kindCase_ == KindOneofCase.Nexus) {
+              subBuilder.MergeFrom(Nexus);
+            }
+            input.ReadMessage(subBuilder);
+            Nexus = subBuilder;
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   /// <summary>
   /// OnCompleteRequest is the request type to the NotificationService's OnComplete operation,
   /// allowing for defining completion handlers for arbitrary operations.
@@ -72,7 +633,7 @@ namespace Temporalio.Api.NotificationService.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[0]; }
+      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -93,6 +654,7 @@ namespace Temporalio.Api.NotificationService.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public OnCompleteRequest(OnCompleteRequest other) : this() {
       sourceContext_ = other.sourceContext_ != null ? other.sourceContext_.Clone() : null;
+      source_ = other.source_ != null ? other.source_.Clone() : null;
       switch (other.ResultCase) {
         case ResultOneofCase.Success:
           Success = other.Success.Clone();
@@ -156,6 +718,21 @@ namespace Temporalio.Api.NotificationService.V1 {
       }
     }
 
+    /// <summary>Field number for the "source" field.</summary>
+    public const int SourceFieldNumber = 4;
+    private global::Temporalio.Api.NotificationService.V1.CompletionSource source_;
+    /// <summary>
+    /// The completing execution. Absent on legacy notifications.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Api.NotificationService.V1.CompletionSource Source {
+      get { return source_; }
+      set {
+        source_ = value;
+      }
+    }
+
     private object result_;
     /// <summary>Enum of possible cases for the "result" oneof.</summary>
     public enum ResultOneofCase {
@@ -195,6 +772,7 @@ namespace Temporalio.Api.NotificationService.V1 {
       if (!object.Equals(Success, other.Success)) return false;
       if (!object.Equals(Failure, other.Failure)) return false;
       if (!object.Equals(SourceContext, other.SourceContext)) return false;
+      if (!object.Equals(Source, other.Source)) return false;
       if (ResultCase != other.ResultCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -206,6 +784,7 @@ namespace Temporalio.Api.NotificationService.V1 {
       if (resultCase_ == ResultOneofCase.Success) hash ^= Success.GetHashCode();
       if (resultCase_ == ResultOneofCase.Failure) hash ^= Failure.GetHashCode();
       if (sourceContext_ != null) hash ^= SourceContext.GetHashCode();
+      if (source_ != null) hash ^= Source.GetHashCode();
       hash ^= (int) resultCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -237,6 +816,10 @@ namespace Temporalio.Api.NotificationService.V1 {
         output.WriteRawTag(26);
         output.WriteMessage(SourceContext);
       }
+      if (source_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Source);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -259,6 +842,10 @@ namespace Temporalio.Api.NotificationService.V1 {
         output.WriteRawTag(26);
         output.WriteMessage(SourceContext);
       }
+      if (source_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Source);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -278,6 +865,9 @@ namespace Temporalio.Api.NotificationService.V1 {
       if (sourceContext_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceContext);
       }
+      if (source_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Source);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -295,6 +885,12 @@ namespace Temporalio.Api.NotificationService.V1 {
           SourceContext = new global::Temporalio.Api.Common.V1.Payload();
         }
         SourceContext.MergeFrom(other.SourceContext);
+      }
+      if (other.source_ != null) {
+        if (source_ == null) {
+          Source = new global::Temporalio.Api.NotificationService.V1.CompletionSource();
+        }
+        Source.MergeFrom(other.Source);
       }
       switch (other.ResultCase) {
         case ResultOneofCase.Success:
@@ -351,6 +947,13 @@ namespace Temporalio.Api.NotificationService.V1 {
             input.ReadMessage(SourceContext);
             break;
           }
+          case 34: {
+            if (source_ == null) {
+              Source = new global::Temporalio.Api.NotificationService.V1.CompletionSource();
+            }
+            input.ReadMessage(Source);
+            break;
+          }
         }
       }
     #endif
@@ -391,6 +994,13 @@ namespace Temporalio.Api.NotificationService.V1 {
             input.ReadMessage(SourceContext);
             break;
           }
+          case 34: {
+            if (source_ == null) {
+              Source = new global::Temporalio.Api.NotificationService.V1.CompletionSource();
+            }
+            input.ReadMessage(Source);
+            break;
+          }
         }
       }
     }
@@ -415,7 +1025,7 @@ namespace Temporalio.Api.NotificationService.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[1]; }
+      get { return global::Temporalio.Api.NotificationService.V1.RequestResponseReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

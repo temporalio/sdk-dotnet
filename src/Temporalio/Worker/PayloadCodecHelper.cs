@@ -24,6 +24,9 @@ namespace Temporalio.Worker
         internal static Task DecodeAsync(IPayloadCodec codec, Payload payload) =>
             PayloadVisitors.VisitAsync(payload, Options(codec, (c, p) => c.DecodeAsync(p)));
 
+        internal static Task DecodeAsync(IPayloadCodec codec, Api.Failure.V1.Failure failure) =>
+            PayloadVisitors.VisitAsync(failure, PayloadVisitors.Walk, Options(codec, (c, p) => c.DecodeAsync(p)));
+
         // The codec is the walk's context, so a deriver can switch codecs for part of a message. A
         // codec runs one payload at a time (the default limit): it may be stateful and, in a
         // workflow, runs in the single-threaded workflow context.

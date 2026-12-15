@@ -46,6 +46,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             WorkflowId = idRef.WorkflowId,
                             RunId = idRef.RunId ?? string.Empty,
                             ActivityId = idRef.ActivityId,
@@ -64,6 +65,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             TaskToken = ByteString.CopyFrom(tokRef.TaskToken),
                             Details = details,
                         },
@@ -93,6 +95,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             WorkflowId = idRef.WorkflowId,
                             RunId = idRef.RunId ?? string.Empty,
                             ActivityId = idRef.ActivityId,
@@ -107,6 +110,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             TaskToken = ByteString.CopyFrom(tokRef.TaskToken),
                             Result = new() { Payloads_ = { { result } } },
                         },
@@ -145,6 +149,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             WorkflowId = idRef.WorkflowId,
                             RunId = idRef.RunId ?? string.Empty,
                             ActivityId = idRef.ActivityId,
@@ -160,6 +165,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             TaskToken = ByteString.CopyFrom(tokRef.TaskToken),
                             Failure = failure,
                             LastHeartbeatDetails = lastHeartbeatDetails,
@@ -197,6 +203,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             WorkflowId = idRef.WorkflowId,
                             RunId = idRef.RunId ?? string.Empty,
                             ActivityId = idRef.ActivityId,
@@ -211,6 +218,7 @@ namespace Temporalio.Client
                         {
                             Namespace = Client.Options.Namespace,
                             Identity = Client.Connection.Options.Identity,
+                            PropagatedNexusSerializationContext = input.NexusSerializationContext?.ToProto(),
                             TaskToken = ByteString.CopyFrom(tokRef.TaskToken),
                             Details = details,
                         },

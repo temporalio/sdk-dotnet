@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Google.Protobuf;
 using NexusRpc;
 using NexusRpc.Handlers;
 using Temporalio.Api.Common.V1;
+using Temporalio.Api.NotificationService.V1;
 using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Temporalio.Nexus;
+using Temporalio.Nexus.SystemNexus;
 
 namespace Temporalio.Worker
 {
@@ -17,16 +20,23 @@ namespace Temporalio.Worker
     {
         private readonly DataConverter dataConverter;
         private readonly string @namespace;
+        private readonly ICollection<(string Service, string Operation)> completionSourceOperations;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="NexusPayloadSerializer"/> class.
         /// </summary>
         /// <param name="dataConverter">Temporal data converter.</param>
         /// <param name="namespace">Namespace of the worker storing serialized results.</param>
-        public NexusPayloadSerializer(DataConverter dataConverter, string @namespace)
+        /// <param name="completionSourceOperations">Source-aware callback operations.</param>
+        public NexusPayloadSerializer(
+            DataConverter dataConverter,
+            string @namespace,
+            ICollection<(string Service, string Operation)>? completionSourceOperations = null)
         {
             this.dataConverter = dataConverter;
             this.@namespace = @namespace;
+            this.completionSourceOperations =
+                completionSourceOperations ?? Array.Empty<(string Service, string Operation)>();
         }
 
         /// <inheritdoc/>
@@ -71,18 +81,48 @@ namespace Temporalio.Worker
                     errorRetryBehavior: HandlerErrorRetryBehavior.Retryable);
             }
 
+            var callbackContext = NexusOperationExecutionContext.AsyncLocalCurrent.Value?.SerializationContext;
+            var notification =
+                UsesCompletionSource(completionSourceOperations, callbackContext) ?
+                    ReadCompletionNotification(payload) : null;
+            var outcomeConverter = notification != null
+                ? dataConverter.WithSerializationContext(CompletionOutcomeContext(notification))
+                : null;
+
             // Decode with payload codec if configured. Codec failures are treated as
             // retryable INTERNAL errors since they are typically transient (e.g. a remote
             // decryption service is temporarily down). Application failures and handler
             // exceptions are passed through untouched so users can control the resulting
             // Nexus error, except non-retryable payload validation failures which report
             // invalid input and therefore become non-retryable BAD_REQUEST errors.
-            if (contextualDataConverter.PayloadCodec != null)
+            if (contextualDataConverter.PayloadCodec != null || outcomeConverter?.PayloadCodec != null)
             {
                 try
                 {
-                    await PayloadCodecHelper.DecodeAsync(
-                        contextualDataConverter.PayloadCodec, payload).ConfigureAwait(false);
+                    if (notification != null)
+                    {
+                        if (outcomeConverter?.PayloadCodec is { } outcomeCodec)
+                        {
+                            if (notification.Success != null)
+                            {
+                                await PayloadCodecHelper.DecodeAsync(outcomeCodec, notification.Success).ConfigureAwait(false);
+                            }
+                            else if (notification.Failure != null)
+                            {
+                                await PayloadCodecHelper.DecodeAsync(outcomeCodec, notification.Failure).ConfigureAwait(false);
+                            }
+                        }
+                        if (notification.SourceContext != null &&
+                            contextualDataConverter.PayloadCodec is { } callbackCodec)
+                        {
+                            await PayloadCodecHelper.DecodeAsync(callbackCodec, notification.SourceContext).ConfigureAwait(false);
+                        }
+                        payload.Data = notification.ToByteString();
+                    }
+                    else if (contextualDataConverter.PayloadCodec is { } codec)
+                    {
+                        await PayloadCodecHelper.DecodeAsync(codec, payload).ConfigureAwait(false);
+                    }
                 }
                 catch (Exception e) when (PayloadValidationError.IsException(e))
                 {
@@ -116,7 +156,22 @@ namespace Temporalio.Worker
                         contextualDataConverter.PayloadConverter,
                         contextualDataConverter.FailureConverter) :
                     contextualDataConverter.PayloadConverter;
-                result = payloadConverter.ToValue(payload, type);
+                if (notification != null && outcomeConverter != null &&
+                    TemporalTransferTypePayloadConverter.GetConverter(type) is { } transfer &&
+                    transfer.TransferType == typeof(OnCompleteRequest))
+                {
+                    using var converterContext = SystemNexusConverterContext.Push(
+                        new CallbackPayloadConverter(
+                            outcomeConverter.PayloadConverter,
+                            contextualDataConverter.PayloadConverter,
+                            notification.SourceContext),
+                        outcomeConverter.FailureConverter);
+                    result = transfer.FromTransferType(notification);
+                }
+                else
+                {
+                    result = payloadConverter.ToValue(payload, type);
+                }
             }
             catch (Exception e) when (PayloadValidationError.IsException(e))
             {
@@ -146,6 +201,57 @@ namespace Temporalio.Worker
             return result;
         }
 
+        /// <summary>Checks whether this callback operation opts in to source-aware decoding.</summary>
+        /// <param name="operations">The operations that opt in.</param>
+        /// <param name="context">The receiving operation context.</param>
+        /// <returns>Whether the callback uses the original context for its outcome.</returns>
+        internal static bool UsesCompletionSource(
+            ICollection<(string Service, string Operation)> operations,
+            ISerializationContext.Nexus? context) =>
+            context is { Endpoint: "" } && operations.Contains((context.Service, context.Operation));
+
+        /// <summary>Reads a completion notification from a System Nexus envelope.</summary>
+        /// <param name="payload">The Nexus task input.</param>
+        /// <returns>The notification, if this envelope carries one.</returns>
+        internal static OnCompleteRequest? ReadCompletionNotification(Payload? payload)
+        {
+            if (payload == null || !SystemNexusPayloads.IsSystemPayload(payload) ||
+                !payload.Metadata.TryGetValue("messageType", out var messageType) ||
+                messageType.ToStringUtf8() != OnCompleteRequest.Descriptor.FullName)
+            {
+                return null;
+            }
+            try
+            {
+                return OnCompleteRequest.Parser.ParseFrom(payload.Data);
+            }
+            catch (InvalidProtocolBufferException err)
+            {
+                throw new HandlerException(
+                    HandlerErrorType.BadRequest,
+                    "Invalid Nexus completion notification",
+                    err,
+                    HandlerErrorRetryBehavior.NonRetryable);
+            }
+        }
+
+        /// <summary>Gets the context of the operation whose outcome was delivered.</summary>
+        /// <param name="notification">The completion notification.</param>
+        /// <returns>The original Nexus operation's context.</returns>
+        internal static ISerializationContext.Nexus CompletionOutcomeContext(OnCompleteRequest notification)
+        {
+            var source = notification.Source?.Nexus;
+            if (source == null || source.Endpoint.Length == 0 ||
+                source.Service.Length == 0 || source.Operation.Length == 0)
+            {
+                throw new HandlerException(
+                    HandlerErrorType.BadRequest,
+                    "Worker callback requires the original Nexus endpoint, service and operation",
+                    errorRetryBehavior: HandlerErrorRetryBehavior.NonRetryable);
+            }
+            return new(source.Endpoint, source.Service, source.Operation);
+        }
+
         /// <summary>
         /// Creates a data converter scoped to the operation currently being handled.
         /// </summary>
@@ -158,5 +264,14 @@ namespace Temporalio.Worker
         private DataConverter CreateContextualDataConverter() =>
             Temporalio.Nexus.NexusOperationExecutionContext.AsyncLocalCurrent.Value is { } ctx ?
                 dataConverter.WithSerializationContext(ctx.SerializationContext) : dataConverter;
+
+        private sealed record CallbackPayloadConverter(
+            IPayloadConverter Outcome, IPayloadConverter Callback, Payload? Tracking) : IPayloadConverter
+        {
+            public Payload ToPayload(object? value) => Outcome.ToPayload(value);
+
+            public object? ToValue(Payload payload, Type type) =>
+                (ReferenceEquals(payload, Tracking) ? Callback : Outcome).ToValue(payload, type);
+        }
     }
 }
