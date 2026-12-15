@@ -333,9 +333,6 @@ jobs:
       dotnet-repo-path: ${{github.event.pull_request.head.repo.full_name}}
       version: ${{github.event.pull_request.head.ref}}
       version-is-repo-ref: true
-      # Remove after temporalio/features#958 merges (its branch is deleted on merge, which breaks
-      # this checkout). Its constructor calls require this SDK change.
-      features-repo-ref: fix-dotnet-system-nexus-options
 
   # The single required status check for merging: a PR can merge only if every job in
   # `needs` passed.

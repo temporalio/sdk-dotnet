@@ -16,7 +16,7 @@ public class ExternalStorageOperationsTests
     [Fact]
     public async Task RetrieveAsync_NoStorage_RejectsMarkedReferenceWithoutDecoding()
     {
-        var runner = ExternalStorageRunner.Create(null, @namespace: null);
+        var runner = ExternalStorageRunner.Create(null, @namespace: null, payloadCache: null);
         var marked = new Payload { Data = ByteString.CopyFromUtf8("encoded") };
         ExternalStorageReferences.Mark(marked);
         var codec = new RecordingPayloadCodec();
@@ -34,13 +34,9 @@ public class ExternalStorageOperationsTests
     }
 
     [Fact]
-    public async Task StoreAsync_EncodeReferences_EncodesAndMarksThenRetrieveDecodes()
+    public async Task StoreAsync_ByDefault_EncodesAndMarksThenRetrieveDecodes()
     {
-        var runner = Runner(new ExternalStorage(new MapDriver())
-        {
-            PayloadSizeThreshold = 1,
-            EncodeReferences = true,
-        });
+        var runner = Runner(new ExternalStorage(new MapDriver()) { PayloadSizeThreshold = 1 });
         var codec = new Base64PayloadCodec();
         var original = Sized(100);
 
@@ -57,7 +53,11 @@ public class ExternalStorageOperationsTests
     [Fact]
     public async Task StoreAsync_EncodeReferencesOff_LeavesReferencesPlain()
     {
-        var runner = Runner(new ExternalStorage(new MapDriver()) { PayloadSizeThreshold = 1 });
+        var runner = Runner(new ExternalStorage(new MapDriver())
+        {
+            PayloadSizeThreshold = 1,
+            EncodeReferences = false,
+        });
         var message = new Payloads { Payloads_ = { Sized(100) } };
 
         await ExternalStorageOperations.StoreAsync(
@@ -81,7 +81,8 @@ public class ExternalStorageOperationsTests
             storage,
             null,
             UnboundedStorageDriverLimiter<Payload>.Instance,
-            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance);
+            UnboundedStorageDriverLimiter<StorageDriverClaim>.Instance,
+            payloadCache: null);
 
     private static Payload Sized(int bytes) =>
         new() { Data = ByteString.CopyFrom(Enumerable.Repeat((byte)'x', bytes).ToArray()) };

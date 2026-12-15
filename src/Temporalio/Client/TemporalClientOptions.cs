@@ -49,6 +49,20 @@ namespace Temporalio.Client
         public IReadOnlyCollection<ITemporalClientPlugin>? Plugins { get; set; }
 
         /// <summary>
+        /// Gets or sets the payload cache. Default is null, which means payloads are not cached.
+        /// External Storage is currently the only user of the cache.
+        /// </summary>
+        /// <remarks>
+        /// Calls made through the client record cache metrics tagged with the namespace. Workers
+        /// created with the client use this cache and record cache metrics for their own tasks,
+        /// tagged with the namespace and task queue.
+        /// </remarks>
+        /// <remarks>
+        /// WARNING: This API is experimental and may change in the future.
+        /// </remarks>
+        public Converters.IPayloadCache? PayloadCache { get; set; }
+
+        /// <summary>
         /// Create a shallow copy of these options.
         /// </summary>
         /// <returns>A shallow copy of these options.</returns>

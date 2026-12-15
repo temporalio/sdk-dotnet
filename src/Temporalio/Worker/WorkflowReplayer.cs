@@ -219,7 +219,8 @@ namespace Temporalio.Worker
                             Namespace: options.Namespace,
                             TaskQueue: options.TaskQueue,
                             Workflows: options.Workflows,
-                            DataConverter: TemporalTransferTypePayloadConverter.Wrap(options.DataConverter),
+                            DataConverter: TemporalTransferTypePayloadConverter.Wrap(
+                                options.DataConverter).WithPayloadCache(null),
                             Interceptors: options.Interceptors ?? Array.Empty<IWorkerInterceptor>(),
                             LoggerFactory: options.LoggerFactory,
                             WorkflowInstanceFactory: options.WorkflowInstanceFactory,

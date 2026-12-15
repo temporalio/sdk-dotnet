@@ -574,7 +574,7 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         };
 
         await WorkflowWorker.StoreCompletionPayloadsAsync(
-            ExternalStorageRunner.Create(storage, "ns"),
+            ExternalStorageRunner.Create(storage, "ns", payloadCache: null),
             comp,
             currentWorkflow,
             parent: null,

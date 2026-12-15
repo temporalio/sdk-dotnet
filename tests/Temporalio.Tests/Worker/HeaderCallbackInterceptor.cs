@@ -60,6 +60,15 @@ public class HeaderCallbackInterceptor : IClientInterceptor, IWorkerInterceptor
             return base.StartWorkflowUpdateAsync<TResult>(input);
         }
 
+        public override Task<WorkflowUpdateHandle<TUpdateResult>> StartUpdateWithStartWorkflowAsync<TUpdateResult>(
+            StartUpdateWithStartWorkflowInput input)
+        {
+            input.Options.StartWorkflowOperation!.Headers =
+                root.OnOutbound?.Invoke("Client:UpdateWithStart:StartWorkflow");
+            input = input with { Headers = root.OnOutbound?.Invoke("Client:UpdateWithStart:Update") };
+            return base.StartUpdateWithStartWorkflowAsync<TUpdateResult>(input);
+        }
+
         public override Task<ActivityHandle<TResult>> StartActivityAsync<TResult>(
             StartActivityInput input)
         {

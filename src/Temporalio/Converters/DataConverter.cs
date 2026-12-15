@@ -20,12 +20,27 @@ namespace Temporalio.Converters
 
         /// <summary>
         /// Gets the external storage configuration. When set, payloads at or above its size threshold
-        /// are offloaded to a storage driver and replaced on the wire by a reference.
+        /// are offloaded to a storage driver and replaced on the wire by a reference. The reference
+        /// is encoded with <see cref="PayloadCodec" />, like any other payload.
         /// </summary>
         /// <remarks>
         /// WARNING: This API is experimental and may change in the future.
         /// </remarks>
         public ExternalStorage? ExternalStorage { get; init; }
+
+        /// <summary>
+        /// Gets the payload cache and the namespace its keys are built for, or null to not cache.
+        /// External Storage is currently the only user of the cache.
+        /// </summary>
+        internal NamespacedPayloadCache? PayloadCache { get; init; }
+
+        /// <summary>
+        /// Get this converter with the given payload cache.
+        /// </summary>
+        /// <param name="cache">Payload cache, or null to not cache.</param>
+        /// <returns>This converter if it already has the cache, otherwise a copy with it.</returns>
+        internal DataConverter WithPayloadCache(NamespacedPayloadCache? cache) =>
+            ReferenceEquals(PayloadCache, cache) ? this : this with { PayloadCache = cache };
 
         /// <inheritdoc/>
         public virtual DataConverter WithSerializationContext(ISerializationContext context)

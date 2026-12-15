@@ -1,1 +1,0 @@
-**Experimental**: An exception thrown by an `ExternalStorage` driver selector is now wrapped as an external storage failure, so the task reports the `EXTERNAL_STORAGE_FAILURE` cause and is counted with `failure_reason="ExternalStorageError"`.

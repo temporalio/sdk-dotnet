@@ -15,6 +15,38 @@ public class ScheduleActionStartWorkflowTests
             new object[] { new VersioningOverride.OneTime(new("deployment", "build")) },
         };
 
+    [Fact]
+    public async Task ToProtoAsync_StartDelay_Throws()
+    {
+        var action = ScheduleActionStartWorkflow.Create(
+            "SomeWorkflow",
+            Array.Empty<object?>(),
+            new(id: "workflow", taskQueue: "queue")
+            {
+                StartDelay = TimeSpan.FromMinutes(1),
+            });
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(
+            () => action.ToProtoAsync("default", DataConverter.Default));
+        Assert.Contains("Start delay", exception.Message);
+    }
+
+    [Fact]
+    public async Task ToProtoAsync_RequestEagerStart_Throws()
+    {
+        var action = ScheduleActionStartWorkflow.Create(
+            "SomeWorkflow",
+            Array.Empty<object?>(),
+            new(id: "workflow", taskQueue: "queue")
+            {
+                RequestEagerStart = true,
+            });
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(
+            () => action.ToProtoAsync("default", DataConverter.Default));
+        Assert.Contains("Eager start", exception.Message);
+    }
+
     [Theory]
     [MemberData(nameof(VersioningOverrides))]
     public async Task VersioningOverride_RoundTripsAcrossScheduleUpdate(

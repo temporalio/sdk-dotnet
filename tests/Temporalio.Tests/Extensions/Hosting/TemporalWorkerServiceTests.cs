@@ -281,27 +281,24 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.RequiresLocalServer,
-        "Starts a second local server to verify worker client replacement.")]
     public async Task TemporalWorkerService_WorkerClientReplacement_UsesNewClient()
     {
-        // We are going to start a second ephemeral server and then replace the client. So we will
-        // start a no-cache ticking workflow with the current client and confirm it has accomplished
-        // at least one task. Then we will start another on the other client, and confirm it gets
-        // started too. Then we will terminate both. We have to use a ticking workflow with only one
-        // poller to force a quick re-poll to recognize our client change quickly (as opposed to
-        // just waiting the minute for poll timeout).
-        await using var otherEnv = await Temporalio.Testing.WorkflowEnvironment.StartLocalAsync();
-
-        // Start both workflows on different servers
+        // Client replacement exists to refresh a connection's credentials, such as rotated mTLS
+        // certificates, against the same server. So the new client connects to the same server and
+        // is told apart by its identity, which the worker reports on each task it completes. We have
+        // to use a no-cache ticking workflow with only one poller to force a quick re-poll to
+        // recognize our client change quickly (as opposed to just waiting the minute for poll
+        // timeout).
         var taskQueue = $"tq-{Guid.NewGuid()}";
-        var handle1 = await Client.StartWorkflowAsync(
+        var handle = await Client.StartWorkflowAsync(
             (TickingWorkflow wf) => wf.RunAsync(),
             new(id: $"workflow-{Guid.NewGuid()}", taskQueue));
-        var handle2 = await otherEnv.Client.StartWorkflowAsync(
-            (TickingWorkflow wf) => wf.RunAsync(),
-            new(id: $"workflow-{Guid.NewGuid()}", taskQueue));
+
+        var newConnectionOptions = (TemporalConnectionOptions)Client.Connection.Options.Clone();
+        newConnectionOptions.Identity = $"replacement-{Guid.NewGuid()}";
+        var newClient = new TemporalClient(
+            await TemporalConnection.ConnectAsync(newConnectionOptions),
+            (TemporalClientOptions)Client.Options.Clone());
 
         var bld = Host.CreateApplicationBuilder();
 
@@ -329,23 +326,19 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
         await host.StartAsync(tokenSource.Token);
         try
         {
-            // Confirm the first ticking workflow has completed a task but not the second workflow
-            await AssertMore.HasEventEventuallyAsync(handle1, e => e.WorkflowTaskCompletedEventAttributes != null);
-            await foreach (var evt in handle2.FetchHistoryEventsAsync())
-            {
-                Assert.Null(evt.WorkflowTaskCompletedEventAttributes);
-            }
+            // Confirm the workflow has completed a task with the original client
+            await AssertMore.HasEventEventuallyAsync(handle, e => e.WorkflowTaskCompletedEventAttributes != null);
 
             // Now replace the client, which should be used fairly quickly because we should have
             // timer-done poll completions every 100ms
-            workerClientUpdater.UpdateClient(otherEnv.Client);
+            workerClientUpdater.UpdateClient(newClient);
 
-            // Now confirm the other workflow has started
-            await AssertMore.HasEventEventuallyAsync(handle2, e => e.WorkflowTaskCompletedEventAttributes != null);
+            // Now confirm a later task was completed with the new client
+            await AssertMore.HasEventEventuallyAsync(
+                handle,
+                e => e.WorkflowTaskCompletedEventAttributes?.Identity == newConnectionOptions.Identity);
 
-            // Terminate both
-            await handle1.TerminateAsync();
-            await handle2.TerminateAsync();
+            await handle.TerminateAsync();
         }
         finally
         {
