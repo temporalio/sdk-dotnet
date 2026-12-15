@@ -3455,9 +3455,41 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
                 Count(evt => evt.WorkflowExecutionSignaledEventAttributes != null));
         foreach (var exc in new[] { secondSignalExc, signalWithStartExc })
         {
-            Assert.Equal(HandlerErrorType.BadRequest, Assert.IsType<HandlerException>(exc).ErrorType);
+            Assert.Equal(HandlerErrorType.Internal, Assert.IsType<HandlerException>(exc).ErrorType);
             Assert.Contains("only one signal can be sent per Nexus Operation invocation", exc.Message);
         }
+    }
+
+    [Fact]
+    public async Task ExecuteNexusOperationAsync_GenericHandlerSecondAsyncStart_Rejected()
+    {
+        Exception? secondStartExc = null;
+        var workerOptions = new TemporalWorkerOptions($"tq-{Guid.NewGuid()}").
+            AddNexusService(new TemporalOperationStringService(
+                async (client, input) =>
+                {
+                    var result = await client.StartWorkflowAsync(
+                        (SimpleWorkflow wf) => wf.RunAsync(input),
+                        new() { Id = $"wf-{Guid.NewGuid()}" });
+                    secondStartExc = await Record.ExceptionAsync(() =>
+                        client.StartWorkflowAsync(
+                            (SimpleWorkflow wf) => wf.RunAsync(input),
+                            new() { Id = $"wf-{Guid.NewGuid()}" }));
+                    return result;
+                })).
+            AddWorkflow<SimpleWorkflow>();
+        var endpoint = await CreateNexusEndpointAsync(workerOptions.TaskQueue!);
+
+        await RunInWorkflowAsync(workerOptions, async () =>
+        {
+            var result = await Workflow.CreateNexusWorkflowClient<IStringService>(endpoint).
+                ExecuteNexusOperationAsync(svc => svc.DoSomething("some-name"));
+            Assert.Equal("Hello from workflow, some-name", result);
+        });
+
+        var exc = Assert.IsType<HandlerException>(secondStartExc);
+        Assert.Equal(HandlerErrorType.Internal, exc.ErrorType);
+        Assert.Contains("only one async operation can be started per operation invocation", exc.Message);
     }
 
     // Replaces rather than clones the options, which would drop the internal request ID if the
