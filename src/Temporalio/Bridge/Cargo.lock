@@ -4087,6 +4087,7 @@ dependencies = [
  "temporalio-common",
  "temporalio-macros",
  "temporalio-sdk",
+ "temporalio-streams",
  "temporalio-workflow",
  "thiserror 2.0.20",
  "tokio",
@@ -4129,6 +4130,20 @@ dependencies = [
  "tracing",
  "url",
  "xz2",
+]
+
+[[package]]
+name = "temporalio-streams"
+version = "0.1.0"
+dependencies = [
+ "enum-iterator",
+ "futures-util",
+ "parking_lot",
+ "prost",
+ "prost-wkt-types",
+ "temporalio-common",
+ "thiserror 2.0.20",
+ "tokio",
 ]
 
 [[package]]

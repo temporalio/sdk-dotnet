@@ -1,0 +1,2 @@
+Core: The internal worker-command worker hides worker, poller, and Nexus task metrics by default. Set `TEMPORAL_ENABLE_WORKER_COMMAND_METRICS=true` at startup to export them with the full control queue as the `task_queue` label. Command poll and reply RPC metrics use `worker_commands=true` instead of the control queue label.
+Core: A panic inside Core during an asynchronous bridge call, such as polling, completing a task, finalizing worker shutdown, or an RPC call, now fails that call with the panic message instead of leaving it waiting forever.

@@ -172,16 +172,17 @@ namespace Temporalio.Bridge.Api.WorkflowActivation {
             "SAASMgoGZmFpbGVkGAQgASgLMiAudGVtcG9yYWwuYXBpLmZhaWx1cmUudjEu",
             "RmFpbHVyZUgAQggKBnN0YXR1cyJZChVSZXNvbHZlTmV4dXNPcGVyYXRpb24S",
             "CwoDc2VxGAEgASgNEjMKBnJlc3VsdBgCIAEoCzIjLmNvcmVzZGsubmV4dXMu",
-            "TmV4dXNPcGVyYXRpb25SZXN1bHQi4AIKD1JlbW92ZUZyb21DYWNoZRIPCgdt",
+            "TmV4dXNPcGVyYXRpb25SZXN1bHQi9QIKD1JlbW92ZUZyb21DYWNoZRIPCgdt",
             "ZXNzYWdlGAEgASgJEksKBnJlYXNvbhgCIAEoDjI7LmNvcmVzZGsud29ya2Zs",
             "b3dfYWN0aXZhdGlvbi5SZW1vdmVGcm9tQ2FjaGUuRXZpY3Rpb25SZWFzb24i",
-            "7gEKDkV2aWN0aW9uUmVhc29uEg8KC1VOU1BFQ0lGSUVEEAASDgoKQ0FDSEVf",
+            "gwIKDkV2aWN0aW9uUmVhc29uEg8KC1VOU1BFQ0lGSUVEEAASDgoKQ0FDSEVf",
             "RlVMTBABEg4KCkNBQ0hFX01JU1MQAhISCg5OT05ERVRFUk1JTklTTRADEg0K",
             "CUxBTkdfRkFJTBAEEhIKDkxBTkdfUkVRVUVTVEVEEAUSEgoOVEFTS19OT1Rf",
             "Rk9VTkQQBhIVChFVTkhBTkRMRURfQ09NTUFORBAHEgkKBUZBVEFMEAgSHwob",
             "UEFHSU5BVElPTl9PUl9ISVNUT1JZX0ZFVENIEAkSHQoZV09SS0ZMT1dfRVhF",
-            "Q1VUSU9OX0VORElORxAKQjjqAjVUZW1wb3JhbGlvOjpJbnRlcm5hbDo6QnJp",
-            "ZGdlOjpBcGk6OldvcmtmbG93QWN0aXZhdGlvbmIGcHJvdG8z"));
+            "Q1VUSU9OX0VORElORxAKEhMKD1dPUktFUl9TSFVURE9XThALQjjqAjVUZW1w",
+            "b3JhbGlvOjpJbnRlcm5hbDo6QnJpZGdlOjpBcGk6OldvcmtmbG93QWN0aXZh",
+            "dGlvbmIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.EmptyReflection.Descriptor, global::Temporalio.Api.Failure.V1.MessageReflection.Descriptor, global::Temporalio.Api.Nexus.V1.MessageReflection.Descriptor, global::Temporalio.Api.Update.V1.MessageReflection.Descriptor, global::Temporalio.Api.Common.V1.MessageReflection.Descriptor, global::Temporalio.Api.Enums.V1.FailedCauseReflection.Descriptor, global::Temporalio.Api.Enums.V1.WorkflowReflection.Descriptor, global::Temporalio.Bridge.Api.ActivityResult.ActivityResultReflection.Descriptor, global::Temporalio.Bridge.Api.ChildWorkflow.ChildWorkflowReflection.Descriptor, global::Temporalio.Bridge.Api.Common.CommonReflection.Descriptor, global::Temporalio.Bridge.Api.Nexus.NexusReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -8259,6 +8260,11 @@ namespace Temporalio.Bridge.Api.WorkflowActivation {
         /// to server successfully.
         /// </summary>
         [pbr::OriginalName("WORKFLOW_EXECUTION_ENDING")] WorkflowExecutionEnding = 10,
+        /// <summary>
+        /// The worker is shutting down. Core sends this reason only if lang enabled
+        /// `evict_cached_workflows_on_shutdown` in the worker config.
+        /// </summary>
+        [pbr::OriginalName("WORKER_SHUTDOWN")] WorkerShutdown = 11,
       }
 
     }
