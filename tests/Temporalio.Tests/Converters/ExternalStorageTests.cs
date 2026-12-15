@@ -163,7 +163,7 @@ public class ExternalStorageTests : TestBase
     [Fact]
     public void StoreContext_NoTarget_IsAllowed()
     {
-        // Nexus operation payloads are stored without an associated execution.
+        // Some payloads, such as a schedule's memo, belong to no execution the SDK can name.
         var context = new StorageDriverStoreContext();
 
         Assert.Null(context.Target);
@@ -182,6 +182,19 @@ public class ExternalStorageTests : TestBase
         Assert.IsType<IStorageDriverTargetInfo.Workflow>(workflow);
         Assert.IsType<IStorageDriverTargetInfo.Activity>(activity);
         Assert.NotEqual<object>(workflow, activity);
+    }
+
+    [Fact]
+    public void NexusTarget_FromSerializationContext_TreatsAnEmptyEndpointAsUnknown()
+    {
+        Assert.Equal(
+            new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation"),
+            IStorageDriverTargetInfo.Nexus.FromSerializationContext(
+                new("endpoint", "service", "operation")));
+        Assert.Equal(
+            new IStorageDriverTargetInfo.Nexus(null, "service", "operation"),
+            IStorageDriverTargetInfo.Nexus.FromSerializationContext(
+                new(string.Empty, "service", "operation")));
     }
 
     [Fact]

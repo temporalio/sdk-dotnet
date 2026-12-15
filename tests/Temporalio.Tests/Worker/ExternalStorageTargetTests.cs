@@ -2,6 +2,8 @@ namespace Temporalio.Tests.Worker;
 
 using System.Collections.Concurrent;
 using Google.Protobuf;
+using NexusRpc;
+using NexusRpc.Handlers;
 using Temporalio.Activities;
 using Temporalio.Api.Common.V1;
 using Temporalio.Api.History.V1;
@@ -9,6 +11,8 @@ using Temporalio.Bridge.Api.WorkflowCommands;
 using Temporalio.Client;
 using Temporalio.Client.Schedules;
 using Temporalio.Converters;
+using Temporalio.Exceptions;
+using Temporalio.Nexus;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
@@ -19,6 +23,12 @@ using Xunit.Abstractions;
 // was given per payload so each site's target kind and fields can be asserted against the spec.
 public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
 {
+    private static readonly IStorageDriverTargetInfo.Workflow CurrentWorkflow =
+        new("ns", "wf", "run", "WorkflowType");
+
+    // Keyed by activity ID, since each test parks its own activity
+    private static readonly ConcurrentDictionary<string, TaskCompletionSource<byte[]>> ParkedNexusActivities = new();
+
     public ExternalStorageTargetTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
@@ -109,6 +119,113 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             throw Workflow.CreateContinueAsNewException(
                 (TargetContinueWorkflow wf) => wf.RunAsync(input));
         }
+    }
+
+    [NexusService]
+    public interface ITargetNexusService
+    {
+        [NexusOperation]
+        string Echo(string input);
+
+        [NexusOperation]
+        string FailOperation(string input);
+
+        [NexusOperation]
+        string FailHandler(string input);
+
+        [NexusOperation]
+        string StartWorkflow(string workflowId);
+
+        [NexusOperation]
+        string StartActivity(TargetNexusActivityInput input);
+
+        [NexusOperation]
+        string UpdateWorkflow(string workflowId);
+    }
+
+    public record TargetNexusActivityInput(string ActivityId, bool Park);
+
+    [NexusServiceHandler(typeof(ITargetNexusService))]
+    public class TargetNexusServiceHandler
+    {
+        [NexusOperationHandler]
+        public IOperationHandler<string, string> Echo() =>
+            OperationHandler.Sync<string, string>((context, input) => $"nexus: {input}");
+
+        // The details give the failure a payload to store.
+        [NexusOperationHandler]
+        public IOperationHandler<string, string> FailOperation() =>
+            OperationHandler.Sync<string, string>(string (context, input) =>
+                throw OperationException.CreateFailed(
+                    "operation failed",
+                    new ApplicationFailureException("cause", details: new object?[] { input })));
+
+        [NexusOperationHandler]
+        public IOperationHandler<string, string> FailHandler() =>
+            OperationHandler.Sync<string, string>(string (context, input) =>
+                throw new HandlerException(
+                    HandlerErrorType.BadRequest,
+                    "handler failed",
+                    new ApplicationFailureException("cause", details: new object?[] { input })));
+
+        [TemporalOperation]
+        public Task<TemporalOperationResult<string>> StartWorkflow(
+            ITemporalNexusClient client, string workflowId) =>
+            client.StartWorkflowAsync(
+                (TargetResultWorkflow wf) => wf.RunAsync("nexus"), new() { Id = workflowId });
+
+        [TemporalOperation]
+        public Task<TemporalOperationResult<string>> StartActivity(
+            ITemporalNexusClient client, TargetNexusActivityInput input) =>
+            client.StartActivityAsync(
+                () => NexusActivity(input.Park),
+                new() { Id = input.ActivityId, StartToCloseTimeout = TimeSpan.FromMinutes(1) });
+
+        [TemporalOperation]
+        public Task<TemporalOperationResult<string>> UpdateWorkflow(
+            ITemporalNexusClient client, string workflowId) =>
+            client.StartWorkflowUpdateAsync(
+                workflowId,
+                (TargetUpdateWorkflow wf) => wf.UpdateAsync(),
+                new($"{workflowId}-update", WorkflowUpdateStage.Accepted));
+    }
+
+    [Workflow]
+    public class TargetNexusCallerWorkflow
+    {
+        [WorkflowRun]
+        public async Task<string> RunAsync(string endpoint) =>
+            await Workflow.CreateNexusWorkflowClient<ITargetNexusService>(endpoint)
+                .ExecuteNexusOperationAsync(svc => svc.Echo("hi"), new() { Summary = "summary" });
+    }
+
+    [Workflow]
+    public class TargetUpdateWorkflow
+    {
+        private bool finished;
+
+        [WorkflowRun]
+        public Task RunAsync() => Workflow.WaitConditionAsync(() => finished);
+
+        [WorkflowSignal]
+        public async Task FinishAsync() => finished = true;
+
+        [WorkflowUpdate]
+        public async Task<string> UpdateAsync() => "updated";
+    }
+
+    [Activity]
+    public static async Task<string> NexusActivity(bool park)
+    {
+        if (park)
+        {
+            var info = ActivityExecutionContext.Current.Info;
+            ParkedNexusActivities.GetOrAdd(
+                info.ActivityId,
+                _ => new(TaskCreationOptions.RunContinuationsAsynchronously)).SetResult(info.TaskToken);
+            throw new CompleteAsyncException();
+        }
+        return "nexus activity";
     }
 
     [Fact]
@@ -473,12 +590,189 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         }
     }
 
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.NeedsCloudAdaptation,
+        "Requires Cloud Nexus endpoint setup and cleanup.")]
+    public async Task WorkflowNexusOperation_TargetsTheOperationButNotItsSummary()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, taskQueue) =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (TargetNexusCallerWorkflow wf) => wf.RunAsync(endpoint),
+                new($"workflow-{Guid.NewGuid()}", taskQueue));
+            Assert.Equal("nexus: hi", await handle.GetResultAsync());
+
+            var operation = new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "Echo");
+            var scheduled = await FirstEventAsync(
+                handle, e => e.NexusOperationScheduledEventAttributes != null);
+            Assert.Equal(operation, driver.TargetFor(scheduled.NexusOperationScheduledEventAttributes.Input));
+            Assert.Equal(
+                new IStorageDriverTargetInfo.Workflow(
+                    client.Options.Namespace, handle.Id, handle.ResultRunId, "TargetNexusCallerWorkflow"),
+                driver.TargetFor(scheduled.UserMetadata.Summary));
+            var completed = await FirstEventAsync(
+                handle, e => e.NexusOperationCompletedEventAttributes != null);
+            Assert.Equal(operation, driver.TargetFor(completed.NexusOperationCompletedEventAttributes.Result));
+        });
+    }
+
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations enabled.")]
+    public async Task NexusClientOperation_TargetsTheOperation()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, _) =>
+        {
+            var options = OperationOptions();
+            options.Summary = "summary";
+            Assert.Equal(
+                "nexus: hi",
+                await client.CreateNexusClient<ITargetNexusService>(endpoint).ExecuteNexusOperationAsync(
+                    svc => svc.Echo("hi"), options));
+
+            // The input and summary the client stores, and the result the handler stores
+            var operation = new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "Echo");
+            Assert.Equal(new[] { operation, operation, operation }, driver.RecordedTargets);
+        });
+    }
+
+    [Theory]
+    [InlineData(nameof(ITargetNexusService.FailOperation))]
+    [InlineData(nameof(ITargetNexusService.FailHandler))]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations enabled.")]
+    public async Task NexusHandlerFailure_TargetsTheOperation(string operationName)
+    {
+        await RunNexusAsync(async (client, driver, endpoint, _) =>
+        {
+            var nexusClient = client.CreateNexusClient<ITargetNexusService>(endpoint);
+            await Assert.ThrowsAsync<NexusOperationFailedException>(() =>
+                operationName == nameof(ITargetNexusService.FailOperation) ?
+                    nexusClient.ExecuteNexusOperationAsync(svc => svc.FailOperation("detail"), OperationOptions()) :
+                    nexusClient.ExecuteNexusOperationAsync(svc => svc.FailHandler("detail"), OperationOptions()));
+
+            // The input the client stores, and the failure detail the handler stores
+            var operation = new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", operationName);
+            Assert.Equal(new[] { operation, operation }, driver.RecordedTargets);
+        });
+    }
+
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations enabled.")]
+    public async Task NexusStartedWorkflowResult_TargetsTheOperation()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, _) =>
+        {
+            var workflowId = $"workflow-{Guid.NewGuid()}";
+            Assert.Equal(
+                "result: nexus",
+                await client.CreateNexusClient<ITargetNexusService>(endpoint).ExecuteNexusOperationAsync(
+                    svc => svc.StartWorkflow(workflowId), OperationOptions()));
+
+            var handle = client.GetWorkflowHandle(workflowId);
+            var completed = await FirstEventAsync(
+                handle, e => e.WorkflowExecutionCompletedEventAttributes != null);
+            Assert.Equal(
+                new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "StartWorkflow"),
+                driver.TargetFor(completed.WorkflowExecutionCompletedEventAttributes.Result));
+        });
+    }
+
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations and Activities enabled.")]
+    public async Task NexusStartedActivityResult_TargetsTheOperation()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, _) =>
+        {
+            var activityId = $"act-{Guid.NewGuid()}";
+            Assert.Equal(
+                "nexus activity",
+                await client.CreateNexusClient<ITargetNexusService>(endpoint).ExecuteNexusOperationAsync(
+                    svc => svc.StartActivity(new(activityId, Park: false)), OperationOptions()));
+
+            var described = await client.Connection.WorkflowService.DescribeActivityExecutionAsync(new()
+            {
+                Namespace = client.Options.Namespace,
+                ActivityId = activityId,
+                IncludeOutcome = true,
+            });
+            Assert.Equal(
+                new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "StartActivity"),
+                driver.TargetFor(described.Outcome.Result));
+        });
+    }
+
+    // Completing the activity with the operation's context stores the result for the operation,
+    // even though the default converter ignores the context. Heartbeat details keep their target,
+    // which a task token has none of.
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations and Activities enabled.")]
+    public async Task NexusStartedAsyncActivityCompletion_TargetsTheOperation()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, _) =>
+        {
+            var activityId = $"act-{Guid.NewGuid()}";
+            var operation = await client.CreateNexusClient<ITargetNexusService>(endpoint).StartNexusOperationAsync(
+                svc => svc.StartActivity(new(activityId, Park: true)), OperationOptions());
+            var taskToken = await ParkedNexusActivities.GetOrAdd(
+                activityId,
+                _ => new(TaskCreationOptions.RunContinuationsAsynchronously)).Task.WaitAsync(TimeSpan.FromSeconds(30));
+            var asyncHandle = client.GetAsyncActivityHandle(taskToken).WithSerializationContext(
+                new ISerializationContext.Nexus(endpoint, "TargetNexusService", "StartActivity"));
+
+            var before = driver.RecordedTargets.Length;
+            await asyncHandle.HeartbeatAsync(new() { Details = new[] { "beat" } });
+            Assert.Null(Assert.Single(driver.RecordedTargets.Skip(before)));
+
+            before = driver.RecordedTargets.Length;
+            await asyncHandle.CompleteAsync("async value");
+            Assert.Equal(
+                new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "StartActivity"),
+                Assert.Single(driver.RecordedTargets.Skip(before)));
+            Assert.Equal("async value", await operation.GetResultAsync());
+        });
+    }
+
+    [Fact]
+    [CloudTestExclusion(
+        CloudTestExclusionReason.RequiresCloudProvisioning,
+        "Requires a Cloud namespace with Standalone Nexus Operations enabled.")]
+    public async Task NexusSentUpdateOutcome_TargetsTheOperation()
+    {
+        await RunNexusAsync(async (client, driver, endpoint, taskQueue) =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (TargetUpdateWorkflow wf) => wf.RunAsync(), new($"workflow-{Guid.NewGuid()}", taskQueue));
+            Assert.Equal(
+                "updated",
+                await client.CreateNexusClient<ITargetNexusService>(endpoint).ExecuteNexusOperationAsync(
+                    svc => svc.UpdateWorkflow(handle.Id), OperationOptions()));
+            await handle.SignalAsync(wf => wf.FinishAsync());
+            await handle.GetResultAsync();
+
+            var completed = await FirstEventAsync(
+                handle, e => e.WorkflowExecutionUpdateCompletedEventAttributes != null);
+            Assert.Equal(
+                new IStorageDriverTargetInfo.Nexus(endpoint, "TargetNexusService", "UpdateWorkflow"),
+                driver.TargetFor(completed.WorkflowExecutionUpdateCompletedEventAttributes.Outcome.Success));
+        });
+    }
+
     // The command-to-target switch lists every command variant and throws on an unclassified one.
     // The compiler cannot enforce that over the generated oneof, so this exercises every variant to
     // catch a newly added command that nobody classified, rather than waiting for it to throw in a
     // running worker.
     [Fact]
-    public void StorageTargetForCommand_ClassifiesEveryCommandVariant()
+    public void StorageTargetsForCommand_ClassifiesEveryCommandVariant()
     {
         var currentWorkflow = new IStorageDriverTargetInfo.Workflow("ns", "wf", "run", "WorkflowType");
         var parent = new WorkflowInfo.ParentInfo("parent-ns", "parent-run", "parent-wf");
@@ -493,7 +787,7 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             var command = CommandWithVariant(variant);
             try
             {
-                WorkflowWorker.StorageTargetForCommand(command, currentWorkflow, parent);
+                WorkflowWorker.StorageTargetsForCommand(command, currentWorkflow, parent, instance: null);
             }
             catch (InvalidOperationException e)
             {
@@ -578,6 +872,7 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             comp,
             currentWorkflow,
             parent: null,
+            instance: null,
             codecContext: null,
             new StorageOperationMetricsBuilder()).WaitAsync(TimeSpan.FromSeconds(10));
 
@@ -585,6 +880,259 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             new IStorageDriverTargetInfo.Workflow("child-ns", "child", RunId: null, "ChildType"),
             driver.Targets["child"]);
         Assert.Equal(currentWorkflow, driver.Targets["activity"]);
+    }
+
+    // The derive gives each message directly in a command the target for its user metadata, its
+    // event group markers or its variant. This fails for a field of any other kind until it is
+    // given a target of its own.
+    [Fact]
+    public void WorkflowCommand_HoldsOnlyUserMetadataEventGroupMarkersAndVariants()
+    {
+        var variant = Assert.Single(WorkflowCommand.Descriptor.Oneofs);
+        Assert.All(
+            WorkflowCommand.Descriptor.Fields.InDeclarationOrder(),
+            field => Assert.True(
+                field.FieldNumber == WorkflowCommand.UserMetadataFieldNumber ||
+                field.FieldNumber == WorkflowCommand.EventGroupMarkersFieldNumber ||
+                field.ContainingOneof == variant,
+                $"Workflow command field {field.Name} has no storage target"));
+    }
+
+    // Only a child start's summary goes with its variant, because the server copies it into the
+    // child; every other summary, and every event group marker, stays with the current workflow.
+    [Fact]
+    public async Task StoreCompletionPayloads_KeepsSummariesAndEventGroupMarkersWithTheCurrentWorkflow()
+    {
+        var parent = new WorkflowInfo.ParentInfo("parent-ns", "parent-run", "parent-wf");
+        var targets = await StoreCompletionTargetsAsync(
+            new[]
+            {
+                WithMetadata("child", new()
+                {
+                    StartChildWorkflowExecution = new()
+                    {
+                        Namespace = "ns",
+                        WorkflowId = "child",
+                        WorkflowType = "ChildType",
+                        Input = { DataPayload("child input") },
+                    },
+                }),
+                WithMetadata("signal", new()
+                {
+                    SignalExternalWorkflowExecution = new()
+                    {
+                        WorkflowExecution = new() { Namespace = "ns", WorkflowId = "other" },
+                        Args = { DataPayload("signal args") },
+                    },
+                }),
+                WithMetadata("continue", new()
+                {
+                    ContinueAsNewWorkflowExecution = new() { Arguments = { DataPayload("continue args") } },
+                }),
+                WithMetadata("complete", new()
+                {
+                    CompleteWorkflowExecution = new() { Result = DataPayload("complete result") },
+                }),
+                WithMetadata("nexus", new()
+                {
+                    ScheduleNexusOperation = new()
+                    {
+                        Endpoint = "endpoint",
+                        Service = "service",
+                        Operation = "operation",
+                        Input = DataPayload("nexus input"),
+                    },
+                }),
+                WithMetadata("activity", new()
+                {
+                    ScheduleActivity = new() { Arguments = { DataPayload("activity args") } },
+                }),
+            },
+            parent);
+
+        var child = new IStorageDriverTargetInfo.Workflow("ns", "child", RunId: null, "ChildType");
+        var expected = new Dictionary<string, IStorageDriverTargetInfo?>
+        {
+            ["child summary"] = child,
+            ["child input"] = child,
+            ["signal args"] = new IStorageDriverTargetInfo.Workflow(
+                "ns", "other", RunId: null, WorkflowType: null),
+            ["continue args"] = CurrentWorkflow with { RunId = null, WorkflowType = null },
+            ["complete result"] = new IStorageDriverTargetInfo.Workflow(
+                "parent-ns", "parent-wf", "parent-run", WorkflowType: null),
+            ["nexus input"] = new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation"),
+            ["activity args"] = CurrentWorkflow,
+        };
+        foreach (var name in new[] { "child", "signal", "continue", "complete", "nexus", "activity" })
+        {
+            if (name != "child")
+            {
+                expected[$"{name} summary"] = CurrentWorkflow;
+            }
+            expected[$"{name} event group label"] = CurrentWorkflow;
+        }
+        Assert.Equal(expected, targets);
+    }
+
+    // No registered endpoint stands behind a System Nexus operation, so it stays with the current
+    // workflow.
+    [Fact]
+    public async Task StoreCompletionPayloads_TargetsTheScheduledNexusOperation()
+    {
+        var targets = await StoreCompletionTargetsAsync(new WorkflowCommand[]
+        {
+            new()
+            {
+                ScheduleNexusOperation = new()
+                {
+                    Endpoint = "endpoint",
+                    Service = "service",
+                    Operation = "operation",
+                    Input = DataPayload("endpoint input"),
+                },
+            },
+            new()
+            {
+                ScheduleNexusOperation = new()
+                {
+                    Service = "service",
+                    Operation = "operation",
+                    Input = DataPayload("no endpoint input"),
+                },
+            },
+            new()
+            {
+                ScheduleNexusOperation = new()
+                {
+                    Endpoint = SystemNexusPayloads.TemporalSystemEndpoint,
+                    Service = "WorkflowService",
+                    Operation = "SignalWithStartWorkflowExecution",
+                    Input = DataPayload("system input"),
+                },
+            },
+        });
+
+        Assert.Equal(
+            new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation"),
+            targets["endpoint input"]);
+        Assert.Equal(
+            new IStorageDriverTargetInfo.Nexus(null, "service", "operation"),
+            targets["no endpoint input"]);
+        Assert.Equal(CurrentWorkflow, targets["system input"]);
+    }
+
+    // The parent shows that the Nexus caller still takes the result of a workflow it started.
+    [Fact]
+    public async Task StoreCompletionPayloads_TargetsTheNexusCallerWithANexusStartedWorkflowsResult()
+    {
+        var instance = new NexusContextInstance
+        {
+            NexusSerializationContext = new("endpoint", "service", "operation"),
+        };
+        var targets = await StoreCompletionTargetsAsync(
+            new WorkflowCommand[]
+            {
+                new() { CompleteWorkflowExecution = new() { Result = DataPayload("result") } },
+                new()
+                {
+                    FailWorkflowExecution = new()
+                    {
+                        Failure = new() { EncodedAttributes = DataPayload("failure") },
+                    },
+                },
+                new()
+                {
+                    CancelWorkflowExecution = new()
+                    {
+                        Details = new() { Payloads_ = { DataPayload("cancel details") } },
+                    },
+                },
+            },
+            new WorkflowInfo.ParentInfo("parent-ns", "parent-run", "parent-wf"),
+            instance);
+
+        var nexus = new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation");
+        Assert.Equal(nexus, targets["result"]);
+        Assert.Equal(nexus, targets["failure"]);
+        Assert.Equal(CurrentWorkflow, targets["cancel details"]);
+    }
+
+    [Fact]
+    public async Task StoreCompletionPayloads_TargetsTheNexusCallerWithTheOutcomeOfItsUpdate()
+    {
+        var instance = new NexusContextInstance();
+        instance.UpdateNexusContexts["nexus-completed"] = new("endpoint", "service", "operation");
+        instance.UpdateNexusContexts["nexus-rejected"] = new("endpoint", "service", "operation");
+        var targets = await StoreCompletionTargetsAsync(
+            new WorkflowCommand[]
+            {
+                new()
+                {
+                    UpdateResponse = new()
+                    {
+                        ProtocolInstanceId = "nexus-completed",
+                        Completed = DataPayload("nexus completed"),
+                    },
+                },
+                new()
+                {
+                    UpdateResponse = new()
+                    {
+                        ProtocolInstanceId = "nexus-rejected",
+                        Rejected = new() { EncodedAttributes = DataPayload("nexus rejected") },
+                    },
+                },
+                new()
+                {
+                    UpdateResponse = new()
+                    {
+                        ProtocolInstanceId = "client",
+                        Completed = DataPayload("client completed"),
+                    },
+                },
+            },
+            instance: instance);
+
+        var nexus = new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation");
+        Assert.Equal(nexus, targets["nexus completed"]);
+        Assert.Equal(nexus, targets["nexus rejected"]);
+        Assert.Equal(CurrentWorkflow, targets["client completed"]);
+    }
+
+    private static Payload DataPayload(string data) => new() { Data = ByteString.CopyFromUtf8(data) };
+
+    private static WorkflowCommand WithMetadata(string name, WorkflowCommand command)
+    {
+        command.UserMetadata = new() { Summary = DataPayload($"{name} summary") };
+        command.EventGroupMarkers.Add(new Api.Sdk.V1.EventGroupMarker
+        {
+            Label = new() { Id = name, Label_ = DataPayload($"{name} event group label") },
+        });
+        return command;
+    }
+
+    private static async Task<IDictionary<string, IStorageDriverTargetInfo?>> StoreCompletionTargetsAsync(
+        IEnumerable<WorkflowCommand> commands,
+        WorkflowInfo.ParentInfo? parent = null,
+        IWorkflowCodecHelperInstance? instance = null)
+    {
+        // Every store is released as soon as it starts, so the driver only records.
+        var driver = new HoldUntilConcurrentDriver(1);
+        var comp = new Bridge.Api.WorkflowCompletion.WorkflowActivationCompletion
+        {
+            RunId = "run",
+            Successful = new() { Commands = { commands } },
+        };
+        await WorkflowWorker.StoreCompletionPayloadsAsync(
+            ExternalStorageRunner.Create(
+                new ExternalStorage(driver) { PayloadSizeThreshold = 1 }, "ns", payloadCache: null),
+            comp,
+            CurrentWorkflow,
+            parent,
+            instance,
+            codecContext: null,
+            new StorageOperationMetricsBuilder()).WaitAsync(TimeSpan.FromSeconds(10));
+        return new Dictionary<string, IStorageDriverTargetInfo?>(driver.Targets);
     }
 
     // Builds a command with the given variant selected. The oneof property shares the variant's
@@ -616,6 +1164,9 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         return signal;
     }
 
+    private static NexusOperationOptions OperationOptions() =>
+        new($"op-{Guid.NewGuid()}") { ScheduleToCloseTimeout = TimeSpan.FromMinutes(1) };
+
     private static WorkflowOptions NewOptions(TemporalWorker worker) =>
         new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!);
 
@@ -642,6 +1193,24 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             ExternalStorage = new ExternalStorage(driver) { PayloadSizeThreshold = 1 },
         };
         return (new TemporalClient(Client.Connection, options), driver);
+    }
+
+    private async Task RunNexusAsync(
+        Func<TemporalClient, TargetCapturingDriver, string, string, Task> test)
+    {
+        var (client, driver) = ClientWithCapture();
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        var endpoint = $"nexus-endpoint-{taskQueue}";
+        await Env.TestEnv.CreateNexusEndpointAsync(endpoint, taskQueue);
+        var options = new TemporalWorkerOptions(taskQueue)
+            .AddNexusService(new TargetNexusServiceHandler())
+            .AddWorkflow<TargetNexusCallerWorkflow>()
+            .AddWorkflow<TargetResultWorkflow>()
+            .AddWorkflow<TargetUpdateWorkflow>()
+            .AddActivity(NexusActivity);
+        options.Interceptors ??= new[] { new XunitExceptionInterceptor() };
+        using var worker = new TemporalWorker(client, options);
+        await worker.ExecuteAsync(() => test(client, driver, endpoint, taskQueue));
     }
 
     private async Task ExecuteWorkerAsync<TWorkflow>(
@@ -749,6 +1318,35 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
 
         private IStorageDriverTargetInfo? TargetFor(Api.Sdk.V1.ExternalStorageReference reference) =>
             targets[reference.ClaimData["key"]];
+    }
+
+    // Supplies the Nexus contexts a running workflow knows, which is all that storing reads.
+    private sealed class NexusContextInstance : IWorkflowCodecHelperInstance
+    {
+        public Dictionary<string, ISerializationContext.Nexus> UpdateNexusContexts { get; } = new();
+
+        public WorkflowInfo Info => throw new NotSupportedException();
+
+        public ISerializationContext.Nexus? NexusSerializationContext { get; init; }
+
+        public ISerializationContext.Activity? GetPendingActivitySerializationContext(uint seq) =>
+            throw new NotSupportedException();
+
+        public ISerializationContext.Workflow? GetPendingChildSerializationContext(uint seq) =>
+            throw new NotSupportedException();
+
+        public ISerializationContext.Workflow? GetPendingExternalCancelSerializationContext(uint seq) =>
+            throw new NotSupportedException();
+
+        public ISerializationContext.Workflow? GetPendingExternalSignalSerializationContext(uint seq) =>
+            throw new NotSupportedException();
+
+        public ISerializationContext? GetPendingNexusOperationSerializationContext(uint seq) =>
+            throw new NotSupportedException();
+
+        public ISerializationContext.Nexus? GetUpdateNexusSerializationContext(
+            string protocolInstanceId) =>
+            UpdateNexusContexts.TryGetValue(protocolInstanceId, out var context) ? context : null;
     }
 
     // Records each stored payload's target by its data, and holds every store until the given

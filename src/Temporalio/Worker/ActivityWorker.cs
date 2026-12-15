@@ -250,6 +250,9 @@ namespace Temporalio.Worker
                 start.PropagatedNexusSerializationContext);
             var resultDataConverter = nexusContext == null ?
                 dataConverter : workerDataConverter.WithSerializationContext(nexusContext);
+            // Heartbeat details keep the activity's own target, since its next attempt reads them.
+            var resultStorageTarget = nexusContext == null ?
+                storageTarget : IStorageDriverTargetInfo.Nexus.FromSerializationContext(nexusContext);
             var info = new ActivityInfo(
                 ActivityId: start.ActivityId,
                 ActivityType: start.ActivityType,
@@ -300,7 +303,7 @@ namespace Temporalio.Worker
                 runningActivities[tsk.TaskToken] = act;
 #pragma warning disable CA2008 // We don't have to pass a scheduler, factory already implies one
                 act.Task = worker.Options.ActivityTaskFactory.StartNew(
-                    () => ExecuteActivityAsync(act, tsk, dataConverter, resultDataConverter, storageTarget)).Unwrap();
+                    () => ExecuteActivityAsync(act, tsk, dataConverter, resultDataConverter, resultStorageTarget)).Unwrap();
 #pragma warning restore CA2008
             }
         }
@@ -310,14 +313,14 @@ namespace Temporalio.Worker
             Bridge.Api.ActivityTask.ActivityTask tsk,
             DataConverter dataConverter,
             DataConverter resultDataConverter,
-            IStorageDriverTargetInfo? storageTarget)
+            IStorageDriverTargetInfo? resultStorageTarget)
         {
             // Try to build a completion, but if it fails then manually build one with the failure
             Bridge.Api.ActivityTaskCompletion completion;
             try
             {
                 completion = await ExecuteActivityInternalAsync(
-                    act, tsk, dataConverter, resultDataConverter, storageTarget).ConfigureAwait(false);
+                    act, tsk, dataConverter, resultDataConverter, resultStorageTarget).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -382,7 +385,7 @@ namespace Temporalio.Worker
             Bridge.Api.ActivityTask.ActivityTask tsk,
             DataConverter dataConverter,
             DataConverter resultDataConverter,
-            IStorageDriverTargetInfo? storageTarget)
+            IStorageDriverTargetInfo? resultStorageTarget)
         {
             act.Context.Logger.LogDebug(
                 "Running activity {ActivityType} (Token {TaskToken})",
@@ -395,7 +398,7 @@ namespace Temporalio.Worker
                 Result = new(),
             };
             var storage = ExternalStorageContext.For(
-                dataConverter, worker.Client.Options.Namespace, storageTarget);
+                dataConverter, worker.Client.Options.Namespace, resultStorageTarget);
             // Set context
             ActivityExecutionContext.AsyncLocalCurrent.Value = act.Context;
             try
