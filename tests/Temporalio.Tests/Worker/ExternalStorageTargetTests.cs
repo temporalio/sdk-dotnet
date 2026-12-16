@@ -975,43 +975,63 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         Assert.Equal(expected, targets);
     }
 
-    // No registered endpoint stands behind a System Nexus operation, so it stays with the current
-    // workflow.
+    // No registered endpoint stands behind a System Nexus operation, so it goes to the target the
+    // operation selected, or else stays with the current workflow.
     [Fact]
     public async Task StoreCompletionPayloads_TargetsTheScheduledNexusOperation()
     {
-        var targets = await StoreCompletionTargetsAsync(new WorkflowCommand[]
-        {
-            new()
+        var destination = new IStorageDriverTargetInfo.Workflow(
+            "ns", "destination", RunId: null, "DestinationType");
+        var instance = new NexusContextInstance();
+        instance.PendingNexusStorageTargets[4] = destination;
+        var targets = await StoreCompletionTargetsAsync(
+            new WorkflowCommand[]
             {
-                ScheduleNexusOperation = new()
+                new()
                 {
-                    Endpoint = "endpoint",
-                    Service = "service",
-                    Operation = "operation",
-                    Input = DataPayload("endpoint input"),
+                    ScheduleNexusOperation = new()
+                    {
+                        Seq = 1,
+                        Endpoint = "endpoint",
+                        Service = "service",
+                        Operation = "operation",
+                        Input = DataPayload("endpoint input"),
+                    },
                 },
-            },
-            new()
-            {
-                ScheduleNexusOperation = new()
+                new()
                 {
-                    Service = "service",
-                    Operation = "operation",
-                    Input = DataPayload("no endpoint input"),
+                    ScheduleNexusOperation = new()
+                    {
+                        Seq = 2,
+                        Service = "service",
+                        Operation = "operation",
+                        Input = DataPayload("no endpoint input"),
+                    },
                 },
-            },
-            new()
-            {
-                ScheduleNexusOperation = new()
+                new()
                 {
-                    Endpoint = SystemNexusPayloads.TemporalSystemEndpoint,
-                    Service = "WorkflowService",
-                    Operation = "SignalWithStartWorkflowExecution",
-                    Input = DataPayload("system input"),
+                    ScheduleNexusOperation = new()
+                    {
+                        Seq = 3,
+                        Endpoint = SystemNexusPayloads.TemporalSystemEndpoint,
+                        Service = "temporal.api.workflowservice.v1.WorkflowService",
+                        Operation = "UntargetedOperation",
+                        Input = DataPayload("untargeted system input"),
+                    },
                 },
+                WithMetadata("system", new()
+                {
+                    ScheduleNexusOperation = new()
+                    {
+                        Seq = 4,
+                        Endpoint = SystemNexusPayloads.TemporalSystemEndpoint,
+                        Service = "temporal.api.workflowservice.v1.WorkflowService",
+                        Operation = "SignalWithStartWorkflowExecution",
+                        Input = DataPayload("system input"),
+                    },
+                }),
             },
-        });
+            instance: instance);
 
         Assert.Equal(
             new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation"),
@@ -1019,7 +1039,10 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         Assert.Equal(
             new IStorageDriverTargetInfo.Nexus(null, "service", "operation"),
             targets["no endpoint input"]);
-        Assert.Equal(CurrentWorkflow, targets["system input"]);
+        Assert.Equal(CurrentWorkflow, targets["untargeted system input"]);
+        Assert.Equal(destination, targets["system input"]);
+        Assert.Equal(CurrentWorkflow, targets["system summary"]);
+        Assert.Equal(CurrentWorkflow, targets["system event group label"]);
     }
 
     // The parent shows that the Nexus caller still takes the result of a workflow it started.
@@ -1115,7 +1138,7 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
     private static async Task<IDictionary<string, IStorageDriverTargetInfo?>> StoreCompletionTargetsAsync(
         IEnumerable<WorkflowCommand> commands,
         WorkflowInfo.ParentInfo? parent = null,
-        IWorkflowCodecHelperInstance? instance = null)
+        IWorkflowInstance? instance = null)
     {
         // Every store is released as soon as it starts, so the driver only records.
         var driver = new HoldUntilConcurrentDriver(1);
@@ -1475,10 +1498,13 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
             targets[reference.ClaimData["key"]];
     }
 
-    // Supplies the Nexus contexts a running workflow knows, which is all that storing reads.
-    private sealed class NexusContextInstance : IWorkflowCodecHelperInstance
+    // Supplies the Nexus contexts and targets a running workflow knows, which is all that storing
+    // reads.
+    private sealed class NexusContextInstance : IWorkflowInstance
     {
         public Dictionary<string, ISerializationContext.Nexus> UpdateNexusContexts { get; } = new();
+
+        public Dictionary<uint, IStorageDriverTargetInfo> PendingNexusStorageTargets { get; } = new();
 
         public WorkflowInfo Info => throw new NotSupportedException();
 
@@ -1502,6 +1528,13 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         public ISerializationContext.Nexus? GetUpdateNexusSerializationContext(
             string protocolInstanceId) =>
             UpdateNexusContexts.TryGetValue(protocolInstanceId, out var context) ? context : null;
+
+        public IStorageDriverTargetInfo? GetPendingNexusOperationStorageTarget(uint seq) =>
+            PendingNexusStorageTargets.TryGetValue(seq, out var target) ? target : null;
+
+        public Bridge.Api.WorkflowCompletion.WorkflowActivationCompletion Activate(
+            Bridge.Api.WorkflowActivation.WorkflowActivation activation) =>
+            throw new NotSupportedException();
     }
 
     // Records each stored payload's target by its data, and holds every store until the given
