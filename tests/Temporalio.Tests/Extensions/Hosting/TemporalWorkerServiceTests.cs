@@ -433,6 +433,8 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
             // Set 1.0 as default and run
             var describe1 = await TestUtils.WaitUntilWorkerDeploymentVisibleAsync(Client, workerV1);
             await TestUtils.SetCurrentDeploymentVersionAsync(Client, describe1.ConflictToken, workerV1);
+            await TestUtils.WaitForRoutingConfigPropagationAsync(
+                Client, workerV1.DeploymentName, workerV1.BuildId);
             var res = await Client.ExecuteWorkflowAsync(
                 (WorkflowV1 wf) => wf.RunAsync(),
                 new($"wf-{Guid.NewGuid()}", taskQueue));
@@ -441,6 +443,8 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
             // Update default and run again
             var describe2 = await TestUtils.WaitUntilWorkerDeploymentVisibleAsync(Client, workerV2);
             await TestUtils.SetCurrentDeploymentVersionAsync(Client, describe2.ConflictToken, workerV2);
+            await TestUtils.WaitForRoutingConfigPropagationAsync(
+                Client, workerV2.DeploymentName, workerV2.BuildId);
             res = await Client.ExecuteWorkflowAsync(
                 (WorkflowV1 wf) => wf.RunAsync(),
                 new($"wf-{Guid.NewGuid()}", taskQueue));
