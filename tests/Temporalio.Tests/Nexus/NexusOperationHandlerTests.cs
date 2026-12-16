@@ -130,10 +130,11 @@ public class NexusOperationHandlerTests
                 "upd",
                 Array.Empty<object?>(),
                 new WorkflowUpdateStartOptions(WorkflowUpdateStage.Accepted)),
-            _ => nexusClient.StartActivityAsync<int>(
+            "activity" => nexusClient.StartActivityAsync<int>(
                 "act",
                 Array.Empty<object?>(),
                 new StartActivityOptions { Id = "aid", StartToCloseTimeout = TimeSpan.FromMinutes(1) }),
+            _ => throw new ArgumentException("Unknown second start", nameof(second)),
         });
         Assert.Equal(HandlerErrorType.Internal, exc.ErrorType);
         Assert.Contains("only one async operation can be started per operation invocation", exc.Message);
