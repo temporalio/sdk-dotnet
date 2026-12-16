@@ -83,7 +83,7 @@ namespace Temporalio.Nexus
             if (asyncStarted)
             {
                 throw new HandlerException(
-                    HandlerErrorType.BadRequest,
+                    HandlerErrorType.Internal,
                     "only one async operation can be started per operation invocation");
             }
             asyncStarted = true;
@@ -154,7 +154,7 @@ namespace Temporalio.Nexus
             if (asyncStarted)
             {
                 throw new HandlerException(
-                    HandlerErrorType.BadRequest,
+                    HandlerErrorType.Internal,
                     "only one async operation can be started per operation invocation");
             }
             asyncStarted = true;
@@ -214,7 +214,7 @@ namespace Temporalio.Nexus
             if (asyncStarted)
             {
                 throw new HandlerException(
-                    HandlerErrorType.BadRequest,
+                    HandlerErrorType.Internal,
                     "only one async operation can be started per operation invocation");
             }
             asyncStarted = true;
@@ -280,7 +280,7 @@ namespace Temporalio.Nexus
                 if (Interlocked.CompareExchange(ref signaled, 1, 0) != 0)
                 {
                     throw new HandlerException(
-                        HandlerErrorType.BadRequest,
+                        HandlerErrorType.Internal,
                         "only one signal can be sent per Nexus Operation invocation");
                 }
                 try
