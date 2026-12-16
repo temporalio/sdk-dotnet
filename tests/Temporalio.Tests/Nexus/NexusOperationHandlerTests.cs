@@ -4,9 +4,9 @@ using System;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
-using NexusRpc;
 using NexusRpc.Handlers;
 using Temporalio.Client;
+using Temporalio.Client.Interceptors;
 using Temporalio.Common;
 using Temporalio.Nexus;
 using Xunit;
@@ -75,11 +75,9 @@ public class NexusOperationHandlerTests
     }
 
     [Fact]
-    public async Task StartWorkflowUpdateAsync_WrongWaitStage_FailsOperation()
+    public async Task StartWorkflowUpdateAsync_WrongWaitStage_ThrowsInternal()
     {
-        // A wait stage other than Accepted surfaces as a failed operation (retryable at the
-        // caller's discretion), not a handler bad request.
-        var exc = await Assert.ThrowsAsync<OperationException>(() =>
+        var exc = await Assert.ThrowsAsync<HandlerException>(() =>
             NexusWorkflowStartHelper.StartWorkflowUpdateAsync<int>(
                 new OperationStartContext("svc", "op", default, "req-1"),
                 MakeExecContext("my-ns"),
@@ -87,7 +85,7 @@ public class NexusOperationHandlerTests
                 "upd",
                 new object?[] { 5 },
                 new WorkflowUpdateStartOptions(WorkflowUpdateStage.Completed)));
-        Assert.Equal(OperationState.Failed, exc.State);
+        Assert.Equal(HandlerErrorType.Internal, exc.ErrorType);
     }
 
     [Fact]
@@ -106,14 +104,51 @@ public class NexusOperationHandlerTests
         Assert.Equal(HandlerErrorType.BadRequest, exc.ErrorType);
     }
 
-    private static NexusOperationExecutionContext MakeExecContext(string ns) =>
+    [Theory]
+    [InlineData("workflow")]
+    [InlineData("update")]
+    [InlineData("activity")]
+    public async Task SecondAsyncStart_AfterWorkflowStart_ThrowsInternal(string second)
+    {
+        var temporalClient = TemporalClient.CreateLazy(new("localhost:1")
+        {
+            Namespace = "my-ns",
+            Interceptors = new IClientInterceptor[] { new FakeStartInterceptor() },
+        });
+        var nexusClient = new TemporalNexusClient(
+            new OperationStartContext("svc", "op", default, "req-1"),
+            MakeExecContext("my-ns", temporalClient));
+        await nexusClient.StartWorkflowAsync<NoValue>(
+            "wf", Array.Empty<object?>(), new WorkflowOptions { Id = "wid" });
+
+        var exc = await Assert.ThrowsAsync<HandlerException>(() => second switch
+        {
+            "workflow" => nexusClient.StartWorkflowAsync<int>(
+                "wf2", Array.Empty<object?>(), new WorkflowOptions { Id = "wid2" }),
+            "update" => nexusClient.StartWorkflowUpdateAsync<int>(
+                "wid",
+                "upd",
+                Array.Empty<object?>(),
+                new WorkflowUpdateStartOptions(WorkflowUpdateStage.Accepted)),
+            "activity" => nexusClient.StartActivityAsync<int>(
+                "act",
+                Array.Empty<object?>(),
+                new StartActivityOptions { Id = "aid", StartToCloseTimeout = TimeSpan.FromMinutes(1) }),
+            _ => throw new ArgumentException("Unknown second start", nameof(second)),
+        });
+        Assert.Equal(HandlerErrorType.Internal, exc.ErrorType);
+        Assert.Contains("only one async operation can be started per operation invocation", exc.Message);
+    }
+
+    private static NexusOperationExecutionContext MakeExecContext(
+        string ns, ITemporalClient? temporalClient = null) =>
         new(
             handlerContext: new OperationStartContext("svc", "op", default, "req"),
             info: new NexusOperationInfo(ns, "my-tq", "my-endpoint", "svc", "op", "req"),
             logger: NullLogger.Instance,
             runtimeMetricMeter: new Lazy<MetricMeter>(
                 () => throw new InvalidOperationException("metric meter not needed")),
-            temporalClient: null);
+            temporalClient: temporalClient);
 
     private static async Task<Exception?> RunCancelAsync(
         IOperationHandler<int, int> handler, string token)
@@ -134,6 +169,25 @@ public class NexusOperationHandlerTests
         finally
         {
             NexusOperationExecutionContext.AsyncLocalCurrent.Value = prev;
+        }
+    }
+
+    // Lets the first workflow start succeed without a server so it consumes the async slot.
+    private sealed class FakeStartInterceptor : IClientInterceptor
+    {
+        public ClientOutboundInterceptor InterceptClient(ClientOutboundInterceptor next) =>
+            new Outbound(next);
+
+        private sealed class Outbound : ClientOutboundInterceptor
+        {
+            public Outbound(ClientOutboundInterceptor next)
+                : base(next)
+            {
+            }
+
+            public override Task<WorkflowHandle<TWorkflow, TResult>> StartWorkflowAsync<TWorkflow, TResult>(
+                StartWorkflowInput input) =>
+                Task.FromResult(new WorkflowHandle<TWorkflow, TResult>(null!, input.Options.Id!));
         }
     }
 

@@ -142,15 +142,15 @@ namespace Temporalio.Worker
         /// <param name="currentWorkflow">Target for the workflow producing this completion.</param>
         /// <param name="parent">Parent of the current workflow, if its result goes to one.</param>
         /// <param name="instance">
-        /// Workflow producing this completion, which knows the Nexus operations its results go to,
-        /// or null when it is not known.
+        /// Workflow producing this completion, which knows the Nexus operations its results go to
+        /// and the targets its System Nexus operations selected, or null when it is not known.
         /// </param>
         /// <returns>Targets to offload the command's payloads under.</returns>
         internal static CommandStorageTargets StorageTargetsForCommand(
             WorkflowCommand command,
             IStorageDriverTargetInfo.Workflow? currentWorkflow,
             WorkflowInfo.ParentInfo? parent,
-            IWorkflowCodecHelperInstance? instance) =>
+            IWorkflowInstance? instance) =>
             command.VariantCase switch
             {
                 // The child being started, which the server has not yet assigned a run to. The
@@ -193,15 +193,17 @@ namespace Temporalio.Worker
                             parent.Namespace, parent.WorkflowId, parent.RunId, WorkflowType: null),
                         currentWorkflow),
 
-                // No registered endpoint stands behind a System Nexus operation, so its payloads
-                // stay with the current workflow.
-                WorkflowCommand.VariantOneofCase.ScheduleNexusOperation
-                    when !SystemNexusPayloads.IsSystemEndpoint(command.ScheduleNexusOperation.Endpoint) =>
+                // No registered endpoint stands behind a System Nexus operation, so its payloads go
+                // to the target the operation selected, or stay with the current workflow.
+                WorkflowCommand.VariantOneofCase.ScheduleNexusOperation =>
                     new(
-                        new IStorageDriverTargetInfo.Nexus(
-                            NullIfEmpty(command.ScheduleNexusOperation.Endpoint),
-                            command.ScheduleNexusOperation.Service,
-                            command.ScheduleNexusOperation.Operation),
+                        SystemNexusPayloads.IsSystemEndpoint(command.ScheduleNexusOperation.Endpoint) ?
+                            instance?.GetPendingNexusOperationStorageTarget(
+                                command.ScheduleNexusOperation.Seq) ?? currentWorkflow :
+                            new IStorageDriverTargetInfo.Nexus(
+                                NullIfEmpty(command.ScheduleNexusOperation.Endpoint),
+                                command.ScheduleNexusOperation.Service,
+                                command.ScheduleNexusOperation.Operation),
                         currentWorkflow),
 
                 // The outcome of an update that a Nexus handler sent is read by the Nexus caller.
@@ -230,7 +232,6 @@ namespace Temporalio.Worker
                 WorkflowCommand.VariantOneofCase.UpsertWorkflowSearchAttributes or
                 WorkflowCommand.VariantOneofCase.ModifyWorkflowProperties or
                 WorkflowCommand.VariantOneofCase.UpdateResponse or
-                WorkflowCommand.VariantOneofCase.ScheduleNexusOperation or
                 WorkflowCommand.VariantOneofCase.RequestCancelNexusOperation =>
                     CommandStorageTargets.All(currentWorkflow),
 
@@ -295,7 +296,7 @@ namespace Temporalio.Worker
             WorkflowActivationCompletion comp,
             IStorageDriverTargetInfo.Workflow? currentWorkflow,
             WorkflowInfo.ParentInfo? parent,
-            IWorkflowCodecHelperInstance? instance,
+            IWorkflowInstance? instance,
             WorkflowCodecHelper.WorkflowCodecContext? codecContext,
             StorageOperationMetricsBuilder metrics) =>
             ExternalStorageOperations.StoreAsync(

@@ -105,11 +105,11 @@ namespace Temporalio.Nexus
             string? runId = null)
         {
             // Only WorkflowUpdateStage.Accepted is supported. A Nexus handler has a short deadline,
-            // so waiting for full update completion is unsupported; reject any other wait stage as a
-            // failed operation.
+            // so waiting for full update completion is unsupported; reject any other wait stage.
             if (options.WaitForStage != WorkflowUpdateStage.Accepted)
             {
-                throw OperationException.CreateFailed(
+                throw new HandlerException(
+                    HandlerErrorType.Internal,
                     "nexus operation workflow updates only support WorkflowUpdateStage.Accepted");
             }
 
