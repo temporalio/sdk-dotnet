@@ -18,5 +18,13 @@ namespace Temporalio.Client.Interceptors
         AsyncActivityHandle.Reference Activity,
         Exception Exception,
         AsyncActivityFailOptions? Options,
-        DataConverter? DataConverterOverride = null);
+        DataConverter? DataConverterOverride = null)
+    {
+        /// <summary>
+        /// Gets or inits the serialization context of the Nexus operation that started the
+        /// activity, if known. External storage then stores this call's payloads for that
+        /// operation.
+        /// </summary>
+        internal ISerializationContext.Nexus? NexusSerializationContext { get; init; }
+    }
 }

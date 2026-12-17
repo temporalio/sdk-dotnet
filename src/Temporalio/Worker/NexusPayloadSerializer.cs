@@ -38,8 +38,10 @@ namespace Temporalio.Worker
                 value = null;
             }
             var converter = CreateContextualDataConverter();
+            var target = Temporalio.Nexus.NexusOperationExecutionContext.AsyncLocalCurrent.Value is { } ctx ?
+                IStorageDriverTargetInfo.Nexus.FromSerializationContext(ctx.SerializationContext) : null;
             var payload = await converter.ToPayloadAsync(
-                value, ExternalStorageContext.For(converter, @namespace, target: null))
+                value, ExternalStorageContext.For(converter, @namespace, target))
                 .ConfigureAwait(false);
             return new(payload.ToByteArray());
         }

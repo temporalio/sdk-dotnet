@@ -19,8 +19,8 @@ namespace Temporalio.Extensions.Aws.S3Driver
     /// <remarks>
     /// Payloads are content addressed by a SHA-256 hash of their serialized bytes, so storing the
     /// same payload twice for the same execution uploads it once. Object keys are built from the
-    /// namespace and the workflow or activity the payload is stored for, percent-encoded to S3's
-    /// safe character set.
+    /// workflow, activity or Nexus operation the payload is stored for, percent-encoded to S3's
+    /// safe character set. A Nexus operation is keyed by its endpoint rather than a namespace.
     /// </remarks>
     /// <remarks>
     /// WARNING: This API is experimental and may change in the future.
@@ -249,6 +249,11 @@ namespace Temporalio.Extensions.Aws.S3Driver
                     $"/at/{EncodeKeySegment(activity.ActivityType)}" +
                     $"/ai/{EncodeKeySegment(activity.ActivityId)}" +
                     $"/ri/{EncodeKeySegment(activity.RunId)}",
+                // Without an endpoint there is no authorization scope to key by.
+                IStorageDriverTargetInfo.Nexus { Endpoint: { Length: > 0 } } nexus =>
+                    $"/ep/{EncodeKeySegment(nexus.Endpoint)}" +
+                    $"/sv/{EncodeKeySegment(nexus.Service)}" +
+                    $"/op/{EncodeKeySegment(nexus.Operation)}",
                 _ => $"/ns/{EncodeKeySegment(@namespace)}",
             };
 

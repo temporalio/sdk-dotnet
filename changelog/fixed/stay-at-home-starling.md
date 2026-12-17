@@ -1,0 +1,1 @@
+**Experimental**: External storage now stores a workflow command's summary and Event Group labels with the calling workflow as their target, instead of the execution the command addresses, because only the calling workflow's history keeps them. A child workflow start's summary still targets the child, which the server copies it into.

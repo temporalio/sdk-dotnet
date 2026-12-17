@@ -99,6 +99,47 @@ public class S3StorageDriverTests
     }
 
     [Fact]
+    public async Task StoreAsync_NexusTarget_BuildsAnEndpointScopedKey()
+    {
+        var target = new IStorageDriverTargetInfo.Nexus("payments endpoint", "Billing/Service", "charge+1");
+
+        Assert.Equal(
+            $"v0/ep/payments%20endpoint/sv/Billing%2FService/op/charge%2B1/d/sha256/{HashOf("one")}",
+            await StoreKeyAsync(target, "one", "my-ns"));
+    }
+
+    [Fact]
+    public async Task StoreAsync_NexusTargetWithoutEndpoint_UsesContextNamespace()
+    {
+        var target = new IStorageDriverTargetInfo.Nexus(null, "Billing", "charge");
+
+        Assert.Equal(
+            $"v0/ns/my%20ns/d/sha256/{HashOf("one")}",
+            await StoreKeyAsync(target, "one", "my ns"));
+    }
+
+    // Any target the driver does not know falls back to the namespace key, so this fails for a
+    // target kind the SDK adds until the driver keys it.
+    [Fact]
+    public async Task StoreAsync_EverySdkTargetKind_HasAKeyOfItsOwn()
+    {
+        var kinds = typeof(IStorageDriverTargetInfo).GetNestedTypes()
+            .Where(type => typeof(IStorageDriverTargetInfo).IsAssignableFrom(type))
+            .ToList();
+        Assert.NotEmpty(kinds);
+        foreach (var kind in kinds)
+        {
+            var constructor = Assert.Single(kind.GetConstructors());
+            var target = (IStorageDriverTargetInfo)constructor.Invoke(
+                constructor.GetParameters().Select(_ => (object)"value").ToArray());
+
+            Assert.False(
+                (await StoreKeyAsync(target, "one", "my-ns")).StartsWith("v0/ns/my-ns/d/", StringComparison.Ordinal),
+                $"Target kind {kind.Name} has no key of its own");
+        }
+    }
+
+    [Fact]
     public async Task StoreAsync_KeySegment_EscapesEveryByteOutsideS3SafeCharacters()
     {
         var target = new IStorageDriverTargetInfo.Workflow("AZaz09!-_.*'()", "~é", "run-1", "MyWorkflow");

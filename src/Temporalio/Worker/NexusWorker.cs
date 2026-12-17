@@ -144,7 +144,7 @@ namespace Temporalio.Worker
             headers.Remove("Request-Timeout");
         }
 
-        private static Converters.ISerializationContext.Nexus? SerializationContextFor(
+        private static ISerializationContext.Nexus? SerializationContextFor(
             Request request, string endpoint) =>
             request.VariantCase switch
             {
@@ -305,8 +305,11 @@ namespace Temporalio.Worker
                     .WithSerializationContext(executionContext.SerializationContext);
                 var opFailure = await failureConverter.ToFailureAsync(
                     convertedException,
-                    Converters.ExternalStorageContext.For(
-                        failureConverter, worker.Client.Options.Namespace, target: null))
+                    ExternalStorageContext.For(
+                        failureConverter,
+                        worker.Client.Options.Namespace,
+                        IStorageDriverTargetInfo.Nexus.FromSerializationContext(
+                            executionContext.SerializationContext)))
                     .ConfigureAwait(false);
                 return new() { Failure = opFailure };
             }
@@ -360,7 +363,7 @@ namespace Temporalio.Worker
         {
             // Declared outside the try so the catch can encode the failure with the same context
             // the handler used; the handler derives its own from NexusOperationExecutionContext.
-            Converters.ISerializationContext.Nexus? serializationContext = null;
+            ISerializationContext.Nexus? serializationContext = null;
             try
             {
                 var requestContext = SerializationContextFor(task.Request, endpoint);
@@ -412,15 +415,17 @@ namespace Temporalio.Worker
                 {
                     dataConverter = dataConverter.WithSerializationContext(failureContext);
                 }
-                // Nexus has no storage target type yet, so the failure offload is untargeted; the
-                // endpoint, service, and operation would form the target once that lands.
+                // The Nexus caller reads the failure even when the handler never ran, so it
+                // targets the operation the request names.
+                var failureTarget = SerializationContextFor(task.Request, endpoint) is { } targetContext ?
+                    IStorageDriverTargetInfo.Nexus.FromSerializationContext(targetContext) : null;
                 Api.Failure.V1.Failure failure;
                 try
                 {
                     failure = await dataConverter.ToFailureAsync(
                         handlerException,
-                        Converters.ExternalStorageContext.For(
-                            dataConverter, worker.Client.Options.Namespace, target: null))
+                        ExternalStorageContext.For(
+                            dataConverter, worker.Client.Options.Namespace, failureTarget))
                         .ConfigureAwait(false);
                 }
                 catch (ExternalStorageException)
@@ -429,7 +434,7 @@ namespace Temporalio.Worker
                     // the offload rather than retry what just failed.
                     failure = await dataConverter.ToFailureAsync(
                         handlerException,
-                        Converters.ExternalStorageContext.For(dataConverter, skipStore: true))
+                        ExternalStorageContext.For(dataConverter, skipStore: true))
                         .ConfigureAwait(false);
                 }
                 return new()

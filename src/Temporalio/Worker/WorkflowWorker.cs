@@ -133,50 +133,84 @@ namespace Temporalio.Worker
         }
 
         /// <summary>
-        /// Determines the storage target for a single completion command. A workflow task's base
-        /// target is the current workflow; the commands handled below name another execution that
-        /// reads the payload back. Every command variant is listed so a newly added one fails here
-        /// rather than silently inheriting the current workflow.
+        /// Determines the storage targets for a single completion command. A workflow task's base
+        /// target is the current workflow; the commands handled below send payloads to another
+        /// execution or Nexus operation that reads them back. Every command variant is listed so a
+        /// newly added one fails here rather than silently inheriting the current workflow.
         /// </summary>
         /// <param name="command">Command whose payloads are being offloaded.</param>
         /// <param name="currentWorkflow">Target for the workflow producing this completion.</param>
-        /// <param name="parent">Parent of the current workflow, if it has one.</param>
-        /// <returns>Target to offload the command's payloads under, or null for no target.</returns>
-        internal static IStorageDriverTargetInfo.Workflow? StorageTargetForCommand(
+        /// <param name="parent">Parent of the current workflow, if its result goes to one.</param>
+        /// <param name="instance">
+        /// Workflow producing this completion, which knows the Nexus operations its results go to
+        /// and the targets its System Nexus operations selected, or null when it is not known.
+        /// </param>
+        /// <returns>Targets to offload the command's payloads under.</returns>
+        internal static CommandStorageTargets StorageTargetsForCommand(
             WorkflowCommand command,
             IStorageDriverTargetInfo.Workflow? currentWorkflow,
-            WorkflowInfo.ParentInfo? parent) =>
+            WorkflowInfo.ParentInfo? parent,
+            IWorkflowInstance? instance) =>
             command.VariantCase switch
             {
-                // The child being started, which the server has not yet assigned a run to.
+                // The child being started, which the server has not yet assigned a run to. The
+                // server copies a child's user metadata into the child, unlike any other command's.
                 WorkflowCommand.VariantOneofCase.StartChildWorkflowExecution =>
-                    new IStorageDriverTargetInfo.Workflow(
+                    CommandStorageTargets.All(new IStorageDriverTargetInfo.Workflow(
                         command.StartChildWorkflowExecution.Namespace,
                         command.StartChildWorkflowExecution.WorkflowId,
                         RunId: null,
-                        command.StartChildWorkflowExecution.WorkflowType),
+                        command.StartChildWorkflowExecution.WorkflowType)),
 
                 // The workflow the signal addresses.
                 WorkflowCommand.VariantOneofCase.SignalExternalWorkflowExecution =>
-                    StorageTargetForSignalExternal(
-                        command.SignalExternalWorkflowExecution, currentWorkflow),
+                    new(
+                        StorageTargetForSignalExternal(
+                            command.SignalExternalWorkflowExecution, currentWorkflow),
+                        currentWorkflow),
 
                 // The successor run, which has the same id, no run yet, and a type only when set.
                 WorkflowCommand.VariantOneofCase.ContinueAsNewWorkflowExecution =>
-                    currentWorkflow is null ? null : currentWorkflow with
-                    {
-                        RunId = null,
-                        WorkflowType = NullIfEmpty(command.ContinueAsNewWorkflowExecution.WorkflowType),
-                    },
+                    new(
+                        currentWorkflow is null ? null : currentWorkflow with
+                        {
+                            RunId = null,
+                            WorkflowType = NullIfEmpty(command.ContinueAsNewWorkflowExecution.WorkflowType),
+                        },
+                        currentWorkflow),
+
+                // The result and closing failure of a workflow that a Nexus handler started are
+                // read by the Nexus caller.
+                WorkflowCommand.VariantOneofCase.CompleteWorkflowExecution or
+                WorkflowCommand.VariantOneofCase.FailWorkflowExecution
+                    when instance?.NexusSerializationContext is { } nexusContext =>
+                    new(IStorageDriverTargetInfo.Nexus.FromSerializationContext(nexusContext), currentWorkflow),
 
                 // A child's result is read by its parent.
                 WorkflowCommand.VariantOneofCase.CompleteWorkflowExecution when parent is not null =>
-                    new IStorageDriverTargetInfo.Workflow(
-                        parent.Namespace, parent.WorkflowId, parent.RunId, WorkflowType: null),
+                    new(
+                        new IStorageDriverTargetInfo.Workflow(
+                            parent.Namespace, parent.WorkflowId, parent.RunId, WorkflowType: null),
+                        currentWorkflow),
 
-                // System Nexus targets come from pending operation metadata in the store pass.
-                // Ordinary Nexus operations have no workflow or activity destination.
-                WorkflowCommand.VariantOneofCase.ScheduleNexusOperation => null,
+                // No registered endpoint stands behind a System Nexus operation, so its payloads go
+                // to the target the operation selected, or stay with the current workflow.
+                WorkflowCommand.VariantOneofCase.ScheduleNexusOperation =>
+                    new(
+                        SystemNexusPayloads.IsSystemEndpoint(command.ScheduleNexusOperation.Endpoint) ?
+                            instance?.GetPendingNexusOperationStorageTarget(
+                                command.ScheduleNexusOperation.Seq) ?? currentWorkflow :
+                            new IStorageDriverTargetInfo.Nexus(
+                                NullIfEmpty(command.ScheduleNexusOperation.Endpoint),
+                                command.ScheduleNexusOperation.Service,
+                                command.ScheduleNexusOperation.Operation),
+                        currentWorkflow),
+
+                // The outcome of an update that a Nexus handler sent is read by the Nexus caller.
+                WorkflowCommand.VariantOneofCase.UpdateResponse
+                    when instance?.GetUpdateNexusSerializationContext(
+                        command.UpdateResponse.ProtocolInstanceId) is { } updateContext =>
+                    new(IStorageDriverTargetInfo.Nexus.FromSerializationContext(updateContext), currentWorkflow),
 
                 // The remaining commands read their payloads back as the current workflow, or
                 // carry none and so never reach a driver.
@@ -198,7 +232,8 @@ namespace Temporalio.Worker
                 WorkflowCommand.VariantOneofCase.UpsertWorkflowSearchAttributes or
                 WorkflowCommand.VariantOneofCase.ModifyWorkflowProperties or
                 WorkflowCommand.VariantOneofCase.UpdateResponse or
-                WorkflowCommand.VariantOneofCase.RequestCancelNexusOperation => currentWorkflow,
+                WorkflowCommand.VariantOneofCase.RequestCancelNexusOperation =>
+                    CommandStorageTargets.All(currentWorkflow),
 
                 _ => throw new InvalidOperationException(
                     $"Workflow command {command.VariantCase} has no assigned external storage target"),
@@ -248,32 +283,38 @@ namespace Temporalio.Worker
         /// <param name="comp">Completion whose payloads are offloaded in place.</param>
         /// <param name="currentWorkflow">Target for the workflow producing this completion.</param>
         /// <param name="parent">Parent of the current workflow, if its result goes to one.</param>
+        /// <param name="instance">
+        /// Workflow producing this completion, or null when it is not known.
+        /// </param>
         /// <param name="codecContext">
         /// Codec context the completion was encoded with, or null when there is no codec.
         /// </param>
         /// <param name="metrics">Accumulates what was stored.</param>
-        /// <param name="instance">Workflow providing pending Nexus operation targets.</param>
         /// <returns>A task that completes when the completion has been offloaded.</returns>
         internal static Task StoreCompletionPayloadsAsync(
             IExternalStorageRunner externalStorage,
             WorkflowActivationCompletion comp,
             IStorageDriverTargetInfo.Workflow? currentWorkflow,
             WorkflowInfo.ParentInfo? parent,
+            IWorkflowInstance? instance,
             WorkflowCodecHelper.WorkflowCodecContext? codecContext,
-            StorageOperationMetricsBuilder metrics,
-            IWorkflowInstance? instance = null) =>
+            StorageOperationMetricsBuilder metrics) =>
             ExternalStorageOperations.StoreAsync(
                 externalStorage,
                 PayloadVisitors.Walk,
                 comp,
                 currentWorkflow,
-                (message, target) => message switch
-                {
-                    WorkflowCommand { ScheduleNexusOperation: { } nexus } =>
-                        instance?.GetPendingNexusOperationStorageTarget(nexus.Seq),
-                    WorkflowCommand command => StorageTargetForCommand(command, currentWorkflow, parent),
-                    _ => target,
-                },
+                (message, target) =>
+                    message is WorkflowCommand command ?
+                        StorageTargetsForCommand(command, currentWorkflow, parent, instance) :
+                    target is CommandStorageTargets commandTargets ? message switch
+                    {
+                        Api.Sdk.V1.UserMetadata => commandTargets.UserMetadata,
+                        // The server keeps a command's event group markers only on this
+                        // workflow's event.
+                        Api.Sdk.V1.EventGroupMarker => currentWorkflow,
+                        _ => commandTargets.Variant,
+                    } : target,
                 codecContext?.CodecWorkflowContext,
                 codecContext == null ? null : WorkflowCodecHelper.CompletionCodecs(codecContext),
                 metrics,
@@ -466,8 +507,13 @@ namespace Temporalio.Worker
                     instForTarget.Info.ContinuedRunId == null
                     ? instForTarget.Info.Parent : null;
                 await StoreCompletionPayloadsAsync(
-                    externalStorage, comp, completionTarget, parent, codecContext, uploadMetrics, instForTarget)
-                    .ConfigureAwait(false);
+                    externalStorage,
+                    comp,
+                    completionTarget,
+                    parent,
+                    instForTarget,
+                    codecContext,
+                    uploadMetrics).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -590,6 +636,26 @@ namespace Temporalio.Worker
                     DisableEagerActivityExecution: options.DisableEagerActivityExecution,
                     PatchActivationCallback: options.PatchActivationCallback,
                     AssertValidLocalActivity: options.AssertValidLocalActivity));
+        }
+
+        /// <summary>
+        /// Storage targets of one command's payloads. This is the target of the command message
+        /// alone, which holds no payloads of its own; each message directly in the command takes
+        /// one of these targets instead.
+        /// </summary>
+        /// <param name="Variant">Target for the payloads of the command's variant.</param>
+        /// <param name="UserMetadata">Target for the command's user metadata.</param>
+        internal sealed record CommandStorageTargets(
+            IStorageDriverTargetInfo? Variant,
+            IStorageDriverTargetInfo? UserMetadata) : IStorageDriverTargetInfo
+        {
+            /// <summary>
+            /// Create targets that give a command's variant and user metadata the same target.
+            /// </summary>
+            /// <param name="target">Target for the command's variant and user metadata.</param>
+            /// <returns>Targets.</returns>
+            internal static CommandStorageTargets All(IStorageDriverTargetInfo? target) =>
+                new(target, target);
         }
     }
 }

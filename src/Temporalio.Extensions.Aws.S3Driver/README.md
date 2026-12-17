@@ -71,12 +71,25 @@ Activity key:
 v0/ns/{namespace}/at/{activity-type}/ai/{activity-id}/ri/{run-id}/d/{hash-algorithm}/{hex-digest}
 ```
 
-Key without a workflow or activity target, scoped to the namespace of the client or worker
-performing the operation (`null` when it is unknown):
+Nexus operation key:
+
+```text
+v0/ep/{endpoint}/sv/{service}/op/{operation}/d/{hash-algorithm}/{hex-digest}
+```
+
+Key without a workflow, activity or Nexus operation target, or for a Nexus operation without an
+endpoint, scoped to the namespace of the client or worker performing the operation (`null` when it
+is unknown):
 
 ```text
 v0/ns/{namespace}/d/{hash-algorithm}/{hex-digest}
 ```
+
+A Nexus operation's key is scoped by its endpoint rather than a namespace, because the caller and
+the handler of an operation can run in different namespaces and each reads what the other stores.
+Grant both access to the `v0/ep/{endpoint}/` prefix. The endpoint may not be provided to a handler,
+which then stores under its own namespace, so also grant the caller read access to the handler's
+`v0/ns/{namespace}/` prefix.
 
 - Dynamic path segments are percent-encoded (rules below).
 - Missing values (including a missing `run-id`) are encoded as `null`.

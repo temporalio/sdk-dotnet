@@ -84,7 +84,9 @@ namespace Temporalio.Client
             {
                 var converter = DataConverterForAsyncActivity(input.DataConverterOverride);
                 var storage = ExternalStorageContext.For(
-                    converter, Client.Options.Namespace, StorageTargetForAsyncActivity(input.Activity));
+                    converter,
+                    Client.Options.Namespace,
+                    StorageTargetForAsyncActivityOutcome(input.Activity, input.NexusSerializationContext));
                 var result = await converter.ToPayloadAsync(input.Result, storage).ConfigureAwait(false);
                 if (input.Activity is AsyncActivityHandle.IdReference idRef)
                 {
@@ -123,18 +125,24 @@ namespace Temporalio.Client
             {
                 var converter = DataConverterForAsyncActivity(input.DataConverterOverride);
                 var storage = ExternalStorageContext.For(
-                    converter, Client.Options.Namespace, StorageTargetForAsyncActivity(input.Activity));
+                    converter,
+                    Client.Options.Namespace,
+                    StorageTargetForAsyncActivityOutcome(input.Activity, input.NexusSerializationContext));
                 var failure = await converter.ToFailureAsync(input.Exception, storage).ConfigureAwait(false);
                 Payloads? lastHeartbeatDetails = null;
                 if (input.Options?.LastHeartbeatDetails != null &&
                     input.Options.LastHeartbeatDetails.Count > 0)
                 {
+                    // Heartbeat details keep the activity's own target, since its next attempt
+                    // reads them.
+                    var heartbeatStorage = ExternalStorageContext.For(
+                        converter, Client.Options.Namespace, StorageTargetForAsyncActivity(input.Activity));
                     lastHeartbeatDetails = new()
                     {
                         Payloads_ =
                         {
                             await converter.ToPayloadsAsync(
-                                input.Options.LastHeartbeatDetails, storage).ConfigureAwait(false),
+                                input.Options.LastHeartbeatDetails, heartbeatStorage).ConfigureAwait(false),
                         },
                     };
                 }
@@ -178,7 +186,9 @@ namespace Temporalio.Client
             {
                 var converter = DataConverterForAsyncActivity(input.DataConverterOverride);
                 var storage = ExternalStorageContext.For(
-                    converter, Client.Options.Namespace, StorageTargetForAsyncActivity(input.Activity));
+                    converter,
+                    Client.Options.Namespace,
+                    StorageTargetForAsyncActivityOutcome(input.Activity, input.NexusSerializationContext));
                 Payloads? details = null;
                 if (input.Options?.Details != null && input.Options.Details.Count > 0)
                 {
@@ -235,6 +245,13 @@ namespace Temporalio.Client
                     ? new IStorageDriverTargetInfo.Workflow(
                         Client.Options.Namespace, idRef.WorkflowId, idRef.RunId, WorkflowType: null)
                     : null;
+
+            // How an activity ends is read by the Nexus caller when a Nexus handler started it.
+            private IStorageDriverTargetInfo? StorageTargetForAsyncActivityOutcome(
+                AsyncActivityHandle.Reference activity, ISerializationContext.Nexus? nexusContext) =>
+                nexusContext is { } context
+                    ? IStorageDriverTargetInfo.Nexus.FromSerializationContext(context)
+                    : StorageTargetForAsyncActivity(activity);
         }
     }
 }
