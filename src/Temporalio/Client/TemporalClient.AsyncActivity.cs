@@ -133,12 +133,16 @@ namespace Temporalio.Client
                 if (input.Options?.LastHeartbeatDetails != null &&
                     input.Options.LastHeartbeatDetails.Count > 0)
                 {
+                    // Heartbeat details keep the activity's own target, since its next attempt
+                    // reads them.
+                    var heartbeatStorage = ExternalStorageContext.For(
+                        converter, Client.Options.Namespace, StorageTargetForAsyncActivity(input.Activity));
                     lastHeartbeatDetails = new()
                     {
                         Payloads_ =
                         {
                             await converter.ToPayloadsAsync(
-                                input.Options.LastHeartbeatDetails, storage).ConfigureAwait(false),
+                                input.Options.LastHeartbeatDetails, heartbeatStorage).ConfigureAwait(false),
                         },
                     };
                 }

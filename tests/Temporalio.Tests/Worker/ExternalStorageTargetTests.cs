@@ -547,6 +547,50 @@ public class ExternalStorageTargetTests : WorkflowEnvironmentTestBase
         });
     }
 
+    // The failure goes back to the Nexus caller, but the activity's next attempt reads the last
+    // heartbeat details. The failure is non-retryable so that no next attempt has to be completed.
+    [Fact]
+    public async Task AsyncActivityFailWithNexusContext_KeepsHeartbeatDetailsWithTheActivity()
+    {
+        var (client, driver) = ClientWithCapture();
+        var reached = new TaskCompletionSource<ActivityInfo>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        [Activity("Park")]
+        string Park(string input)
+        {
+            reached.SetResult(ActivityExecutionContext.Current.Info);
+            throw new CompleteAsyncException();
+        }
+
+        var taskQueue = $"tq-{Guid.NewGuid()}";
+        using var worker = new TemporalWorker(
+            client,
+            new TemporalWorkerOptions(taskQueue).AddWorkflow<ParkWorkflow>().AddActivity(Park));
+        await worker.ExecuteAsync(async () =>
+        {
+            var handle = await client.StartWorkflowAsync(
+                (ParkWorkflow wf) => wf.RunAsync("hi"),
+                new(id: $"workflow-{Guid.NewGuid()}", taskQueue: taskQueue));
+            var info = await reached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+            var before = driver.RecordedTargets.Length;
+            await client.GetAsyncActivityHandle(info.WorkflowId!, info.WorkflowRunId!, info.ActivityId)
+                .WithSerializationContext(new ISerializationContext.Nexus("endpoint", "service", "operation"))
+                .FailAsync(
+                    new ApplicationFailureException(
+                        "failed", nonRetryable: true, details: new[] { "failure details" }),
+                    new() { LastHeartbeatDetails = new[] { "beat" } });
+
+            var recorded = driver.RecordedTargets.Skip(before).Take(2).ToArray();
+            Assert.Contains(new IStorageDriverTargetInfo.Nexus("endpoint", "service", "operation"), recorded);
+            Assert.Contains(
+                new IStorageDriverTargetInfo.Workflow(
+                    client.Options.Namespace, info.WorkflowId!, info.WorkflowRunId, WorkflowType: null),
+                recorded);
+            await Assert.ThrowsAsync<WorkflowFailedException>(() => handle.GetResultAsync());
+        });
+    }
+
     [Fact]
     public async Task ScheduleAction_TargetsStartedWorkflowButOwnMemoHasNoTarget()
     {
