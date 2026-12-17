@@ -2436,6 +2436,62 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Workflow]
+    public class CancelChildWithDetailsWorkflow
+    {
+        [Workflow]
+        public class ChildWorkflow
+        {
+            [WorkflowRun]
+            public async Task RunAsync()
+            {
+                try
+                {
+                    await Workflow.WaitConditionAsync(() => false);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw new CanceledFailureException(
+                        "Child canceled", new object?[] { "child details" });
+                }
+            }
+        }
+
+        [WorkflowRun]
+        public async Task RunAsync()
+        {
+            using var tokenSource = CancellationTokenSource.CreateLinkedTokenSource(
+                Workflow.CancellationToken);
+            var handle = await Workflow.StartChildWorkflowAsync(
+                (ChildWorkflow wf) => wf.RunAsync(),
+                new() { CancellationToken = tokenSource.Token });
+#pragma warning disable CA1849 // Call async methods when in an async method
+#pragma warning disable VSTHRD103 // Call async methods when in an async method
+            // https://github.com/temporalio/sdk-dotnet/issues/327
+            tokenSource.Cancel();
+#pragma warning restore VSTHRD103 // Call async methods when in an async method
+#pragma warning restore CA1849 // Call async methods when in an async method
+            await handle.GetResultAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ExecuteWorkflowAsync_CancelChildWithDetails_ParentGetsDetails()
+    {
+        await ExecuteWorkerAsync<CancelChildWithDetailsWorkflow>(
+            async worker =>
+            {
+                var wfExc = await Assert.ThrowsAsync<WorkflowFailedException>(() =>
+                    Env.Client.ExecuteWorkflowAsync(
+                        (CancelChildWithDetailsWorkflow wf) => wf.RunAsync(),
+                        new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!)));
+                var childExc = Assert.IsType<ChildWorkflowFailureException>(wfExc.InnerException);
+                var cancelExc = Assert.IsType<CanceledFailureException>(childExc.InnerException);
+                Assert.Equal("child details", cancelExc.Details.ElementAt<string>(0));
+            },
+            new TemporalWorkerOptions().AddWorkflow<CancelChildWithDetailsWorkflow.ChildWorkflow>());
+    }
+
+    [Workflow]
     public class SignalChildWorkflow
     {
         [Workflow]
