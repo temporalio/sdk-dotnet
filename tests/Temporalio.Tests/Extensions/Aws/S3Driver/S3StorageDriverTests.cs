@@ -411,6 +411,7 @@ public class S3StorageDriverTests
             () => driver.RetrieveAsync(RetrieveContext(), new[] { claim }, default));
 
         Assert.Contains("S3StorageDriver integrity check failed", err.Message);
+        Assert.DoesNotContain(HashOf("tampered"), err.Message);
     }
 
     [Fact]
