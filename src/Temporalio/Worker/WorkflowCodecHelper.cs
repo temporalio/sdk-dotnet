@@ -458,6 +458,7 @@ namespace Temporalio.Worker
             {
                 case WorkflowCommand.VariantOneofCase.CompleteWorkflowExecution:
                 case WorkflowCommand.VariantOneofCase.FailWorkflowExecution:
+                case WorkflowCommand.VariantOneofCase.CancelWorkflowExecution:
                     return ResultCodec(context);
                 case WorkflowCommand.VariantOneofCase.ScheduleActivity:
                     return WithContext(
@@ -533,8 +534,9 @@ namespace Temporalio.Worker
                 serializationContext() is { } built ?
                 withContext.WithSerializationContext(built) : context.CodecNoContext;
 
-        // A workflow started by a Nexus operation handler returns its result and closing failure
-        // to the Nexus caller, which decodes them with the handler's Nexus context
+        // A workflow started by a Nexus operation handler returns its result, closing failure or
+        // cancellation details to the Nexus caller, which decodes them with the handler's Nexus
+        // context
         private static IPayloadCodec? ResultCodec(WorkflowCodecContext context) =>
             context.CodecNoContext is IWithSerializationContext<IPayloadCodec> withContext &&
                 context.Instance?.NexusSerializationContext is { } nexusContext ?
