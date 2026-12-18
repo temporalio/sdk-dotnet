@@ -358,7 +358,7 @@ namespace Temporalio.Extensions.Aws.S3Driver
             {
                 throw new InvalidOperationException(
                     $"S3StorageDriver integrity check failed [bucket={bucket}, key={key}]: " +
-                    $"expected sha256:{expectedHash}, got sha256:{actualHash}");
+                    "retrieved object does not match the hash in its claim");
             }
             return Payload.Parser.ParseFrom(data);
         }
