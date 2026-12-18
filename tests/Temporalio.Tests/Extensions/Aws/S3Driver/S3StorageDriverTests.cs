@@ -182,6 +182,65 @@ public class S3StorageDriverTests
     }
 
     [Fact]
+    public async Task StoreAsync_KeyAtTheLimit_IsKeptAndOneByteMoreKeepsOnlyTheNamespace()
+    {
+        var prefix = "v0/ns/my-ns/wt/MyWorkflow/wi/";
+        var suffix = $"/ri/run-1/d/sha256/{HashOf("one")}";
+        var id = new string('x', 1024 - prefix.Length - suffix.Length);
+
+        var key = await StoreKeyAsync(
+            new IStorageDriverTargetInfo.Workflow("my-ns", id, "run-1", "MyWorkflow"), "one");
+
+        Assert.Equal(prefix + id + suffix, key);
+        Assert.Equal(1024, key.Length);
+        Assert.Equal(
+            $"v0/ns/my-ns/d/sha256/{HashOf("one")}",
+            await StoreKeyAsync(
+                new IStorageDriverTargetInfo.Workflow("my-ns", $"{id}x", "run-1", "MyWorkflow"), "one"));
+    }
+
+    [Fact]
+    public async Task StoreAsync_WorkflowOrActivityKeyOverTheLimitOnceEscaped_KeepsOnlyTheTargetNamespace()
+    {
+        // Each 'é' escapes to six bytes, so these values only exceed the limit once escaped
+        var value = new string('é', 60);
+        var targets = new IStorageDriverTargetInfo[]
+        {
+            new IStorageDriverTargetInfo.Workflow("my/ns", value, value, value),
+            new IStorageDriverTargetInfo.Activity("my/ns", value, value, value),
+        };
+
+        foreach (var target in targets)
+        {
+            Assert.Equal(
+                $"v0/ns/my%2Fns/d/sha256/{HashOf("one")}",
+                await StoreKeyAsync(target, "one", "caller-ns"));
+        }
+    }
+
+    [Fact]
+    public async Task StoreAsync_NexusKeyOverTheLimit_KeepsOnlyTheEndpoint()
+    {
+        var value = new string('x', 600);
+
+        Assert.Equal(
+            $"v0/ep/my%20endpoint/d/sha256/{HashOf("one")}",
+            await StoreKeyAsync(
+                new IStorageDriverTargetInfo.Nexus("my endpoint", value, value), "one", "caller-ns"));
+    }
+
+    [Fact]
+    public async Task StoreAsync_NamespaceOverTheLimit_IsKeptInTheKey()
+    {
+        var ns = new string('x', 1024);
+
+        Assert.Equal($"v0/ns/{ns}/d/sha256/{HashOf("one")}", await StoreKeyAsync(null, "one", ns));
+        Assert.Equal(
+            $"v0/ns/{ns}/d/sha256/{HashOf("one")}",
+            await StoreKeyAsync(new IStorageDriverTargetInfo.Workflow(ns, "wf", "run", "WF"), "one"));
+    }
+
+    [Fact]
     public async Task StoreAsync_SamePayloadTwiceInOneCall_UploadsOnce()
     {
         var client = new FakeS3Client();
