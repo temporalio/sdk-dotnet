@@ -20,7 +20,8 @@ using Xunit.Abstractions;
 /// </summary>
 /// <remarks>
 /// A workflow or standalone activity started by a handler, or an update it sends, returns its
-/// result and failure to the Nexus caller, which decodes them with the operation's Nexus context.
+/// result, failure or cancellation details to the Nexus caller, which decodes them with the
+/// operation's Nexus context.
 /// The handler sends that context with the request, the server propagates it to the worker, and
 /// clients reading the outcome decode with the context the server returns. Every test runs with
 /// <see cref="SigningRecordingCodec"/>, which fails a decode under any other context.
@@ -49,6 +50,7 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
         Async,
         Retry,
         Rejection,
+        Cancellation,
     }
 
     [NexusService]
@@ -85,6 +87,10 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
                 return Task.FromException<string>(new ApplicationFailureException(
                     "nexus-started-failure", details: new object?[] { "failure-detail" }, nonRetryable: true));
             }
+            if (input.Outcome == Outcome.Cancellation)
+            {
+                return CancelWithDetailsAsync();
+            }
             if (input.Outcome == Outcome.Retry)
             {
                 if (Workflow.Info.Attempt == 1)
@@ -101,6 +107,19 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
                 }
             }
             return Task.FromResult(input.Value);
+
+            static async Task<string> CancelWithDetailsAsync()
+            {
+                try
+                {
+                    await Workflow.WaitConditionAsync(() => false);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw new CanceledFailureException("nexus-started-cancel", new object?[] { "cancel-detail" });
+                }
+                return string.Empty;
+            }
         }
     }
 
@@ -211,6 +230,7 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
     [InlineData(Outcome.Result)]
     [InlineData(Outcome.Failure)]
     [InlineData(Outcome.ContinueAsNew)]
+    [InlineData(Outcome.Cancellation)]
     public async Task Workflow_StartedByNexusHandler_UsesTheNexusContext(Outcome outcome)
     {
         await RunAsync(nameof(INexusStartedService.StartWorkflow), async (client, nexusClient, context, _) =>
@@ -227,6 +247,23 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
                 var exc = await Assert.ThrowsAsync<WorkflowFailedException>(() => handle.GetResultAsync());
                 var appFailure = Assert.IsType<ApplicationFailureException>(exc.InnerException);
                 Assert.Equal("failure-detail", appFailure.Details.ElementAt<string>(0));
+            }
+            else if (outcome == Outcome.Cancellation)
+            {
+                var operation = await nexusClient.StartNexusOperationAsync(
+                    svc => svc.StartWorkflow(input), OperationOptions());
+                // The handler starts the workflow after the operation is scheduled
+                await AssertMore.EventuallyAsync(async () => Assert.Equal(
+                    Api.Enums.V1.PendingNexusOperationState.Started,
+                    (await operation.DescribeAsync()).RawDescription.Info.State));
+                await handle.CancelAsync();
+                var operationExc = await Assert.ThrowsAsync<NexusOperationFailedException>(
+                    () => operation.GetResultAsync());
+                var operationCanceled = Assert.IsType<CanceledFailureException>(operationExc.InnerException);
+                Assert.Equal("cancel-detail", operationCanceled.Details.ElementAt<string>(0));
+                var exc = await Assert.ThrowsAsync<WorkflowFailedException>(() => handle.GetResultAsync());
+                var canceled = Assert.IsType<CanceledFailureException>(exc.InnerException);
+                Assert.Equal("cancel-detail", canceled.Details.ElementAt<string>(0));
             }
             else
             {
@@ -250,9 +287,13 @@ public class NexusStartedSerializationContextTests : WorkflowEnvironmentTestBase
             // The input keeps the workflow context
             Assert.All(started.Input.Payloads_, p => Assert.Null(SigningRecordingCodec.SignatureOf(p)));
             var closeEvent = events.Last();
-            var closePayload = outcome == Outcome.Failure ?
-                closeEvent.WorkflowExecutionFailedEventAttributes.Failure.ApplicationFailureInfo.Details.Payloads_.First() :
-                closeEvent.WorkflowExecutionCompletedEventAttributes.Result.Payloads_.First();
+            var closePayload = outcome switch
+            {
+                Outcome.Failure =>
+                    closeEvent.WorkflowExecutionFailedEventAttributes.Failure.ApplicationFailureInfo.Details.Payloads_.First(),
+                Outcome.Cancellation => closeEvent.WorkflowExecutionCanceledEventAttributes.Details.Payloads_.First(),
+                _ => closeEvent.WorkflowExecutionCompletedEventAttributes.Result.Payloads_.First(),
+            };
             Assert.Equal(SigningRecordingCodec.Signature(context), SigningRecordingCodec.SignatureOf(closePayload));
         });
     }
