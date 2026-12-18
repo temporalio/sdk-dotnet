@@ -1,0 +1,1 @@
+**Experimental**: The S3 storage driver now stores a payload whose key would exceed 1,024 bytes under `v0/ns/{namespace}/d/sha256/{hash}`, or `v0/ep/{endpoint}/d/sha256/{hash}` for a Nexus operation, instead of failing to store it.

@@ -41,6 +41,7 @@ namespace Temporalio.Extensions.Aws.S3Driver
         private const string ClaimKey = "key";
         private const string ClaimHashAlgorithm = "hash_algorithm";
         private const string ClaimHashValue = "hash_value";
+        private const int MaxKeyBytes = 1024;
         private const string NullSegment = "null";
         private const string SafeSpecialCharacters = "!-_.*'()";
 
@@ -235,26 +236,26 @@ namespace Temporalio.Extensions.Aws.S3Driver
             return hex.ToString();
         }
 
-        private static string ContextKeySegments(
+        private static (string Scope, string Target) ContextKeySegments(
             IStorageDriverTargetInfo? target, string? @namespace) =>
             target switch
             {
-                IStorageDriverTargetInfo.Workflow workflow =>
-                    $"/ns/{EncodeKeySegment(workflow.Namespace)}" +
+                IStorageDriverTargetInfo.Workflow workflow => (
+                    $"/ns/{EncodeKeySegment(workflow.Namespace)}",
                     $"/wt/{EncodeKeySegment(workflow.WorkflowType)}" +
                     $"/wi/{EncodeKeySegment(workflow.WorkflowId)}" +
-                    $"/ri/{EncodeKeySegment(workflow.RunId)}",
-                IStorageDriverTargetInfo.Activity activity =>
-                    $"/ns/{EncodeKeySegment(activity.Namespace)}" +
+                    $"/ri/{EncodeKeySegment(workflow.RunId)}"),
+                IStorageDriverTargetInfo.Activity activity => (
+                    $"/ns/{EncodeKeySegment(activity.Namespace)}",
                     $"/at/{EncodeKeySegment(activity.ActivityType)}" +
                     $"/ai/{EncodeKeySegment(activity.ActivityId)}" +
-                    $"/ri/{EncodeKeySegment(activity.RunId)}",
+                    $"/ri/{EncodeKeySegment(activity.RunId)}"),
                 // Without an endpoint there is no authorization scope to key by.
-                IStorageDriverTargetInfo.Nexus { Endpoint: { Length: > 0 } } nexus =>
-                    $"/ep/{EncodeKeySegment(nexus.Endpoint)}" +
+                IStorageDriverTargetInfo.Nexus { Endpoint: { Length: > 0 } } nexus => (
+                    $"/ep/{EncodeKeySegment(nexus.Endpoint)}",
                     $"/sv/{EncodeKeySegment(nexus.Service)}" +
-                    $"/op/{EncodeKeySegment(nexus.Operation)}",
-                _ => $"/ns/{EncodeKeySegment(@namespace)}",
+                    $"/op/{EncodeKeySegment(nexus.Operation)}"),
+                _ => ($"/ns/{EncodeKeySegment(@namespace)}", string.Empty),
             };
 
         /// <summary>
@@ -286,7 +287,9 @@ namespace Temporalio.Extensions.Aws.S3Driver
         }
 
         private StoredObject NewStoredObject(
-            StorageDriverStoreContext context, Payload payload, string contextSegments)
+            StorageDriverStoreContext context,
+            Payload payload,
+            (string Scope, string Target) contextSegments)
         {
             var bucket = bucketSelector(context, payload);
             var data = payload.ToByteArray();
@@ -297,7 +300,15 @@ namespace Temporalio.Extensions.Aws.S3Driver
                     $"of {MaxPayloadSize} bytes");
             }
             var hashValue = Sha256Hex(data);
-            return new(payload, bucket, $"v0{contextSegments}/d/sha256/{hashValue}", hashValue, data);
+            var digest = $"/d/sha256/{hashValue}";
+            var key = $"v0{contextSegments.Scope}{contextSegments.Target}{digest}";
+            if (Encoding.UTF8.GetByteCount(key) > MaxKeyBytes)
+            {
+                // Keep the namespace or endpoint scope for authorization policies. A key that is
+                // still too long is left for S3 to reject.
+                key = $"v0{contextSegments.Scope}{digest}";
+            }
+            return new(payload, bucket, key, hashValue, data);
         }
 
         /// <summary>
