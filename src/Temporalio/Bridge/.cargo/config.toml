@@ -1,0 +1,2 @@
+[alias]
+build-bridge = "build --locked --features temporalio-sdk-core-c-bridge/disable_workflow_task_chunking"
