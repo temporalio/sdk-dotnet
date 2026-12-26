@@ -50,6 +50,11 @@ The shared fixture starts a real local Temporal server with an automatically
 assigned port. Capture rejects external-server and environment-config overrides.
 Time-skipping, in-memory server substitutions, cloud services, external object
 storage, and credentials are not supported.
+The reviewed `ExternalStorageEndToEndTests.InMemoryStorageDriver` is a test-only
+exception for local payload storage, not a server replacement or external service.
+Its opt-in constructor hook snapshots original `Payload` protobuf bytes under
+their unchanged claim keys. The original driver still performs storage and
+retrieval; neither histories nor reference payloads are expanded or rewritten.
 
 The fixture's client observes successful starts, signal-with-start,
 update-with-start, and concrete executions in schedule descriptions' recent
@@ -128,6 +133,22 @@ producers remain unreviewed or have factories without capture evidence. A
 passing capture with zero replayable histories is distinct from an unrun case.
 Replay receipts remain separately required; an inventory export entry does not
 claim replay success.
+
+### In-memory payload sidecars
+
+Only the explicitly reviewed, nonfaulting original driver is supported. Each
+case's `in_memory_storage` descriptor binds `in-memory-storage.json` by SHA-256;
+the index binds the exact driver name/type/implementation and every
+`storage/<sha256>.payload` file. Replay creates a fresh original factory and
+driver for each case, verifies all files, restores those original claim keys,
+and rejects missing, tampered, duplicate, ambiguous, or unsupported data. Driver
+state and replay writes never carry across cases. Fault-injection drivers are
+not replaced with successful stores.
+
+Replay receipts and publication checks bind the manifest, history, index, and
+all payload blobs. Snapshot identity participates in the conservative
+application/configuration key. A receipt for only `history.json` and
+`manifest.json` cannot authorize publication of a storage-backed case.
 
 Historical `prepare` uses the explicitly reviewed
 `HISTORICAL_PLUMBING_REVISION` in `scripts/history_corpus.py` for backported hooks

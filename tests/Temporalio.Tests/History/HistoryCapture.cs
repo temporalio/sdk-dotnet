@@ -31,6 +31,8 @@ public sealed class HistoryCapture : IDisposable
     private readonly string sourceRevision;
     private readonly MethodInfo factory;
 
+    public HistoryInMemoryStorage Storage { get; } = new();
+
     public HistoryCapture(
         string directory, string testId, string displayName, Type testClass, string factory)
     {
@@ -175,6 +177,7 @@ public sealed class HistoryCapture : IDisposable
         var candidates = 0;
         var retained = 0;
         var omitted = 0;
+        var storage = Storage.Snapshot();
         foreach (var (execution, history) in histories)
         {
             candidates++;
@@ -224,6 +227,7 @@ public sealed class HistoryCapture : IDisposable
                     status = "unresolved",
                     reason = "Managed workflow/configuration dependency closure not established; retained without structural deduplication",
                 },
+                in_memory_storage = storage?.Descriptor,
             };
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             var staging = Path.Combine(Path.GetDirectoryName(destination)!, $".staging-{Guid.NewGuid()}");
@@ -231,6 +235,15 @@ public sealed class HistoryCapture : IDisposable
             try
             {
                 await File.WriteAllBytesAsync(Path.Combine(staging, "history.json"), bytes);
+                if (storage != null)
+                {
+                    foreach (var file in storage.Files)
+                    {
+                        var target = Path.Combine(staging, file.Key);
+                        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                        await File.WriteAllBytesAsync(target, file.Value);
+                    }
+                }
                 await File.WriteAllBytesAsync(
                     Path.Combine(staging, "manifest.json"),
                     JsonSerializer.SerializeToUtf8Bytes(manifest, ManifestJsonOptions));

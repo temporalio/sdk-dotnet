@@ -419,12 +419,14 @@ def prepare_source_analysis(revision: str) -> Path:
 
 
 def replay(corpus: Path, assembly: Path | None, runner: Path) -> None:
+    from history_artifacts import case_artifacts
+
     manifests = sorted(corpus.glob("*/*/*/manifest.json"))
     if not manifests:
         raise ValueError("No history cases")
     before = {
-        str(path.relative_to(corpus)): sha(path.read_bytes())
-        for manifest in manifests for path in (manifest, manifest.parent / "history.json")
+        str(path.relative_to(corpus)): digest
+        for manifest in manifests for path, digest in case_artifacts(manifest).items()
     }
     groups = {}
     for path in manifests:

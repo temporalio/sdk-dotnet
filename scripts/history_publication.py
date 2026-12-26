@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from history_artifacts import case_artifacts
 
 
 def digest_file(path: Path) -> str:
@@ -54,6 +55,7 @@ def application_identity(manifest: dict, analysis: dict) -> tuple[str | None, st
         "workflow_type": manifest["workflow_type"],
         "environment": manifest["workflow_environment"],
         "runtime": manifest["runtime"],
+        "in_memory_storage": manifest.get("in_memory_storage"),
     }
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest(), (
         "Matching scoped workflow/helper source, resolved dependencies and effective factory configuration"
@@ -134,10 +136,13 @@ def validation_evidence(cases: list[dict], directory: Path, current_sdk: str) ->
         manifest = case["manifest"]
         relative = case["relative_manifest"]
         history_relative = str(Path(relative).with_name("history.json"))
+        artifact_files = case.get("artifact_files", {})
         evidence = {"producing": [], "current": []}
         for path, files, loaded in receipts:
             if files.get(relative) != case["manifest_sha256"] or \
                     files.get(history_relative) != case["history_sha256"]:
+                continue
+            if any(files.get(name) != value for name, value in artifact_files.items()):
                 continue
             for item in loaded:
                 assembly = item.get("test_assembly", {})
@@ -236,6 +241,10 @@ def publication_plan(
                 "case": str(path), "relative_manifest": str(path.relative_to(corpus)),
                 "manifest_sha256": digest_file(path), "history_sha256": checksum,
                 "history_path": str(history), "manifest": manifest,
+                "artifact_files": {
+                    str(artifact.relative_to(corpus)): digest
+                    for artifact, digest in case_artifacts(path).items()
+                },
             })
     if not cases:
         raise ValueError("No publication candidates")

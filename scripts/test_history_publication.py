@@ -99,6 +99,9 @@ class HistoryPublicationTests(unittest.TestCase):
                 "version": 1, "files": files, "loaded": [result("current")],
             }))
             publication.validation_evidence([case], directory, "current")
+            case["artifact_files"] = {"sdk/recipe/history/storage/blob.payload": "blob"}
+            with self.assertRaisesRegex(ValueError, "Missing hash-bound"):
+                publication.validation_evidence([case], directory, "current")
             self.assertTrue(all(case["validation"].values()))
             case["history_sha256"] = "tampered"
             with self.assertRaisesRegex(ValueError, "Missing hash-bound"):

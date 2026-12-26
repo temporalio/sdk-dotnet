@@ -16,6 +16,7 @@ using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
+using History = Temporalio.Tests.History;
 
 public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
 {
@@ -251,7 +252,20 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 .ExecuteNexusOperationAsync(svc => svc.Echo(input));
     }
 
-    [Fact]
+    public static WorkflowReplayer CreateCompletionStorageHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            Interceptors = new[] { new XunitExceptionInterceptor() },
+            DataConverter = DataConverter.Default with
+            {
+                ExternalStorage = new ExternalStorage(new InMemoryStorageDriver("mem"))
+                {
+                    PayloadSizeThreshold = 1,
+                },
+            },
+        }.AddWorkflow<ResultWorkflow>());
+
+    [History.HistoryFact(nameof(CreateCompletionStorageHistoryReplayer))]
     public async Task CompletionResult_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -1141,7 +1155,21 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         // Worker and client reach this concurrently, so it is thread-safe.
         private readonly ConcurrentDictionary<string, Payload> stored = new();
 
-        public InMemoryStorageDriver(string name) => Name = name;
+        public InMemoryStorageDriver(string name)
+        {
+            Name = name;
+            History.HistoryInMemoryStorage.Observe(
+                this,
+                () => stored.ToDictionary(pair => pair.Key, pair => pair.Value.ToByteArray(), StringComparer.Ordinal),
+                snapshot =>
+                {
+                    stored.Clear();
+                    foreach (var pair in snapshot)
+                    {
+                        stored[pair.Key] = Payload.Parser.ParseFrom(pair.Value);
+                    }
+                });
+        }
 
         public string Name { get; }
 

@@ -74,7 +74,20 @@ public static class HistoryReplayCommand
                     throw new InvalidOperationException("History checksum mismatch");
                 }
                 var reference = manifest.GetProperty("replay_factory").GetString()!;
-                if (!replayers.TryGetValue(reference, out var replayer))
+                WorkflowReplayer replayer;
+                if (manifest.TryGetProperty("in_memory_storage", out var storage) &&
+                    storage.ValueKind != JsonValueKind.Null)
+                {
+                    var restore = assembly.GetType(
+                        "Temporalio.Tests.History.HistoryInMemoryStorage", throwOnError: true)!.
+                        GetMethod("Reconstruct", BindingFlags.Public | BindingFlags.Static)!;
+                    replayer = restore.Invoke(null, new object[]
+                    {
+                        Path.GetDirectoryName(path)!, storage.GetRawText(), reference,
+                    }) as WorkflowReplayer ??
+                        throw new InvalidOperationException("Storage reconstruction returned an incompatible replayer");
+                }
+                else if (!replayers.TryGetValue(reference, out replayer!))
                 {
                     var parts = reference.Split(':');
                     var method = assembly.GetType(parts[0], throwOnError: true)!.
