@@ -105,6 +105,21 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
             AddWorkflow<CancelChildWorkflow>().AddWorkflow<CancelChildWorkflow.ChildWorkflow>());
 
+    public static WorkflowReplayer CreateLifecycleHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<CancelWorkflow>().AddWorkflow<CancelWorkflow.SwallowCancelChildWorkflow>().
+            AddWorkflow<FailOnBadInputWorkflow>().
+            AddWorkflow<StartCompleteSameTaskParentWorkflow>().AddWorkflow<StartCompleteSameTaskChildWorkflow>().
+            AddWorkflow<DynamicWorkflow>().
+            AddWorkflow<InfoWorkflow>().AddWorkflow<InfoFromChildWorkflow>().
+            AddWorkflow<UpdateValidatorAfterClientCallWorkflow>().
+            AddWorkflow<PayloadMissingWorkflow>().
+            AddWorkflow<SignalsSameTaskWorkflow>());
+
+    public static WorkflowReplayer CreateManualDefinitionHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().
+            AddWorkflow(WorkflowDefinition.Create(typeof(SimpleWorkflow), "other-name", null)));
+
     public static WorkflowReplayer CreateSignalChildHistoryReplayer() =>
         new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
             AddWorkflow<SignalChildWorkflow>().AddWorkflow<SignalChildWorkflow.ChildWorkflow>());
@@ -132,7 +147,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateManualDefinitionHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_ManualDefinition_Succeeds()
     {
         using var worker = new TemporalWorker(
@@ -149,7 +164,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_UnknownWorkflow_ProperlyFails()
     {
         await ExecuteWorkerAsync<SimpleWorkflow>(async worker =>
@@ -457,7 +472,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             Workflow.ExecuteChildWorkflowAsync((InfoWorkflow wf) => wf.RunAsync());
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Info_Succeeds()
     {
         // Normal info
@@ -924,7 +939,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Activity cancellation can complete after worker shutdown begins, exposing a bridge finalization race.")]
@@ -976,7 +991,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
                     () => handle.QueryAsync(wf => wf.ChildWaiting())));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Cancel_ProperlyIgnored()
     {
         Task AssertProperlyIgnored(
@@ -3925,7 +3940,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Dynamic_CalledProperly()
     {
         await ExecuteWorkerAsync<DynamicWorkflow>(
@@ -5123,7 +5138,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_ValidatorRunsAfterClientCallBeforeWorker()
     {
         // A typed update call resolves the update definition without a validator. It must not be
@@ -5544,7 +5559,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_BadInput_CanFailWorkflow()
     {
         await ExecuteWorkerAsync<FailOnBadInputWorkflow>(async worker =>
@@ -6449,7 +6464,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             new TemporalWorkerOptions().AddAllActivities(acts));
     }
 
-    [Theory]
+    [History.HistoryTheory(nameof(CreateHistoryReplayer))]
     // 0 means non-blocking
     [InlineData(0, true)]
     [InlineData(0, false)]
@@ -7766,7 +7781,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public async Task SignalAsync(string value) => signals.Add(value);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_SignalsSameTask_ExecuteBeforeMain()
     {
         // Start the workflow with no worker
@@ -8526,7 +8541,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public static string? DoSomething() => null;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_PayloadMissing_StillWorks()
     {
         // This test confirms that the absence of a payload inside activity and child workflow
@@ -8893,7 +8908,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_StartCompleteSameTask_ChildWorks()
     {
         // This test confirms behavior of a child workflow being initiated and completing in the
