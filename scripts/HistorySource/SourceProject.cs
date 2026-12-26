@@ -101,12 +101,23 @@ internal sealed class SourceProject(CSharpCompilation compilation, IReadOnlyDict
 
     internal AnalysisResult Analyze(string factoryReference, string workflowType)
     {
+        if (Compilation.SyntaxTrees.Any(tree => tree.GetRoot().DescendantTokens().Any(token =>
+            token.IsKind(SyntaxKind.IdentifierToken) &&
+            token.ValueText is "ModuleInitializer" or "ModuleInitializerAttribute")))
+        {
+            throw new UnresolvedException("Application module initialization requires separate reachability proof");
+        }
         var parts = factoryReference.Split(':');
         var type = Compilation.GetTypeByMetadataName(parts[0]) ??
             throw new UnresolvedException("Factory type is unavailable");
         var method = type.GetMembers(parts[1]).OfType<IMethodSymbol>().
             SingleOrDefault(method => method.IsStatic && method.Parameters.Length == 0) ??
             throw new UnresolvedException("Factory must resolve uniquely to a zero-argument static method");
+        if (type.StaticConstructors.Any(constructor => !constructor.IsImplicitlyDeclared) ||
+            type.GetMembers().OfType<IFieldSymbol>().Any(field => field.IsStatic && !field.IsConst))
+        {
+            throw new UnresolvedException("Factory containing-type static initialization requires separate proof");
+        }
         var configuration = new SourceGraph(this, factory: true);
         configuration.AddMember(method);
         var candidates = configuration.Registrations.

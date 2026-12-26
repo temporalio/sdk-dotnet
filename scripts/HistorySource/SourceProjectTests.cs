@@ -99,6 +99,18 @@ public class SourceProjectTests
         Assert.NotEmpty(project.Analyze("Tests:Create", "Example").Implementation);
     }
 
+    [Theory]
+    [InlineData("static Tests() { }", "static initialization")]
+    [InlineData("[System.Runtime.CompilerServices.ModuleInitializer] public static void Initialize() { }", "module initialization")]
+    public void HiddenInitialization_IsUnresolved(string initializer, string reason)
+    {
+        var project = Project("1.17.0.0", "sdk", "helper", "config", initializer: initializer);
+        Assert.Contains(
+            reason,
+            Assert.Throws<UnresolvedException>(() =>
+                project.Analyze("Tests:Create", "Example")).Message);
+    }
+
     private static SourceProject Project(
         string sdkVersion,
         string sdkBody,
@@ -106,7 +118,8 @@ public class SourceProjectTests
         string configuration,
         string unrelated = "unrelated",
         string expression = "Helper.Value()",
-        string? dependencyBody = null)
+        string? dependencyBody = null,
+        string initializer = "")
     {
         var platform = PlatformPaths.Select(path => MetadataReference.CreateFromFile(path)).ToArray();
         var sdk = CSharpCompilation.Create(
@@ -142,6 +155,7 @@ public class SourceProjectTests
             public class WorkflowEnvironmentTestBase { }
             public class Tests : WorkflowEnvironmentTestBase
             {
+                {{initializer}}
                 public static WorkflowReplayer Create() =>
                     new(new WorkflowReplayerOptions { Setting = "{{configuration}}" }.AddWorkflow<Example>());
                 public static string Unrelated() => "{{unrelated}}";
