@@ -27,6 +27,7 @@ using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
 using Failure = Temporalio.Api.Failure.V1.Failure;
+using History = Temporalio.Tests.History;
 
 public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
 {
@@ -35,6 +36,30 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     {
     }
 
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<SimpleWorkflow>().
+            AddWorkflow<IInterfaceWorkflow.InterfaceWorkflow>().
+            AddWorkflow<RecordWorkflow>().
+            AddWorkflow<StructWorkflow>().
+            AddWorkflow<WorkflowInitWorkflow>().
+            AddWorkflow<WorkflowInitNoParamsWorkflow>().
+            AddWorkflow<MultiParamWorkflow>().
+            AddWorkflow<DefaultParamWorkflow>().
+            AddWorkflow<TimerWorkflow>().
+            AddWorkflow<SignalWorkflow>().
+            AddWorkflow<QueryWorkflow>().
+            AddWorkflow<WaitConditionWorkflow>().
+            AddWorkflow<ContinueAsNewWorkflow>().
+            AddWorkflow<SimpleActivityWorkflow>().
+            AddWorkflow<SimpleChildWorkflow>().
+            AddWorkflow<SimpleChildWorkflow.ResultNoArg>().
+            AddWorkflow<SimpleChildWorkflow.ResultWithArg>().
+            AddWorkflow<SimpleChildWorkflow.NoResultNoArg>().
+            AddWorkflow<SimpleChildWorkflow.NoResultWithArg>().
+            AddWorkflow<SimpleChildWorkflow.ResultMultiArg>().
+            AddWorkflow<SimpleChildWorkflow.NoResultMultiArg>());
+
     [Workflow]
     public class SimpleWorkflow
     {
@@ -42,7 +67,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task<string> RunAsync(string name) => Task.FromResult($"Hello, {name}!");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Simple_Succeeds()
     {
         await ExecuteWorkerAsync<SimpleWorkflow>(async worker =>
@@ -98,7 +123,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Interface_Succeeds()
     {
         await ExecuteWorkerAsync<IInterfaceWorkflow.InterfaceWorkflow>(async worker =>
@@ -119,7 +144,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task<string> RunAsync() => Task.FromResult($"Hello, Temporal!");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Record_Succeeds()
     {
         await ExecuteWorkerAsync<RecordWorkflow>(async worker =>
@@ -140,7 +165,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 #pragma warning restore IDE0250, CA1815, CA1815
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Struct_Succeeds()
     {
         await ExecuteWorkerAsync<StructWorkflow>(async worker =>
@@ -164,7 +189,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task<string> RunAsync(string _) => Task.FromResult($"Hello, {name}!");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WorkflowInit_Succeeds()
     {
         await ExecuteWorkerAsync<WorkflowInitWorkflow>(async worker =>
@@ -188,7 +213,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task<string> RunAsync() => Task.FromResult($"Hello, Temporal!");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WorkflowInitNoParams_Succeeds()
     {
         await ExecuteWorkerAsync<WorkflowInitNoParamsWorkflow>(async worker =>
@@ -515,7 +540,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task<string> RunAsync(string param1, string param2) => Task.FromResult($"{param1}:{param2}");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_MultiParam_Succeeds()
     {
         await ExecuteWorkerAsync<MultiParamWorkflow>(async worker =>
@@ -536,7 +561,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             Task.FromResult($"{param1}:{param2}");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_DefaultParam_Succeeds()
     {
         await ExecuteWorkerAsync<DefaultParamWorkflow>(async worker =>
@@ -586,7 +611,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             int CancelAfterMS = 0);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Timer_Succeeds()
     {
         await ExecuteWorkerAsync<TimerWorkflow>(async worker =>
@@ -619,7 +644,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_TimerCancelBefore_ProperlyCanceled()
     {
         await ExecuteWorkerAsync<TimerWorkflow>(async worker =>
@@ -637,7 +662,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_TimerCancelAfter_ProperlyCanceled()
     {
         await ExecuteWorkerAsync<TimerWorkflow>(async worker =>
@@ -661,7 +686,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_TimerInfinite_NeverCreatesTask()
     {
         await ExecuteWorkerAsync<TimerWorkflow>(async worker =>
@@ -698,7 +723,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_TimerZero_LikeOneMillisecond()
     {
         await ExecuteWorkerAsync<TimerWorkflow>(async worker =>
@@ -998,7 +1023,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public IList<string> Events() => events;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Signals_ProperlyHandled()
     {
         await ExecuteWorkerAsync<SignalWorkflow>(async worker =>
@@ -1042,7 +1067,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Signals_SignalWithStart()
     {
         await ExecuteWorkerAsync<SignalWorkflow>(async worker =>
@@ -1146,7 +1171,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Queries_ProperlyHandled()
     {
         await ExecuteWorkerAsync<QueryWorkflow>(async worker =>
@@ -1325,7 +1350,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
 #pragma warning restore CA1849 // Call async methods when in an async method
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WaitCondition_Succeeds()
     {
         await ExecuteWorkerAsync<WaitConditionWorkflow>(async worker =>
@@ -1340,7 +1365,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WaitConditionManualCancel_ProperlyCancels()
     {
         await ExecuteWorkerAsync<WaitConditionWorkflow>(async worker =>
@@ -1358,7 +1383,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WaitConditionWorkflowCancel_ProperlyCancels()
     {
         await ExecuteWorkerAsync<WaitConditionWorkflow>(async worker =>
@@ -1377,7 +1402,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WaitConditionTimeout_ProperlyTimesOut()
     {
         await ExecuteWorkerAsync<WaitConditionWorkflow>(async worker =>
@@ -1691,7 +1716,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_ContinueAsNew_ProperlyContinues()
     {
         await ExecuteWorkerAsync<ContinueAsNewWorkflow>(async worker =>
@@ -1979,7 +2004,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public async Task InstanceNoResultWithArgAsync(string arg) => Assert.Equal("8", arg);
     }
 
-    [Theory]
+    [History.HistoryTheory(nameof(CreateHistoryReplayer))]
     [InlineData(true)]
     [InlineData(false)]
     public async Task ExecuteWorkflowAsync_SimpleActivity_ExecutesProperly(bool local)
@@ -2293,7 +2318,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_SimpleChild_ExecutesProperly()
     {
         await ExecuteWorkerAsync<SimpleChildWorkflow>(
