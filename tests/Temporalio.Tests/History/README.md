@@ -89,10 +89,80 @@ counts. A parent history does not replace replaying its children's histories.
 
 Fresh histories stay available for producing- and candidate-SDK replay before
 publication. Exact recipe/history repeats share a case directory. Structural
-workflow/configuration dependency closure is unresolved: every case records that
-reason and is retained. Assembly binary differences are not semantic equivalence
-proofs. The same conservative policy applies across tests and SDK versions.
-Neither payload representation nor SDK control data is erased for comparison.
+workflow/configuration dependency closure is unresolved at capture time. Capture
+does not perform publication deduplication. Assembly binary differences are not
+semantic equivalence proofs.
+
+### Publication planning with Core
+
+Publication uses an explicitly supplied, already-built `core-history` executable.
+Normal SDK tests, capture, and replay have no comparator dependency and never
+build or download it.
+
+Build the optional managed source-analysis helper separately with `dotnet test`;
+it references Roslyn compiler assemblies supplied by the .NET SDK, not a shipped
+SDK library or a native build:
+
+```sh
+dotnet test scripts/HistorySource/HistorySource.csproj --maxcpucount:1 \
+  -p:UseSharedCompilation=false
+```
+
+```sh
+python3 scripts/history_corpus.py publication-plan \
+  build/history-corpus/fresh/1.10.0 \
+  build/history-corpus/fresh/1.17.0 \
+  build/history-corpus/fresh/1.21.1 \
+  --core-history /path/to/prebuilt/core-history \
+  --source-analyzer scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll \
+  --current-sdk-sha256 SHA256_OF_VALIDATED_CANDIDATE_TEMPORALIO_DLL \
+  --output build/history-corpus/publication-plan.json
+```
+
+Every candidate must first have producing- and current-SDK replay receipts binding
+its exact manifest/history bytes and source/assembly identity. The planner calls
+`core-history fingerprint HISTORY.json ...`, consumes its JSONL results, and
+records the executable checksum. Core alone owns structural history comparison;
+the .NET tooling never normalizes histories or interprets SDK control data.
+
+The plan reports Core groups and potential reductions separately from actual
+duplicate decisions. A structural match alone cannot remove a case. The local
+`scoped-application-source-v1` policy compares the selected committed workflow,
+reachable application helpers/types, and the factory's effective registration,
+converter, and interceptor configuration using resolved Roslyn symbols and
+normalized application syntax. It does not execute application code.
+Explicit `AddWorkflow<T>` registrations select the workflow. Unrelated test
+methods/files and other registered workflows' implementation bodies need not
+match; registry names/types and relevant configuration remain distinct.
+Compiler behavior options, replay environment/runtime, and resolved non-SDK
+dependency identities/hashes are preserved.
+
+SDK imports identify APIs rather than pinning the implementation under test.
+Producing SDK versions and test-assembly names/hashes/MVIDs remain provenance and
+replay evidence, never inter-release source-equivalence keys. Unsupported dynamic
+or virtual/interface application dispatch, reflection/ambient state, conditional
+source, mutable static state, missing bindings, and other unproven reachability
+retain cases with reasons rather than guessing at equivalence.
+Core errors, missing results, and unresolved source/configuration identity retain
+cases with explicit reasons. Missing validation evidence fails planning.
+
+Plans are written outside corpus inputs; corpus files are checked again for
+mutation afterward. No cases are rewritten, deleted, or published. Existing
+published cases are not automatically removed. The parent publication process
+must recheck the recorded case/representative checksums before applying a plan.
+
+### Scenario selection
+
+Opt-ins cover workflow initialization and parameter forms, timers and cancellation,
+signals/queries, memo/property behavior, local and remote activity timeout and
+cancellation, recursive child workflows, continue-as-new, updates and
+update-with-start, semaphore/mutex scheduling, and SDK-flag-sensitive signal and
+wait-condition ordering. Child families using the same logical `ChildWorkflow`
+name have separate factories; their implementations must not be mixed.
+
+Process-global replay-state tests, deliberately invalid validators/nondeterminism,
+unprocessed starts without completed tasks, and tests that replace implementations
+or need incompatible worker configurations are not automatically opted in.
 
 ## Historical SDK releases
 
@@ -104,6 +174,12 @@ python3 scripts/history_corpus.py prepare 1.10.0
 python3 scripts/history_corpus.py capture 1.10.0
 # Also supported: 1.17.0 and 1.21.1
 ```
+
+Use `capture VERSION --select REGEX` to collect a reviewed subset of the existing
+opted-in original method names. The selection is only a driver filter; it never
+copies current workflow implementations into historical releases. Capture reports
+and retained history counts must be inspected separately, including executions
+omitted for having no completed workflow task.
 
 `prepare` reads the real release tag, extracts its original sources, and adds
 only capture annotations, compatible factories, and test/build plumbing. It

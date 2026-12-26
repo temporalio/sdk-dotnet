@@ -17,13 +17,13 @@ class HistoryCorpusTests(unittest.TestCase):
                     original = corpus.run("git", "show", f"{version}:{path}") + "\n"
                     current = (corpus.ROOT / path).read_text()
                     backport, definitions = corpus.backport_test_file(current, original)
-                    self.assertEqual(23 if name == "WorkflowWorkerTests.cs" else 3, definitions)
+                    self.assertEqual(42 if name == "WorkflowWorkerTests.cs" else 3, definitions)
                     restored = re.sub(
-                        r"\n    public static WorkflowReplayer CreateHistoryReplayer\(\) =>\n.*?;\n",
+                        r"\n    public static WorkflowReplayer \w+\(\) =>\n.*?;\n",
                         "", backport, flags=re.S,
                     )
                     restored = re.sub(
-                        r"\[History\.History(Fact|Theory)\(nameof\(CreateHistoryReplayer\)\)\]",
+                        r"\[History\.History(Fact|Theory)\(nameof\(\w+\)\)\]",
                         r"[\1]", restored,
                     ).replace("\nusing History = Temporalio.Tests.History;", "")
                     self.assertEqual(original, restored)

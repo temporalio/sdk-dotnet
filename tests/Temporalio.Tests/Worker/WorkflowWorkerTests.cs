@@ -58,7 +58,33 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             AddWorkflow<SimpleChildWorkflow.NoResultNoArg>().
             AddWorkflow<SimpleChildWorkflow.NoResultWithArg>().
             AddWorkflow<SimpleChildWorkflow.ResultMultiArg>().
-            AddWorkflow<SimpleChildWorkflow.NoResultMultiArg>());
+            AddWorkflow<SimpleChildWorkflow.NoResultMultiArg>().
+            AddWorkflow<AssertWorkflow>().
+            AddWorkflow<PropertyWorkflow>().
+            AddWorkflow<MemoWorkflow>().
+            AddWorkflow<TimeoutActivityWorkflow>().
+            AddWorkflow<CancelActivityWorkflow>().
+            AddWorkflow<UpdateWorkflow>().
+            AddWorkflow<UpdateWithStartWorkflow>().
+            AddWorkflow<SemaphoreWorkflow>().
+            AddWorkflow<MultiSignalOrderWorkflow>().
+            AddWorkflow<MultiWaitConditionWorkflow>());
+
+    public static WorkflowReplayer CreateTimeoutChildHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<TimeoutChildWorkflow>().AddWorkflow<TimeoutChildWorkflow.ChildWorkflow>());
+
+    public static WorkflowReplayer CreateCancelChildHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<CancelChildWorkflow>().AddWorkflow<CancelChildWorkflow.ChildWorkflow>());
+
+    public static WorkflowReplayer CreateSignalChildHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<SignalChildWorkflow>().AddWorkflow<SignalChildWorkflow.ChildWorkflow>());
+
+    public static WorkflowReplayer CreateAlreadyStartedChildHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<AlreadyStartedChildWorkflow>().AddWorkflow<AlreadyStartedChildWorkflow.ChildWorkflow>());
 
     [Workflow]
     public class SimpleWorkflow
@@ -973,7 +999,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public async Task RunAsync() => Assert.Fail("Oh no");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Assert_FailsWorkflow()
     {
         await ExecuteWorkerAsync<AssertWorkflow>(async worker =>
@@ -1226,7 +1252,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public string Value { get; set; } = string.Empty;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Properties_ProperlySupported()
     {
         await ExecuteWorkerAsync<PropertyWorkflow>(async worker =>
@@ -1651,7 +1677,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public async Task ProceedAsync() => proceed = true;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Memo_ProperlyUpserted()
     {
         await ExecuteWorkerAsync<MemoWorkflow>(async worker =>
@@ -2119,7 +2145,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Theory]
+    [History.HistoryTheory(nameof(CreateHistoryReplayer))]
     [InlineData(true)]
     [InlineData(false)]
     public async Task ExecuteWorkflowAsync_TimeoutActivity_TimesOut(bool local)
@@ -2200,7 +2226,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public record Input(bool Local, bool BeforeStart);
     }
 
-    [Theory]
+    [History.HistoryTheory(nameof(CreateHistoryReplayer))]
     [InlineData(true)]
     [InlineData(false)]
     public async Task ExecuteWorkflowAsync_CancelActivity_Cancels(bool local)
@@ -2376,7 +2402,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
                 new() { RunTimeout = TimeSpan.FromMilliseconds(10) });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateTimeoutChildHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_TimeoutChild_TimesOut()
     {
         await ExecuteWorkerAsync<TimeoutChildWorkflow>(
@@ -2435,7 +2461,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateCancelChildHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_CancelChild_Cancels()
     {
         await ExecuteWorkerAsync<CancelChildWorkflow>(
@@ -2557,7 +2583,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public string? ChildId() => child?.Id;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateSignalChildHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_SignalChild_SignalsProperly()
     {
         await ExecuteWorkerAsync<SignalChildWorkflow>(
@@ -2605,7 +2631,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateAlreadyStartedChildHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_AlreadyStartedChild_FailsProperly()
     {
         await ExecuteWorkerAsync<AlreadyStartedChildWorkflow>(
@@ -4576,7 +4602,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             throw new InvalidOperationException("Intentional update invalid operation");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_AllOverloadsWork()
     {
         await ExecuteWorkerAsync<UpdateWorkflow>(async worker =>
@@ -4782,7 +4808,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_DuplicateMemoized()
     {
         await ExecuteWorkerAsync<UpdateWorkflow>(async worker =>
@@ -4913,7 +4939,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         // });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_RejectsWithNoValidatorOnBadArgument()
     {
         await ExecuteWorkerAsync<UpdateWorkflow>(async worker =>
@@ -4939,7 +4965,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_ClientCanceled()
     {
         await ExecuteWorkerAsync<UpdateWorkflow>(async worker =>
@@ -6281,7 +6307,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Semaphore_MultipleWaiters()
     {
         // This is a basic test of semaphore usage. We will make a semaphore with 2 allowed and 5
@@ -6341,7 +6367,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             new TemporalWorkerOptions().AddAllActivities(acts));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Mutex_MultipleWaiters()
     {
         // This is a basic test of mutex usage. We will make a mutex with 3 updates and confirm
@@ -7554,7 +7580,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public async Task FinishWaitingAsync() => finishWaiting = true;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_UpdateWithStart_Simple()
     {
         await ExecuteWorkerAsync<UpdateWithStartWorkflow>(async worker =>
@@ -7605,7 +7631,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_UpdateWithStart_UpdateFailure()
     {
         await ExecuteWorkerAsync<UpdateWithStartWorkflow>(async worker =>
@@ -7780,7 +7806,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public override Task<List<string>> RunAsync() => base.RunAsync();
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_MultiSignalOrder_ProperlyProcessesSignals()
     {
         await ExecuteWorkerAsync<MultiSignalOrderWorkflow>(
@@ -7862,7 +7888,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public override Task<List<string>> RunAsync() => base.RunAsync();
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_MultiWaitCondition_OnlyResolvesOneAtATime()
     {
         await ExecuteWorkerAsync<MultiWaitConditionWorkflow>(async worker =>

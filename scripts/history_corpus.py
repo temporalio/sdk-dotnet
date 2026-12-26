@@ -54,27 +54,28 @@ def extract(revision: str, destination: Path) -> None:
             target.chmod(member.mode & 0o777)
 
 def backport_test_file(current: str, original: str) -> tuple[str, int]:
-    factory = re.search(
-        r"    public static WorkflowReplayer CreateHistoryReplayer\(\) =>\n.*?;\n",
-        current, re.S,
-    )[0]
+    factories = re.findall(
+        r"    public static WorkflowReplayer \w+\(\) =>\n.*?;\n", current, re.S,
+    )
+    if not factories:
+        raise ValueError("No committed replay factories")
     replacements = 0
-    for marker, between, method in re.findall(
-        r"    \[History\.History(Fact|Theory)\(nameof\(CreateHistoryReplayer\)\)\]\n"
+    for marker, factory, between, method in re.findall(
+        r"    \[History\.History(Fact|Theory)\(nameof\((\w+)\)\)\]\n"
         r"((?:    \[InlineData[^\n]*\]\n)*)"
         r"    public async Task (\w+)", current
     ):
         pattern = rf"    \[{marker}\]\n({re.escape(between)})    public async Task {method}\b"
         original, count = re.subn(
             pattern,
-            rf"    [History.History{marker}(nameof(CreateHistoryReplayer))]\n"
+            rf"    [History.History{marker}(nameof({factory}))]\n"
             rf"\1    public async Task {method}", original,
         )
         if count != 1:
             raise ValueError(f"Historical opt-in not found uniquely: {method}")
         replacements += count
     declaration = re.search(r"public class \w+ : WorkflowEnvironmentTestBase\n\{", original)[0]
-    original = original.replace(declaration, declaration + "\n" + factory, 1)
+    original = original.replace(declaration, declaration + "\n" + "\n".join(factories), 1)
     directives = list(re.finditer(r"^using [^;\n]+;\n", original[:original.index(declaration)], re.M))
     aliases = [match for match in directives if " = " in match[0]]
     later_alias = next((match for match in aliases if match[0].split()[1] > "History"), None)
@@ -281,7 +282,7 @@ def package_environment() -> dict[str, str]:
     )
 
 
-def capture(version: str, check_only: bool = False) -> None:
+def capture(version: str, check_only: bool = False, selection: str | None = None) -> None:
     source = json.loads((STAGING / f"{version}-source.json").read_text())
     directory = Path(source["source_directory"])
     corpus = STAGING / "fresh" / version
@@ -297,11 +298,14 @@ def capture(version: str, check_only: bool = False) -> None:
         f"FullyQualifiedName=Temporalio.Tests.Worker.{path.stem}.{method}"
         for path in (directory / TESTS / "Worker").glob("*.cs")
         for method in re.findall(
-            r"\[History\.History(?:Fact|Theory)\(nameof\(CreateHistoryReplayer\)\)\]\n"
+            r"\[History\.History(?:Fact|Theory)\(nameof\(\w+\)\)\]\n"
             r"(?:    \[InlineData[^\n]*\]\n)*    public async Task (\w+)",
             path.read_text(),
         )
+        if selection is None or re.search(selection, method)
     ]
+    if not selected:
+        raise ValueError("No opted-in cases match the selection")
     if check_only:
         env.pop("TEMPORAL_TEST_HISTORY_DIR", None)
         selected = ["FullyQualifiedName~Temporalio.Tests.History.HistoryCaptureTests"]
@@ -372,6 +376,37 @@ def reconstruct(revision: str) -> Path:
         if actual != metadata.split()[2].decode():
             raise ValueError(f"Reconstructed source changed while building: {name.decode()}")
     return destination / TESTS / "bin/Debug/net10.0/Temporalio.Tests.dll"
+
+def prepare_source_analysis(revision: str) -> Path:
+    destination = STAGING / "source-analysis" / revision
+    attempt = 1
+    while destination.exists():
+        destination = STAGING / "source-analysis" / f"{revision}-{attempt}"
+        attempt += 1
+    extract(revision, destination)
+    project = destination / TESTS / "Temporalio.Tests.csproj"
+    if ET.parse(project).findall(".//ProjectReference"):
+        raise ValueError("Scoped analysis currently requires a committed package-based historical harness")
+    with (destination / "analysis-restore.log").open("w") as log:
+        subprocess.run(
+            ["dotnet", "restore", str(TESTS / "Temporalio.Tests.csproj"), "--disable-parallel",
+             "-p:RestoreLockedMode=true"],
+            cwd=destination, env=package_environment(), stdout=log, stderr=subprocess.STDOUT, check=True,
+        )
+    evaluated = run(
+        "dotnet", "msbuild", str(TESTS / "Temporalio.Tests.csproj"),
+        "-t:ResolveReferences", "-getItem:Compile,ReferencePath,Using",
+        "-getProperty:DefineConstants,LangVersion,Nullable,AllowUnsafeBlocks,CheckForOverflowUnderflow,Optimize",
+        "-nologo", "-m:1", cwd=destination, env=package_environment(),
+    )
+    evaluation, _ = json.JSONDecoder().raw_decode(evaluated[evaluated.index("{"):])
+    output = destination / "source-analysis.json"
+    output.write_text(json.dumps({
+        "source_revision": revision,
+        "directory": str(destination / TESTS),
+        "evaluation": evaluation,
+    }, indent=2) + "\n")
+    return output
 
 
 def replay(corpus: Path, assembly: Path | None, runner: Path) -> None:
@@ -456,21 +491,40 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("prepare", "capture", "check"):
-        sub.add_parser(command).add_argument("version", choices=RELEASES)
+        command_parser = sub.add_parser(command)
+        command_parser.add_argument("version", choices=RELEASES)
+        if command == "capture":
+            command_parser.add_argument("--select", help="Regex selecting original opted-in method names")
     replay_parser = sub.add_parser("replay")
     replay_parser.add_argument("corpus", type=Path)
     replay_parser.add_argument("--assembly", type=Path)
     replay_parser.add_argument("--runner", type=Path, required=True)
+    publication = sub.add_parser("publication-plan")
+    publication.add_argument("corpora", type=Path, nargs="+")
+    publication.add_argument("--core-history", type=Path, required=True)
+    publication.add_argument("--validation-dir", type=Path, default=STAGING / "validation")
+    publication.add_argument("--current-sdk-sha256", required=True)
+    publication.add_argument("--source-analyzer", type=Path, required=True)
+    publication.add_argument("--case-list", type=Path, help="Explicit case paths or an earlier plan's cases")
+    publication.add_argument("--output", type=Path, required=True)
     sub.add_parser("report").add_argument("corpus", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.version)
     elif args.command == "capture":
-        capture(args.version)
+        capture(args.version, selection=args.select)
     elif args.command == "check":
         capture(args.version, check_only=True)
     elif args.command == "replay":
         replay(args.corpus, args.assembly, args.runner)
+    elif args.command == "publication-plan":
+        from history_publication import publication_plan
+
+        publication_plan(
+            args.corpora, args.core_history, args.validation_dir, args.current_sdk_sha256,
+            args.output, args.source_analyzer, prepare_source_analysis, STAGING / "source-analysis",
+            args.case_list,
+        )
     else:
         report(args.corpus)
 
