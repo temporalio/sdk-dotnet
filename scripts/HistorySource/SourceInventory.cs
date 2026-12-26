@@ -185,7 +185,8 @@ internal sealed class SourceInventory(SourceProject project)
             {
                 result.Calls.Add(target);
             }
-            if (called.Name is "AddWorkflow" or "ExecuteWorkerAsync")
+            if (called.Name is "AddWorkflow" or "ExecuteWorkerAsync" ||
+                (called.Name == "ExecuteAsync" && called.ContainingType.Name == "WorkflowEventGroupsTests"))
             {
                 foreach (var workflow in called.TypeArguments.OfType<INamedTypeSymbol>())
                 {
@@ -202,8 +203,9 @@ internal sealed class SourceInventory(SourceProject project)
                             logical_name = name,
                             source,
                             location = workflow.DeclaringSyntaxReferences.Select(reference => Location(reference.GetSyntax())).ToArray(),
-                            helper_default_interceptor = called.Name == "ExecuteWorkerAsync" &&
-                                called.ContainingType.Name == "WorkflowWorkerTests",
+                            helper_default_interceptor =
+                                (called.Name == "ExecuteWorkerAsync" && called.ContainingType.Name == "WorkflowWorkerTests") ||
+                                (called.Name == "ExecuteAsync" && called.ContainingType.Name == "WorkflowEventGroupsTests"),
                         };
                     }
                 }

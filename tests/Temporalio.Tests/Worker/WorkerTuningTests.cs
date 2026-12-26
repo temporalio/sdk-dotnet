@@ -18,6 +18,10 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
     {
     }
 
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<SimpleWorkflow>().
+            AddWorkflow<OneTaskWf>().AddWorkflow<NexusCallingWorkflow>());
+
     [Workflow]
     public class SimpleWorkflow
     {
@@ -46,7 +50,7 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CanRunWith_ResourceBasedTuner()
     {
         using var worker = new TemporalWorker(
@@ -63,7 +67,7 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CanRunWith_CompositeTuner()
     {
         using var worker = new TemporalWorker(
@@ -222,7 +226,7 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact(Timeout = 10000)]
+    [History.HistoryFact(nameof(CreateHistoryReplayer), Timeout = 10000)]
     public async Task CanRunWith_CustomSlotSupplier_WithoutNexus()
     {
         var mySlotSupplier = new MySlotSupplier();
@@ -281,7 +285,7 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact(Timeout = 10000)]
+    [History.HistoryFact(nameof(CreateHistoryReplayer), Timeout = 10000)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires Cloud Nexus endpoint setup and cleanup.")]
@@ -366,7 +370,7 @@ public class WorkerTuningTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CanRunWith_ThrowingSlotSupplier()
     {
         var mySlotSupplier = new ThrowingSlotSupplier();

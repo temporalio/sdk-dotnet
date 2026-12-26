@@ -266,6 +266,7 @@ def prepare(version: str) -> None:
         "version": version, "release_revision": release, "source_revision": revision,
         "source_directory": str(destination), "branch": branch,
         "opt_in_definitions": selected, "sdk_packages": verified_packages,
+        "capture_plumbing_revision": HISTORICAL_PLUMBING_REVISION,
         "harness": {
             "dotnet_sdk": "10.0.201",
             "run_analyzers": version != "1.10.0",

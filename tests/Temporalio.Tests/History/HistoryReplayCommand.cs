@@ -1,5 +1,6 @@
 namespace Temporalio.Tests.History;
 
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Security.Cryptography;
@@ -110,13 +111,21 @@ public static class HistoryReplayCommand
             reconstructed_source_revision = args.Length == 3 ? args[2] : null,
             test_assembly = HistoryCapture.AssemblyIdentity(assembly),
             sdk_assembly = HistoryCapture.AssemblyIdentity(typeof(WorkflowReplayer).Assembly),
+            dependency_bindings = context.Bindings.ToArray(),
         }));
         return failures == 0 ? 0 : 1;
     }
 
+    internal static bool CanShareDependency(AssemblyName requested, string producerPath, Assembly candidate) =>
+        candidate.FullName == requested.FullName && !candidate.IsDynamic &&
+        SHA256.HashData(File.ReadAllBytes(producerPath)).
+            AsSpan().SequenceEqual(SHA256.HashData(File.ReadAllBytes(candidate.Location)));
+
     private sealed class HistoricalTests(string assemblyPath) : AssemblyLoadContext
     {
         private readonly AssemblyDependencyResolver resolver = new(assemblyPath);
+
+        public ConcurrentBag<object> Bindings { get; } = new();
 
         protected override Assembly? Load(AssemblyName assemblyName)
         {
@@ -128,7 +137,32 @@ public static class HistoryReplayCommand
                 return Default.LoadFromAssemblyName(new AssemblyName(assemblyName.Name));
             }
             var path = resolver.ResolveAssemblyToPath(assemblyName);
-            return path == null ? null : LoadFromAssemblyPath(path);
+            if (path == null)
+            {
+                return null;
+            }
+            Assembly? candidate = null;
+            try
+            {
+                candidate = Default.LoadFromAssemblyName(assemblyName);
+            }
+            catch (FileNotFoundException)
+            {
+            }
+            catch (FileLoadException)
+            {
+            }
+            // Identical interface libraries must have one CLR type identity across the SDK
+            // boundary. Different dependency builds remain isolated and can fail explicitly.
+            var shared = candidate != null && CanShareDependency(assemblyName, path, candidate);
+            Bindings.Add(new
+            {
+                requested = assemblyName.FullName,
+                producer_path = path,
+                producer_sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))),
+                binding = shared ? "byte-identical-default" : "historical",
+            });
+            return shared ? candidate : LoadFromAssemblyPath(path);
         }
     }
 }

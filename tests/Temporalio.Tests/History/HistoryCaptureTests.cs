@@ -44,6 +44,17 @@ public partial class HistoryCaptureTests
         Assert.Equal(expected, HistoryTestCase.ResolveFactory(method, new object[] { useCodec }));
     }
 
+    [Fact]
+    public void ReplayDependencySharing_RequiresExactIdentityAndBytes()
+    {
+        var assembly = typeof(HistoryCaptureTests).Assembly;
+        Assert.True(HistoryReplayCommand.CanShareDependency(assembly.GetName(), assembly.Location, assembly));
+        Assert.False(HistoryReplayCommand.CanShareDependency(
+            assembly.GetName(), typeof(Temporalio.Worker.WorkflowReplayer).Assembly.Location, assembly));
+        Assert.False(HistoryReplayCommand.CanShareDependency(
+            typeof(Temporalio.Worker.WorkflowReplayer).Assembly.GetName(), assembly.Location, assembly));
+    }
+
     // Historical harnesses may disable diagnostic analyzers, but must still compile generated implementations.
     [GeneratedRegex("^history-[0-9]+$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex GeneratedCasePattern();

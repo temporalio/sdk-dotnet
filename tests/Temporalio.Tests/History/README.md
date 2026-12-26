@@ -129,11 +129,26 @@ passing capture with zero replayable histories is distinct from an unrun case.
 Replay receipts remain separately required; an inventory export entry does not
 claim replay success.
 
+Historical `prepare` uses the explicitly reviewed
+`HISTORICAL_PLUMBING_REVISION` in `scripts/history_corpus.py` for backported hooks
+and selected factories. New current-only annotations do not silently become
+mandatory on releases where those tests did not exist. Historical opt-in source
+matching remains strict; advancing historical coverage requires reviewing and
+updating that immutable plumbing revision. The chosen revision is recorded in
+each preparation result.
+
 Fresh histories stay available for producing- and candidate-SDK replay before
 publication. Exact recipe/history repeats share a case directory. Structural
 workflow/configuration dependency closure is unresolved at capture time. Capture
 does not perform publication deduplication. Assembly binary differences are not
 semantic equivalence proofs.
+
+Replay isolates historical test assemblies while binding SDK references to the
+SDK under test. Non-SDK dependencies are shared with the default load context
+only when their full assembly identities and exact file hashes match; otherwise
+their original builds remain isolated. This preserves CLR identity for identical
+SDK-boundary interfaces without treating genuinely different dependency builds
+as equivalent. Replay summaries record those binding choices.
 
 ### Publication planning with Core
 
