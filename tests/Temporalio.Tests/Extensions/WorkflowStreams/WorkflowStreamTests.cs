@@ -13,7 +13,10 @@ public class WorkflowStreamTests : WorkflowEnvironmentTestBase
     {
     }
 
-    [Fact]
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<PublishingWorkflow>().AddWorkflow<StateCaptureWorkflow>());
+
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task WorkflowPublication_IsReceivedByTypedClientTopic()
     {
         using var worker = new TemporalWorker(
@@ -37,7 +40,7 @@ public class WorkflowStreamTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CaptureStateForContinueAsNewAsync_DisablesWorkflowPublication()
     {
         using var worker = new TemporalWorker(
