@@ -15,7 +15,7 @@ class HistoryCorpusTests(unittest.TestCase):
                 with self.subTest(version=version, file=name):
                     path = corpus.TESTS / "Worker" / name
                     original = corpus.run("git", "show", f"{version}:{path}") + "\n"
-                    current = (corpus.ROOT / path).read_text()
+                    current = corpus.historical_plumbing(path)
                     backport, definitions = corpus.backport_test_file(current, original)
                     self.assertEqual(42 if name == "WorkflowWorkerTests.cs" else 3, definitions)
                     restored = re.sub(

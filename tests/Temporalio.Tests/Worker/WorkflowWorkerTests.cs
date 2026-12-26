@@ -74,6 +74,33 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
             AddWorkflow<TimeoutChildWorkflow>().AddWorkflow<TimeoutChildWorkflow.ChildWorkflow>());
 
+    public static WorkflowReplayer CreateExtendedHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<LocalActivityBackoffOriginWorkflow>().
+            AddWorkflow<CurrentUpdateWorkflow>().
+            AddWorkflow<UserMetadataWorkflow>().
+            AddWorkflow<StandardLibraryCallsWorkflow>().
+            AddWorkflow<WorkflowMetadataWorkflow>().
+            AddWorkflow<IdConflictWorkflow>().
+            AddWorkflow<UnfinishedHandlersWorkflow>().
+            AddWorkflow<DeclaredTaskWorkflow>().
+            AddWorkflow<StdlibSemaphoreWorkflow>().
+            AddWorkflow<ConditionBounceWorkflow>().
+            AddWorkflow<NextRetryDelayWorkflow>().
+            AddWorkflow<BadSignalArgsDroppedWorkflow>().
+            AddWorkflow<CoroutinesAfterCompleteWorkflow>().
+            AddWorkflow<WorkflowUsingPriorities>().
+            AddWorkflow<DuplicateActivityWorkflow>().
+            AddWorkflow<ConditionEvaluationWorkflow>().
+            AddWorkflow<ImmediatelyCompleteUpdateAndWorkflow>().
+            AddWorkflow<LocalActivityMarkerArgumentsWorkflow>().
+            AddWorkflow<LastResultWorkflow>().
+            AddWorkflow<LastFailureWorkflow>().
+            AddWorkflow<HistoryInfoWorkflow>().
+            AddWorkflow<CallWorkflowInWaitConditionWorkflow>().
+            AddWorkflow<DynamicHandlersWorkflow>().
+            AddWorkflow<InstanceVisibleWorkflow>());
+
     public static WorkflowReplayer CreateCancelChildHistoryReplayer() =>
         new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
             AddWorkflow<CancelChildWorkflow>().AddWorkflow<CancelChildWorkflow.ChildWorkflow>());
@@ -387,7 +414,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             "Function during tracing event listener disabling created workflow commands");
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_StandardLibraryCalls_SucceedWhenValid()
     {
         Task AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario scenario) =>
@@ -510,7 +537,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             ContinueAsNewSuggested: Workflow.ContinueAsNewSuggested);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     [CloudTestExclusion(
         CloudTestExclusionReason.RequiresLocalServer,
         "Requires local dynamic configuration for the continue-as-new history threshold.")]
@@ -1143,7 +1170,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public IList<string> SignalArgs { get; } = new List<string>();
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_BadSignalArgs_ProperlyDropped()
     {
         await ExecuteWorkerAsync<BadSignalArgsDroppedWorkflow>(async worker =>
@@ -3679,7 +3706,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_LocalActivityTimerBackoff_KeepsOrigin()
     {
         await ExecuteWorkerAsync<LocalActivityBackoffOriginWorkflow>(
@@ -3985,7 +4012,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_DynamicHandlers_AddedRemovedProperly()
     {
         await ExecuteWorkerAsync<DynamicHandlersWorkflow>(
@@ -4143,7 +4170,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_DuplicateActivity_DoesNotCacheInstance()
     {
         await ExecuteWorkerAsync<DuplicateActivityWorkflow>(
@@ -4456,7 +4483,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_LastFailure_ProperlyPresent()
     {
         await ExecuteWorkerAsync<LastFailureWorkflow>(async worker =>
@@ -4486,7 +4513,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_LastResult_ProperlyPresent()
     {
         await ExecuteWorkerAsync<LastResultWorkflow>(async worker =>
@@ -4876,7 +4903,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_RejectedUpdateDoesNotEvaluateConditions()
     {
         await ExecuteWorkerAsync<ConditionEvaluationWorkflow>(async worker =>
@@ -5020,7 +5047,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Updates_BeforeWorkflowStart()
     {
         // In order to confirm that all started workflows get updates before the
@@ -5608,7 +5635,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             () => !string.IsNullOrEmpty(Workflow.Info.WorkflowId));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WaitConditionCallingWorkflow_WorksProperly()
     {
         await ExecuteWorkerAsync<CallWorkflowInWaitConditionWorkflow>(async worker =>
@@ -5663,7 +5690,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_NextRetryDelay_SetOnError()
     {
         await ExecuteWorkerAsync<NextRetryDelayWorkflow>(
@@ -5710,7 +5737,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_ConditionBounce_ProperlyReschedules()
     {
         await ExecuteWorkerAsync<ConditionBounceWorkflow>(
@@ -5789,7 +5816,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_CurrentUpdate_HasInfo()
     {
         await ExecuteWorkerAsync<CurrentUpdateWorkflow>(
@@ -5859,7 +5886,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_UpdateAfterComplete_ProcessesProperly()
     {
         // Confirm that an update that returns after the workflow returns properly has its result
@@ -5894,7 +5921,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             "some-id", TestUtils.ReadAllFileText("Histories/update-after-complete.post-core-flag.json")));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_MultiComplete_ProcessesProperly()
     {
         // Confirm that multi-complete with success first properly succeeds
@@ -6054,7 +6081,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_StdlibSemaphore_AsyncSlimWorks()
     {
         var complete0 = new TaskCompletionSource<string>();
@@ -6614,7 +6641,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Theory]
+    [History.HistoryTheory(nameof(CreateExtendedHistoryReplayer))]
     [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Succeed)]
     [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Fail)]
     [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Cancel)]
@@ -6777,7 +6804,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public string GetSignal() => signal;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_IdConflictPolicy_ProperlyApplies()
     {
         await ExecuteWorkerAsync<IdConflictWorkflow>(async worker =>
@@ -7377,7 +7404,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_UserMetadata_PropagatedProperly()
     {
         await ExecuteWorkerAsync<UserMetadataWorkflow>(
@@ -7447,7 +7474,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_LocalActivityIncludeArgumentsInMarker_OnlyRecordsWhenEnabled()
     {
         await ExecuteWorkerAsync<LocalActivityMarkerArgumentsWorkflow>(
@@ -7508,7 +7535,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public Task SomeOtherUpdateAsync() => Task.CompletedTask;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_WorkflowMetadata_HasProperValues()
     {
         await ExecuteWorkerAsync<WorkflowMetadataWorkflow>(async worker =>
@@ -7711,7 +7738,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         public static string GetSomeState() => ((InstanceVisibleWorkflow)Workflow.Instance).SomeState;
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Instance_VisibleToHelpers()
     {
         await ExecuteWorkerAsync<InstanceVisibleWorkflow>(async worker =>
@@ -8668,7 +8695,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_Priorities_HandlesPriorityProperly()
     {
         await ExecuteWorkerAsync<WorkflowUsingPriorities>(
@@ -8994,7 +9021,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]
     public async Task ExecuteWorkflowAsync_DeclaredTaskReturningGenericTask_HasNoResult()
     {
         await ExecuteWorkerAsync<DeclaredTaskWorkflow>(

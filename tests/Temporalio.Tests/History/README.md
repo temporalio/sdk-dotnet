@@ -22,6 +22,12 @@ public async Task MyTest() { /* Existing test driver. */ }
 `HistoryTheory` supports serializable, discovery-time rows, preserving their
 individual xUnit identities and arguments. Capture fails explicitly for deferred
 theory enumeration rather than treating several rows as one test case.
+When rows use different replay configuration, set `FactorySelector` to a public
+static method taking the original row arguments and returning the name of a
+zero-argument factory. The selected concrete factory, not the selector, is saved
+in each manifest. Selectors must be deterministic and side-effect free because
+the inventory also evaluates them. Shared factories can be referenced as
+`"Namespace.FactoryClass:Method"` within the same committed test assembly.
 
 Commit tests, factories, scripts, and build configuration before capture. Source
 identity is checked against Git, including staged changes and untracked test
@@ -45,8 +51,11 @@ assigned port. Capture rejects external-server and environment-config overrides.
 Time-skipping, in-memory server substitutions, cloud services, external object
 storage, and credentials are not supported.
 
-The fixture's client observes successful starts, signal-with-start, and
-update-with-start. Collection uses concrete run IDs, fetches every history page,
+The fixture's client observes successful starts, signal-with-start,
+update-with-start, and concrete executions in schedule descriptions' recent
+actions. Schedule descriptions are observed only when the original test already
+requests them; capture does not add scheduling, polling, or timing behavior.
+Collection uses concrete run IDs, fetches every history page,
 and recursively follows recorded child starts and continue-as-new/retry/cron
 successor runs. Open histories are retained only if they include a completed
 workflow task. Histories are not shortened, normalized, or rewritten; payload
@@ -62,8 +71,9 @@ through `HistoryCapture.Current.Value?.Record(client, workflowId, runId)`.
 Before deleting executions or stopping a test-owned local server, call
 `FreezeAsync` on the current collector. This snapshots and freezes all currently
 known runs; subsequent starts can still be captured. Shared fixture server
-shutdown occurs after case publication. Starts from schedules, subprocesses, or
-broader-scoped fixture setup are not observed automatically.
+shutdown occurs after case publication. Scheduled starts absent from an observed
+recent-actions description, subprocess starts, and broader-scoped fixture starts
+are not observed automatically.
 
 Do not opt in tests that deliberately change workflow implementations,
 intentionally fail replay, depend on mutable process-global workflow state, or
@@ -86,6 +96,38 @@ assembly full name/hash/MVID, runtime, namespace, workflow type, workflow ID,
 concrete run ID, closure status, and history checksum. Per-case capture counts
 are separate files under `reports/`; summarize them separately from history
 counts. A parent history does not replace replaying its children's histories.
+Reports include the concrete execution IDs of omitted, non-replayable histories.
+
+## Discovery and coverage inventory
+
+Build the test runner with `dotnet test` and the optional managed source helper
+with `dotnet test scripts/HistorySource/HistorySource.csproj`. Inventory never
+builds the SDK or native bridge itself:
+
+```sh
+python3 scripts/history_inventory.py \
+  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll \
+  --source-analyzer scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll \
+  --output build/history-corpus/inventory \
+  --capture build/history-corpus/current
+```
+
+`discovery.json` contains real xUnit IDs, definition/display names, typed row
+arguments, selected factories, skips, and deferred-theory markers.
+`source-inventory.json` traces client starts, schedule/Nexus entry points, helper
+calls, lifecycle initialization, worker registrations, branch conditions, and
+runtime loops. `inventory.json` adds exact commands, source/assembly hashes,
+working-tree state, and per-case capture evidence.
+
+Reachability is an over-approximation, not a proof that a test runs a workflow.
+Review indirect entry points and compare all source start sites against case
+paths. A missing factory remains `unreviewed`, not an exclusion. Supply reviewed
+decisions with `--decisions FILE.json`, keyed by the exact test definition and
+containing both `reason` and `evidence`. `--require-accounted` fails if potential
+producers remain unreviewed or have factories without capture evidence. A
+passing capture with zero replayable histories is distinct from an unrun case.
+Replay receipts remain separately required; an inventory export entry does not
+claim replay success.
 
 Fresh histories stay available for producing- and candidate-SDK replay before
 publication. Exact recipe/history repeats share a case directory. Structural

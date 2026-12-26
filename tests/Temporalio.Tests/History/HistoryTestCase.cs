@@ -57,8 +57,8 @@ public sealed class HistoryTestCase : XunitTestCase
         try
         {
             var method = TestMethod.Method.ToRuntimeMethod();
-            var factory = method.GetCustomAttribute<HistoryFactAttribute>()?.Factory ??
-                method.GetCustomAttribute<HistoryTheoryAttribute>()!.Factory;
+            var factory = ResolveFactory(method, TestMethodArguments) ??
+                throw new InvalidOperationException("History test has no replay factory");
             capture = new HistoryCapture(
                 directory, UniqueID, DisplayName, method.DeclaringType!, factory);
             HistoryCapture.Current.Value = capture;
@@ -89,6 +89,19 @@ public sealed class HistoryTestCase : XunitTestCase
         }
         buffered.Flush(this);
         return summary;
+    }
+
+    internal static string? ResolveFactory(MethodInfo method, object[]? arguments)
+    {
+        var theory = method.GetCustomAttribute<HistoryTheoryAttribute>();
+        if (theory?.FactorySelector is { } selector)
+        {
+            var select = method.DeclaringType!.GetMethod(selector, BindingFlags.Public | BindingFlags.Static) ??
+                throw new ArgumentException($"Missing public static history factory selector {selector}");
+            return select.Invoke(null, arguments) as string ??
+                throw new ArgumentException($"History factory selector {selector} must return a factory name");
+        }
+        return method.GetCustomAttribute<HistoryFactAttribute>()?.Factory ?? theory?.Factory;
     }
 
     private sealed class BufferedResults(IMessageBus next) : IMessageBus

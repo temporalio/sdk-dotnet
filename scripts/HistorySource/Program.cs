@@ -6,6 +6,14 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length == 4 && args[0] == "--inventory")
+        {
+            var project = SourceProject.Load(args[1]);
+            using var discovery = JsonDocument.Parse(await File.ReadAllTextAsync(args[2]));
+            await using var output = File.Create(args[3]);
+            await JsonSerializer.SerializeAsync(output, new SourceInventory(project).Analyze(discovery.RootElement));
+            return 0;
+        }
         if (args.Length != 1)
         {
             throw new ArgumentException("Usage: HistorySource REQUESTS.json");

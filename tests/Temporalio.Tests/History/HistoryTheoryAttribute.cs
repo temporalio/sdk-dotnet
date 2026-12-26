@@ -8,4 +8,6 @@ using Xunit.Sdk;
 public sealed class HistoryTheoryAttribute(string factory) : TheoryAttribute
 {
     public string Factory { get; } = factory;
+
+    public string? FactorySelector { get; set; }
 }

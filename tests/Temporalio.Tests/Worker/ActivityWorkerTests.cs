@@ -27,7 +27,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         return $"param: {param}";
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleStaticMethod_Succeeds()
     {
         Assert.Equal("param: 123", await ExecuteActivityAsync(SimpleStaticMethod, 123));
@@ -39,7 +39,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         return new() { [instanceState1] = someStrings };
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleInstanceMethod_Succeeds()
     {
         Assert.Equal(
@@ -53,7 +53,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         instanceState2 += someSuffix;
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleVoidMethod_Succeeds()
     {
         await ExecuteActivityAsync(SimpleVoidMethod, "-mutated");
@@ -66,7 +66,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         return Task.FromResult(new List<string>() { "foo:" + someParam, "bar:" + someParam });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleAsyncMethod_Succeeds()
     {
         Assert.Equal(
@@ -81,14 +81,14 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         return Task.CompletedTask;
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleAsyncVoidMethod_Succeeds()
     {
         await ExecuteActivityAsync(SimpleVoidMethodAsync, "-mutated");
         Assert.Equal("InstanceState3-mutated", instanceState3);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleLambda_Succeeds()
     {
         var activity =
@@ -99,7 +99,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
             await ExecuteActivityAsync(activity, "param"));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SimpleGenericMethod_Succeeds()
     {
         var ran = false;
@@ -113,7 +113,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.True(ran);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CheckInfo_IsAccurate()
     {
         [Activity]
@@ -129,7 +129,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal(KitchenSinkWorkflow.CreateRetryPolicy(), info.RetryPolicy);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_ThrowCommonException_ReportsFailure()
     {
         [Activity]
@@ -142,7 +142,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("InvalidOperationException", appErr.ErrorType);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_ThrowApplicationFailureException_ReportsFailure()
     {
         [Activity]
@@ -159,7 +159,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("bar", appErr.Details.ElementAt<string>(1));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_BadParamConversion_ReportsFailure()
     {
         [Activity]
@@ -169,7 +169,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Contains("Failed decoding parameters", wfErr.ToString());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CalledWithTooFewParams_ReportsFailure()
     {
         [Activity]
@@ -179,7 +179,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Contains("more than that are required by the signature", wfErr.ToString());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CalledWithoutDefaultParams_UsesDefaults()
     {
         [Activity]
@@ -190,7 +190,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
             await ExecuteActivityAsync<string>(DefaultParam, args: new object[] { "param1", "param3" }));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CalledWithTooManyParams_IgnoresExtra()
     {
         [Activity]
@@ -200,7 +200,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
             await ExecuteActivityAsync<string>(OneParam, args: new object[] { "param1", "param2" }));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_SentCancel_ReportsCancel()
     {
         var activityReached = new TaskCompletionSource();
@@ -230,7 +230,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.True(gotCancellation);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CaughtCancel_Succeeds()
     {
         var activityReached = new TaskCompletionSource();
@@ -258,7 +258,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("Cancelled!", res);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CaughtPause_Succeeds()
     {
         var activityReached = new TaskCompletionSource();
@@ -298,7 +298,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("Cancel reason: Paused, paused: True", res);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_UncaughtPause_Fails()
     {
         var activityReached = new TaskCompletionSource();
@@ -367,7 +367,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("Done, last details: \"some-detail-post-finally\"", res);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_CaughtReset()
     {
         var activityReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -406,7 +406,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("Cancel reason: Reset, reset: True, heartbeat details: [ ]", res);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_WorkerShutdown_ReportsFailure()
     {
         using var workerStoppingSource = new CancellationTokenSource();
@@ -545,7 +545,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Contains("already been finalized", finalizeErr.Message);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_ThrowsOperationCanceled_ReportsFailure()
     {
         // Just to confirm that a .NET cancelled exception when cancel is not requested is properly
@@ -559,7 +559,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.IsType<ApplicationFailureException>(actErr.InnerException);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_UnknownActivity_ReportsFailure()
     {
         [Activity]
@@ -583,7 +583,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_MaxConcurrent_TimesOutIfMore()
     {
         [Activity]
@@ -612,7 +612,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_HeartbeatTimeout_ReportsFailure()
     {
         [Activity]
@@ -626,7 +626,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal(TimeoutType.Heartbeat, toErr.TimeoutType);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_HeartbeatDetailsConversionFailure_ReportsFailure()
     {
         var cancelReason = ActivityCancelReason.None;
@@ -646,7 +646,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal(ActivityCancelReason.HeartbeatRecordFailure, cancelReason);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_HeartbeatDetailsAfterFailure_ProperlyRecorded()
     {
         var heartbeatDetail = "<unset>";
@@ -669,7 +669,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         Assert.Equal("attempt: 1", heartbeatDetail);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_ManualDefinition_Succeeds()
     {
         var taskQueue = $"tq-{Guid.NewGuid()}";
@@ -696,7 +696,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_AsyncCompletion_Succeeds()
     {
         var taskTokenCompletion = new TaskCompletionSource<byte[]>();
@@ -729,7 +729,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_AsyncCompletionHeartbeatAndFail_ProperlyRecorded()
     {
         var taskTokenCompletion = new TaskCompletionSource<byte[]>();
@@ -776,7 +776,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_AsyncCompletionCancel_ReportsCancel()
     {
         var taskTokenCompletion = new TaskCompletionSource<byte[]>();
@@ -828,7 +828,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_AsyncCompletionStartToCloseTimeout_ReportsCancel()
     {
         var taskTokenCompletion = new TaskCompletionSource<byte[]>();
@@ -874,7 +874,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteAsync_PollFailure_ShutsDownWorker()
     {
         var activityWaiting = new TaskCompletionSource();
@@ -957,7 +957,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
         return desc.RawDescription.PendingActivities.First().ActivityType.Name;
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_UseTemporalClient_Succeeds()
     {
         Assert.Equal(
@@ -965,7 +965,7 @@ public class ActivityWorkerTests : WorkflowEnvironmentTestBase
             await ExecuteAsyncActivityAsync(UseTemporalClientActivity));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task ExecuteActivityAsync_BackgroundThreadHeartbeat_Received()
     {
         using var heartbeatStartEvent = new AutoResetEvent(false);

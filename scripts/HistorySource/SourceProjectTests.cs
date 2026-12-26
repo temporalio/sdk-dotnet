@@ -1,6 +1,7 @@
 namespace Temporalio.HistorySource;
 
 using System.Security.Cryptography;
+using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
@@ -111,6 +112,38 @@ public class SourceProjectTests
                 project.Analyze("Tests:Create", "Example")).Message);
     }
 
+    [Theory]
+    [InlineData("Direct", "StartWorkflowAsync")]
+    [InlineData("Indirect", "StartWorkflowAsync")]
+    [InlineData("Scheduled", "CreateScheduleAsync")]
+    public void Inventory_ResolvesNestedDefinitionsAndIndirectStarts(string method, string api)
+    {
+        var project = Project("1.0.0.0", "sdk", "helper", "config", additionalApplication: """
+            public class NestedContainer
+            {
+                public class NestedTests
+                {
+                    public void Direct() => new Temporalio.Client.TestClient().StartWorkflowAsync();
+                    public void Indirect() => ThroughHelper();
+                    private void ThroughHelper() => new Temporalio.Client.TestClient().StartWorkflowAsync();
+                    public void Scheduled() => new Temporalio.Client.TestClient().CreateScheduleAsync();
+                }
+            }
+            """);
+        var discovery = JsonSerializer.SerializeToElement(new
+        {
+            cases = new[] { new { definition = "NestedContainer+NestedTests." + method } },
+        });
+        var result = JsonSerializer.SerializeToElement(new SourceInventory(project).Analyze(discovery));
+        var test = result.GetProperty("cases")[0];
+        Assert.Equal("history-generating-or-attempting", test.GetProperty("classification").GetString());
+        Assert.Contains(api, test.GetProperty("start_sites").GetRawText());
+        if (method == "Indirect")
+        {
+            Assert.Contains("ThroughHelper", test.GetProperty("start_sites").GetRawText());
+        }
+    }
+
     private static SourceProject Project(
         string sdkVersion,
         string sdkBody,
@@ -119,7 +152,8 @@ public class SourceProjectTests
         string unrelated = "unrelated",
         string expression = "Helper.Value()",
         string? dependencyBody = null,
-        string initializer = "")
+        string initializer = "",
+        string additionalApplication = "")
     {
         var platform = PlatformPaths.Select(path => MetadataReference.CreateFromFile(path)).ToArray();
         var sdk = CSharpCompilation.Create(
@@ -141,6 +175,14 @@ public class SourceProjectTests
                         public WorkflowReplayerOptions AddWorkflow<T>() => this;
                     }
                     public class WorkflowReplayer { public WorkflowReplayer(WorkflowReplayerOptions options) { } }
+                }
+                namespace Temporalio.Client
+                {
+                    public class TestClient
+                    {
+                        public void StartWorkflowAsync() { }
+                        public void CreateScheduleAsync() { }
+                    }
                 }
                 """),
             },
@@ -165,6 +207,7 @@ public class SourceProjectTests
             {
                 public string Run() => {{expression}} + Workflow.Value();
             }
+            {{additionalApplication}}
             """;
         var compiled = CSharpCompilation.Create(
             "Temporalio.Tests",

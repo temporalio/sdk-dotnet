@@ -34,6 +34,16 @@ public partial class HistoryCaptureTests
     public void SourceGenerators_RemainEnabledInHistoricalHarness() =>
         Assert.Matches(GeneratedCasePattern(), "history-123");
 
+    [Theory]
+    [InlineData(false, "CreateCancelDetailsHistoryReplayer")]
+    [InlineData(true, "CreateCodecCancelDetailsHistoryReplayer")]
+    public void TheoryFactory_UsesConcreteRowConfiguration(bool useCodec, string expected)
+    {
+        var method = typeof(Client.WorkflowHandleTests).GetMethod(
+            nameof(Client.WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails))!;
+        Assert.Equal(expected, HistoryTestCase.ResolveFactory(method, new object[] { useCodec }));
+    }
+
     // Historical harnesses may disable diagnostic analyzers, but must still compile generated implementations.
     [GeneratedRegex("^history-[0-9]+$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex GeneratedCasePattern();

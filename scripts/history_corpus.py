@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STAGING = ROOT / "build/history-corpus"
 TESTS = Path("tests/Temporalio.Tests")
 RELEASES = ("1.10.0", "1.17.0", "1.21.1")
+HISTORICAL_PLUMBING_REVISION = "9a8b155c95d82c2b3f68f8c634cf0926187402b8"
 SOURCE_INPUTS = (
     "tests", "scripts", "Directory.Build.props", "Directory.Packages.props",
     ".editorconfig", "global.json",
@@ -32,6 +33,10 @@ def run(*args: str, cwd: Path = ROOT, env=None) -> str:
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def historical_plumbing(path: Path) -> str:
+    return run("git", "show", f"{HISTORICAL_PLUMBING_REVISION}:{path.as_posix()}") + "\n"
 
 
 def extract(revision: str, destination: Path) -> None:
@@ -101,8 +106,11 @@ def prepare(version: str) -> None:
         (destination / path).write_text(contents)
         changed.add(path)
 
-    for source in (ROOT / TESTS / "History").glob("*.cs"):
-        write(TESTS / "History" / source.name, source.read_text())
+    for source in run("git", "ls-tree", "-r", "--name-only", HISTORICAL_PLUMBING_REVISION,
+                      "--", str(TESTS / "History")).splitlines():
+        path = Path(source)
+        if path.suffix == ".cs":
+            write(path, historical_plumbing(path))
     write(Path("global.json"), json.dumps({
         "sdk": {"version": "10.0.201", "rollForward": "disable"},
     }, indent=2) + "\n")
@@ -110,7 +118,7 @@ def prepare(version: str) -> None:
     selected = {}
     for name in ("WorkflowWorkerTests.cs", "WorkflowReplayerTests.cs"):
         path = TESTS / "Worker" / name
-        current = (ROOT / path).read_text()
+        current = historical_plumbing(path)
         original = (destination / path).read_text()
         original, replacements = backport_test_file(current, original)
         write(path, original)
