@@ -28,6 +28,9 @@ def validated(path, allow_local=False):
     candidate = Path(data["candidate"])
     if snapshot(candidate) != data["files"]:
         raise ValueError("Validated candidate artifacts changed")
+    if {p.relative_to(candidate).as_posix(): digest(p) for p in candidate.rglob("*") if p.is_file()} != \
+            data["candidate_files"]:
+        raise ValueError("Validated candidate metadata or file inventory changed")
     catalog = json.loads((candidate / "corpus.json").read_text(), object_pairs_hook=unique_object)
     for name, checksum in catalog["files"].items():
         target = candidate / name

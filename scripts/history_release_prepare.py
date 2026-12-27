@@ -72,13 +72,18 @@ def prepare(packages, version, release_revision, source_revision, output):
     central.write(source / central_path, encoding="unicode")
     config = output / "restore.config"
     # Source mapping prevents a cached/public SDK with the same label winning the artifact restore.
-    config.write_text(
-        '<configuration><packageSources><clear/><add key="artifact" value="' +
-        str(feed.resolve()) + '"/><add key="nuget" value="https://api.nuget.org/v3/index.json"/>' +
-        '</packageSources><packageSourceMapping><packageSource key="artifact">' +
-        '<package pattern="Temporalio"/><package pattern="Temporalio.*"/></packageSource>' +
-        '<packageSource key="nuget"><package pattern="*"/></packageSource></packageSourceMapping></configuration>'
-    )
+    configuration = ET.Element("configuration")
+    package_sources = ET.SubElement(configuration, "packageSources")
+    ET.SubElement(package_sources, "clear")
+    ET.SubElement(package_sources, "add", {"key": "artifact", "value": str(feed.resolve())})
+    ET.SubElement(package_sources, "add", {"key": "nuget", "value": "https://api.nuget.org/v3/index.json"})
+    mapping = ET.SubElement(configuration, "packageSourceMapping")
+    artifact_source = ET.SubElement(mapping, "packageSource", {"key": "artifact"})
+    for pattern in ("Temporalio", "Temporalio.*"):
+        ET.SubElement(artifact_source, "package", {"pattern": pattern})
+    public_source = ET.SubElement(mapping, "packageSource", {"key": "nuget"})
+    ET.SubElement(public_source, "package", {"pattern": "*"})
+    ET.ElementTree(configuration).write(config, encoding="unicode")
     environment = corpus.package_environment()
     environment["NUGET_PACKAGES"] = str(output / "nuget")
     subprocess.run(

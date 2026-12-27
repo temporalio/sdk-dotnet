@@ -87,6 +87,38 @@ class HistoryReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     release.tool_pin()
 
+    def test_strict_replay_checks_the_actual_loaded_sdk(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Temporalio.dll").write_bytes(b"SDK under test")
+            with patch.object(release.corpus, "replay", return_value={
+                "loaded": [{"sdk_assembly": {"sha256": "wrong SDK"}}],
+            }):
+                with self.assertRaisesRegex(ValueError, "requested runner SDK"):
+                    release.strict_replay(root, None, root / "runner.dll", "10.0.11")
+
+    def test_local_preview_cannot_be_published(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "validation.json"
+            path.write_text(json.dumps({"version": 1, "local_validation": True}))
+            with self.assertRaisesRegex(ValueError, "production-pinned"):
+                publisher.validated(path)
+
+    def test_candidate_metadata_is_bound_to_validation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest = self.case(root / "candidate", "case")
+            validation = root / "validation.json"
+            candidate = root / "candidate"
+            validation.write_text(json.dumps({
+                "version": 1, "local_validation": False, "source_revision": "a" * 40,
+                "release_revision": "b" * 40, "baseline": "c" * 40,
+                "candidate": str(candidate), "files": release.snapshot(candidate),
+                "candidate_files": {},
+            }))
+            with self.assertRaisesRegex(ValueError, "metadata or file inventory"):
+                publisher.validated(validation)
+
     def test_release_packages_require_the_exact_release_commit(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -64,6 +64,16 @@ def snapshot(directory):
     }
 
 
+def strict_replay(directory, assembly, runner, runtime):
+    expected = digest(runner.parent / "Temporalio.dll")
+    report = corpus.replay(directory, assembly, runner, runtime)
+    if digest(runner.parent / "Temporalio.dll") != expected or not report["loaded"] or any(
+        item["sdk_assembly"]["sha256"] != expected for item in report["loaded"]
+    ):
+        raise ValueError("Replay loaded an SDK other than the requested runner SDK")
+    return report
+
+
 def verify_artifact_sdk(packages, producer, fresh, version, revision):
     managed = set()
     native = set()
@@ -164,11 +174,11 @@ def validate(args):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.symlink_to(manifest.parent.resolve(), target_is_directory=True)
         producer = corpus.reconstruct(source["revision"])
-        corpus.replay(view, None, producer, catalog["runtime_version"])
-    corpus.replay(baseline, None, args.producer, catalog["runtime_version"])
-    corpus.replay(baseline, None, args.runner, catalog["runtime_version"])
-    corpus.replay(args.fresh, args.producer, args.producer, catalog["runtime_version"])
-    corpus.replay(args.fresh, args.producer, args.runner, catalog["runtime_version"])
+        strict_replay(view, None, producer, catalog["runtime_version"])
+    strict_replay(baseline, None, args.producer, catalog["runtime_version"])
+    strict_replay(baseline, None, args.runner, catalog["runtime_version"])
+    strict_replay(args.fresh, args.producer, args.producer, catalog["runtime_version"])
+    strict_replay(args.fresh, args.producer, args.runner, catalog["runtime_version"])
     # A release artifact is the baseline compatibility axis during publication.
     # Extra current-source replay above remains a strict independent check.
     plan = publication_plan(
@@ -187,22 +197,31 @@ def validate(args):
             "sdk_version": source_sdk, "reference": args.source_ref, "dotnet_sdk": args.dotnet_sdk,
         }
         catalog["sources"] = list(sources.values())
+        catalog.pop("producing_sdk", None)
+        catalog["producing_sdk_versions"] = sorted({
+            json.loads(p.read_text())["sdk_version"] for p in candidate.glob("*/*/*/manifest.json")
+        })
         catalog["case_count"] = len(list(candidate.glob("*/*/*/manifest.json")))
         catalog["files"] = {
             p.relative_to(candidate).as_posix(): digest(p)
             for p in sorted(candidate.rglob("*")) if p.is_file() and p != candidate / "corpus.json"
         }
         (candidate / "corpus.json").write_text(json.dumps(catalog, indent=2) + "\n")
-        corpus.replay(candidate, None, args.producer, catalog["runtime_version"])
-        corpus.replay(candidate, None, args.runner, catalog["runtime_version"])
+        strict_replay(candidate, None, args.producer, catalog["runtime_version"])
+        strict_replay(candidate, None, args.runner, catalog["runtime_version"])
     if before != (snapshot(baseline), snapshot(args.fresh)):
         raise ValueError("Release validation mutated baseline or fresh inputs")
+    if sdk != verify_artifact_sdk(args.packages, args.producer, args.fresh, args.version, args.release_revision):
+        raise ValueError("Release producer artifacts changed during validation")
     result = {
         "version": 1, "package_version": args.version, "release_revision": args.release_revision,
         "source_revision": args.source_revision, "source_ref": args.source_ref,
         "baseline": pin["revision"], "additions": len(additions), "candidate": str(candidate),
         "files": snapshot(candidate), "current_sdk_sha256": digest(args.runner.parent / "Temporalio.dll"),
         "release_sdk_sha256": sdk, "local_validation": args.local_validation_revision is not None,
+        "candidate_files": {
+            p.relative_to(candidate).as_posix(): digest(p) for p in candidate.rglob("*") if p.is_file()
+        },
     }
     (output / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     if args.github_output:
