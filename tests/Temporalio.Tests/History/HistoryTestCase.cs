@@ -1,7 +1,6 @@
 namespace Temporalio.Tests.History;
 
 using System.Reflection;
-using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 using TestCaseFinished = Xunit.Sdk.TestCaseFinished;

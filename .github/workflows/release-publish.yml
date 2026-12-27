@@ -305,7 +305,7 @@ jobs:
           PY
 
       - name: Publish exact SDK factory sources after validation
-        if: ${{ steps.validated.outputs.additions != '0' }}
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
@@ -313,7 +313,7 @@ jobs:
           --validation build/history-release/validated/validation.json --publish-source
 
       - name: Mint corpus-scoped publication credentials
-        if: ${{ steps.validated.outputs.additions != '0' }}
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
         id: corpus-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
@@ -325,7 +325,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Prepare append-only corpus pull request
-        if: ${{ steps.validated.outputs.additions != '0' }}
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
         env:
           GH_TOKEN: ${{ steps.corpus-token.outputs.token }}
         run: >-

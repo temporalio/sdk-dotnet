@@ -375,8 +375,10 @@ python3 scripts/history_ci.py replay /path/to/sdk-history-corpus \
 For prepublication wiring validation only,
 `--local-validation-revision FULL_COMMIT` explicitly substitutes an exact local
 corpus commit. This option is rejected when `GITHUB_ACTIONS=true`; it is not an
-approved CI pin or a publication action. Do not land the SDK CI change or open
-a PR with an unset corpus pin.
+approved CI pin or a publication action. Do not land the SDK CI change or
+enable production automation with an unset corpus pin. Draft review may leave
+required pins unset, but CI must remain fail-closed until approved pins exist;
+never substitute an unmerged corpus head just to make the draft green.
 
 ## Release artifact automation
 
@@ -396,6 +398,58 @@ proof run over baseline first and the full fresh batch. Unknown comparisons
 retain cases. The staged append-only corpus is replayed again when additions
 exist. Raw failures stop automation; the bootstrap manual-protocol exclusions
 are not an automatic release whitelist.
+
+### Failure and release-gating policy
+
+The history job is a **post-publication compatibility gate**, not a NuGet
+publication gate. It depends on `smoke-prod`, so production packages have already
+been published when it runs. `create-release-draft` independently depends on
+`smoke-prod`; it can succeed even if the history job fails. A history failure
+marks the overall workflow failed but neither rolls back packages nor deletes
+or prevents that independent GitHub release draft.
+
+With the production pins still unset, the job stops at its pin preflight.
+After pins are approved, any baseline replay failure stops validation before
+fresh replay. If baseline replay succeeds but any of the three original
+manual-protocol cancellation histories recur in the raw fresh batch, the first
+fresh producing-SDK replay exits nonzero. The validator propagates that failure;
+it does not treat a familiar error as a pass.
+
+Those exact bootstrap instances are
+`WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(false)`,
+`WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(true)`, and
+`ExternalStorageEndToEndTests.CancellationDetail_IsOffloadedAndRetrieved`.
+Their recorded failure is `Complete workflow machine does not handle this event:
+HistoryEvent(id: 5, WorkflowExecutionCanceled)`. They were individually excluded
+from the reviewed bootstrap corpus because their original tests manually issued
+commands through `TestUtils.CancelWithDetailsAsync`, not through the registered
+workflow implementation. That review does **not** authorize recurring release
+exclusions or an error-substring whitelist.
+
+After a fresh producing replay failure:
+
+- The fresh SDK-under-test replay, deduplication, append staging, and staged
+  replays do not run.
+- No successful `validation.json` or additions output is produced.
+- The SDK source-ref push, corpus App-token mint, and corpus publisher steps
+  require successful validation and a nonempty positive additions output;
+  they are skipped.
+- The history job fails. Its evidence upload still runs unless canceled,
+  retaining available capture metadata, raw histories and replay receipts.
+  The failed step's logs contain the case errors; no failed raw case is silently
+  published or counted as a successful no-op.
+
+**Before production enablement, maintainers must confirm two decisions.** The
+recommended default is to keep every raw replay failure fatal and ensure future
+opted-in tests generate commands through real workflow implementations before
+the release is cut. If intentionally manual-protocol tests must stay opted in,
+they need a separate reviewed source/test/artifact/error-scoped exclusion policy
+with explicit counts, unmatched-failure and unexpected-success checks; this
+automation does not implement or assume that policy. Maintainers must also
+confirm whether post-publication failure reporting is sufficient, or whether
+history validation should additionally gate GitHub release-draft creation.
+Changing that DAG or package-publication policy requires an explicit decision,
+not a replay bypass.
 
 Existing case files are never rewritten or removed. No additions means no
 source push, credentials mint, corpus commit, or PR. Release PR branches are

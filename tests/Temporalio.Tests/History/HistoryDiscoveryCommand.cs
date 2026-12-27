@@ -2,7 +2,6 @@ namespace Temporalio.Tests.History;
 
 using System.Collections.Concurrent;
 using System.Text.Json;
-using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 

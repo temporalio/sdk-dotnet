@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -142,6 +143,58 @@ class HistoryReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "not merged"):
                     release.validate(args)
                 replay.assert_not_called()
+
+    def test_known_manual_protocol_failures_stop_release_before_staging(self):
+        cases = (
+            "WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(false)",
+            "WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(true)",
+            "ExternalStorageEndToEndTests.CancellationDetail_IsOffloadedAndRetrieved",
+        )
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                fresh = root / "fresh"
+                manifest = fresh / "1.23.0.0" / "recipe" / "history" / "manifest.json"
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text(json.dumps({
+                    "source_revision": "a" * 40, "workflow_environment": "local", "test_name": case,
+                }))
+                args = argparse.Namespace(
+                    output=root / "output", local_validation_revision="b" * 40,
+                    checkout=root / "checkout", fresh=fresh, packages=root / "packages",
+                    producer=root / "producer.dll", runner=root / "current.dll",
+                    version="1.23.0", release_revision="c" * 40, source_revision="a" * 40,
+                    github_output=root / "github-output",
+                )
+                catalog = {"sources": [{"revision": "a" * 40}], "runtime_version": "10.0.11"}
+                error = subprocess.CalledProcessError(
+                    1, ["history-replay", case],
+                    output="Complete workflow machine does not handle this event: "
+                           "HistoryEvent(id: 5, WorkflowExecutionCanceled)",
+                )
+                with patch.object(release.ci, "read_pin", return_value={}), \
+                        patch.object(release.ci, "validate_checkout", return_value=(root / "baseline", catalog)), \
+                        patch.object(release.ci, "fetch_sources"), \
+                        patch.object(release, "snapshot", return_value={"case": "digest"}), \
+                        patch.object(release, "verify_artifact_sdk", return_value="sdk"), \
+                        patch.object(release.corpus, "reconstruct", return_value=root / "baseline-producer.dll"), \
+                        patch.object(release, "strict_replay", side_effect=[None, None, None, error]) as replay, \
+                        patch.object(release, "publication_plan") as plan, \
+                        patch.object(release, "append_candidate") as append:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        release.validate(args)
+                    self.assertEqual(4, replay.call_count)
+                    self.assertEqual((fresh, args.producer, args.producer), replay.call_args.args[:3])
+                    plan.assert_not_called()
+                    append.assert_not_called()
+                self.assertFalse((args.output / "validation.json").exists())
+                self.assertFalse((args.output / "dotnet").exists())
+                self.assertFalse(args.github_output.exists())
+
+    def test_workflow_requires_success_and_nonempty_additions_for_all_publish_steps(self):
+        workflow = (release.corpus.ROOT / ".github/workflows/release-publish.yml").read_text()
+        guard = "${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}"
+        self.assertEqual(3, workflow.count(guard))
 
 
 if __name__ == "__main__":

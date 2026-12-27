@@ -3,7 +3,6 @@ namespace Temporalio.Tests.History;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Google.Protobuf;
 using Temporalio.Api.Common.V1;
 using Temporalio.Converters;
 using Temporalio.Worker;
