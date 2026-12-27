@@ -52,13 +52,17 @@ def validate_checkout(checkout, pin):
         raise ValueError("Corpus checkout has uncommitted or untracked changes")
     directory = checkout / pin["directory"]
     catalog = json.loads((directory / "corpus.json").read_text(), object_pairs_hook=unique_object)
-    if catalog.get("version") != 1 or catalog.get("producing_sdk") != "1.23.0" or \
+    if catalog.get("version") != 1 or \
             catalog.get("source_repository") != SOURCE_REPOSITORY or catalog.get("runtime_version") != "10.0.11":
         raise ValueError("Unsupported .NET corpus catalog")
     sources = catalog.get("sources", [])
     if not sources:
         raise ValueError("Corpus catalog has no pinned source revisions")
     revisions = {commit(source["revision"]) for source in sources}
+    sdk_versions = {
+        source["revision"]: source.get("sdk_version", source["release"] + ".0")
+        for source in sources
+    }
     files = catalog.get("files", {})
     if not files:
         raise ValueError("Empty corpus artifact catalog")
@@ -74,7 +78,8 @@ def validate_checkout(checkout, pin):
     used = set()
     for path in manifests:
         manifest = json.loads(path.read_text(), object_pairs_hook=unique_object)
-        if manifest.get("source_revision") not in revisions or manifest.get("sdk_version") != "1.23.0.0" or \
+        if manifest.get("source_revision") not in revisions or \
+                manifest.get("sdk_version") != sdk_versions.get(manifest.get("source_revision")) or \
                 manifest.get("workflow_environment") != "local":
             raise ValueError(f"Unexpected source, producing SDK, or environment: {path}")
         used.add(manifest["source_revision"])
@@ -84,6 +89,17 @@ def validate_checkout(checkout, pin):
     if used != revisions:
         raise ValueError("Catalog source list does not match its cases")
     return directory, catalog
+
+
+def require_approved(checkout, pin):
+    subprocess.run(
+        ["git", "fetch", "--no-tags", "https://github.com/temporalio/sdk-history-corpus.git",
+         "refs/heads/main"], cwd=checkout, check=True,
+    )
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", pin["revision"], "FETCH_HEAD"],
+        cwd=checkout, check=True,
+    )
 
 
 def fetch_sources(catalog):
@@ -138,6 +154,8 @@ def main():
                 output.write(f"sha={pin['revision']}\n")
         return
     directory, catalog = validate_checkout(args.checkout, pin)
+    if args.local_validation_revision is None:
+        require_approved(args.checkout, pin)
     if args.command in {"fetch-sources", "replay"}:
         fetch_sources(catalog)
     if args.command == "replay":

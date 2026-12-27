@@ -377,3 +377,67 @@ For prepublication wiring validation only,
 corpus commit. This option is rejected when `GITHUB_ACTIONS=true`; it is not an
 approved CI pin or a publication action. Do not land the SDK CI change or open
 a PR with an unset corpus pin.
+
+## Release artifact automation
+
+`Release Publish` runs the history job after production package smoke tests.
+It downloads the same verified `release-package` artifact used by publication;
+the history harness references those exact packages, not SDK projects or a
+rebuilt bridge. The source archive comes from the actual release SHA, including
+all that release's opted-in definitions and original theory rows. Discovery and
+per-instance capture reports must agree; there is no representative-case cap.
+
+The package-only harness is recorded as an SDK commit before capture. The
+recording binds histories to its real assembly identity and the verified package
+SDK. A production job strictly replays the approved baseline with its original
+producing SDKs and the release artifact, then fresh histories with the producing
+and SDK-under-test runners. Core comparison and scoped application/configuration
+proof run over baseline first and the full fresh batch. Unknown comparisons
+retain cases. The staged append-only corpus is replayed again when additions
+exist. Raw failures stop automation; the bootstrap manual-protocol exclusions
+are not an automatic release whitelist.
+
+Existing case files are never rewritten or removed. No additions means no
+source push, credentials mint, corpus commit, or PR. Release PR branches are
+idempotent by package version; reruns reuse an existing release PR. Concurrent
+changes to the pinned language corpus require revalidation, while unrelated
+language changes on corpus main are preserved.
+
+Production requires:
+
+- A full merged corpus SHA in `corpus-pin.json`. Both CI and release validation
+  check that it is reachable from canonical corpus `main`; an unmerged PR head
+  is not an approved production pin.
+- An official published Core comparator asset in `release-tools.json`, pinned
+  by release tag, exact source commit, and SHA-256. The download checks the tag
+  against the canonical SDK Rust repository and verifies the binary checksum.
+  Unset pins fail closed; a developer's local executable is not a production ref.
+- The `history-corpus` GitHub environment and a corpus-scoped GitHub App:
+  `HISTORY_CORPUS_APP_ID` repository/environment variable and
+  `HISTORY_CORPUS_APP_PRIVATE_KEY` secret. Restrict the App to
+  `temporalio/sdk-history-corpus` with contents/PR write. The SDK job token only
+  publishes the exact validated source ref; corpus credentials are minted after
+  validation and are never stored in Git remotes, files, or configuration.
+
+Local commands are non-publishing by default:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_history_*.py' -v
+dotnet test scripts/HistorySource/HistorySource.csproj
+python3 scripts/history_release.py --help
+python3 scripts/publish_history_corpus.py --validation /path/to/validation.json
+```
+
+`history_release.py capture` requires explicit package artifact, package version,
+release SHA, source SHA and output directory. It converts the original test
+project to locked package references, retains original compilation units, builds
+with `dotnet test`, and runs all discovered opt-ins against the fixture-owned
+local server. `validate` requires the approved corpus checkout, original fresh
+capture and producer assembly, SDK-under-test runner, exact artifacts, Core
+comparator and managed source analyzer. Its `--local-validation-revision`
+substitution is local-only and marks the result ineligible for publication.
+
+Only the separate publisher's `--publish-source` and `--publish-corpus` flags
+perform remote writes. They use separate credential scopes. Neither path merges
+a corpus PR, updates the SDK corpus pin, publishes packages, or dispatches a
+release. Update the SDK pin manually after corpus review and merge.

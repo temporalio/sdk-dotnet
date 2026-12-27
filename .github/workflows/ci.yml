@@ -33,6 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           submodules: recursive
 
       - name: Setup
@@ -101,6 +102,12 @@ jobs:
         if: ${{ matrix.os == 'ubuntu-latest' }}
         id: history-ref
         run: python3 scripts/history_ci.py ref --github-output "$GITHUB_OUTPUT"
+
+      - name: Test history orchestration
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_history_*.py' -v
+          dotnet test scripts/HistorySource/HistorySource.csproj --tl:off -m:1 -p:UseSharedCompilation=false
 
       - name: Check out approved .NET history corpus
         if: ${{ matrix.os == 'ubuntu-latest' }}
