@@ -246,11 +246,16 @@ or need incompatible worker configurations are not automatically opted in.
 
 The launcher uses Python's standard library for source/archive orchestration;
 capture and replay use the .NET SDK and xUnit.
+The latest-stable release-only preparation supports `1.23.0` with the release's
+exact .NET SDK `10.0.400`. It verifies the NuGet packages' repository commits
+against release tag `1.23.0`; source-checkout captures with a `1.23.0` assembly
+label are not a substitute for those release packages and original test sources.
 
 ```sh
 python3 scripts/history_corpus.py prepare 1.10.0
 python3 scripts/history_corpus.py capture 1.10.0
 # Also supported: 1.17.0 and 1.21.1
+# Latest stable release-only set: prepare/capture 1.23.0
 ```
 
 Use `capture VERSION --select REGEX` to collect a reviewed subset of the existing
@@ -268,7 +273,8 @@ native bridge, not a current SDK rebuilt with a historical version label.
 NuGet dependencies/caches and experiments remain under `build/history-corpus`.
 The launcher retains prior attempts rather than overwriting them.
 
-The historical harness pins .NET SDK `10.0.201`. Its separate
+The older historical harnesses pin .NET SDK `10.0.201`; release `1.23.0` pins
+the original release's `10.0.400`. Their separate
 `history-capture.packages.lock.json` pins released SDK binaries without changing
 the original source-build lockfile. Package repository commits and package hashes
 are verified and recorded. Release `1.10.0` retains every original compilation
@@ -329,3 +335,30 @@ python3 scripts/history_corpus.py report build/history-corpus/fresh/1.10.0
 
 This reports definitions, distinct parametrized test cases, histories, producing
 versions, source revisions, and unresolved equivalence cases separately.
+
+## Trusted corpus CI
+
+`tests/Temporalio.Tests/History/corpus-pin.json` identifies the approved immutable
+commit in `temporalio/sdk-history-corpus`. A missing revision is a publication
+dependency, not permission to skip replay. Set it only after both the corpus
+and every recorded SDK source commit are durably available upstream.
+
+The Ubuntu CI leg reuses its already-built current SDK/native bridge, checks out
+that exact corpus commit without credentials, validates the `dotnet/corpus.json`
+artifact/source catalog, fetches missing source commits only from
+`temporalio/sdk-dotnet`, and strictly reconstructs/replays all cases. Replay uses
+the corpus's pinned `Microsoft.NETCore.App 10.0.11` runtime. It does not export
+histories, start a server, or accept broad expected-failure skips.
+
+```sh
+python3 scripts/history_ci.py ref
+python3 scripts/history_ci.py fetch-sources /path/to/sdk-history-corpus
+python3 scripts/history_ci.py replay /path/to/sdk-history-corpus \
+  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+```
+
+For prepublication wiring validation only,
+`--local-validation-revision FULL_COMMIT` explicitly substitutes an exact local
+corpus commit. This option is rejected when `GITHUB_ACTIONS=true`; it is not an
+approved CI pin or a publication action. Do not land the SDK CI change or open
+a PR with an unset corpus pin.

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "repository": "temporalio/sdk-history-corpus",
+  "revision": null,
+  "directory": "dotnet",
+  "source_repository": "https://github.com/temporalio/sdk-dotnet.git"
+}
