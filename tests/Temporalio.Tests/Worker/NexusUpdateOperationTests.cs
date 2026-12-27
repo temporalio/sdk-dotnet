@@ -20,6 +20,9 @@ using Xunit.Abstractions;
     "Requires Cloud Nexus endpoint setup and cleanup.")]
 public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
 {
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<CounterWorkflow>().AddWorkflow<CounterCallerWorkflow>());
+
     public NexusUpdateOperationTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
@@ -130,7 +133,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
 
     public record CallerInput(string Endpoint, AddInput Add, bool UseUnregistered = false);
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_ValidUpdate_Succeeds()
     {
         // Punch-list: happy path. The update isn't held, so it may be completed in the same workflow
@@ -149,7 +152,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_UnregisteredUpdateHandler_Fails()
     {
         // Punch-list: unregistered update handler.
@@ -164,7 +167,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_ValidatorRejects_FailsNonRetryable()
     {
         // Punch-list: validator rejects the update (non-retryable -> failed operation).
@@ -178,7 +181,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_HandlerReturnsError_Fails()
     {
         // Punch-list: handler returns an error (passes validation, fails in the handler body).
@@ -190,7 +193,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_ReusedUpdateId_IsIdempotentAndSync()
     {
         // Punch-list: reused UpdateID against an already-completed update returns a sync result and
@@ -239,7 +242,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_ReusedUpdateId_InFlight_DedupesOntoSameUpdate()
     {
         // Punch-list: reusing an UpdateID while the first update is still in-flight (accepted but not
@@ -289,7 +292,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_ExplicitRunId_TokenCarriesRunId()
     {
         // Punch-list: an explicitly targeted run ID must flow into the update-workflow operation
@@ -328,7 +331,7 @@ public class NexusUpdateOperationTests : WorkflowEnvironmentTestBase
     // down then drains cleanly because the operation's cancellation token is forwarded into the
     // blocked update-start RPC (see NexusWorkflowStartHelper.StartWorkflowUpdateAsync), so worker
     // shutdown does not wedge.
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UpdateOperation_NoWorkerOnTargetQueue_DoesNotFail()
     {
         var taskQueue = $"tq-{Guid.NewGuid()}";

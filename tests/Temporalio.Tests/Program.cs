@@ -8,6 +8,16 @@ public static class Program
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "history-replay")
+        {
+            return await History.HistoryReplayCommand.RunAsync(args[1..]);
+        }
+
+        if (args.Length == 2 && args[0] == "history-discover")
+        {
+            return await History.HistoryDiscoveryCommand.RunAsync(args[1..]);
+        }
+
         if (args.Length > 0 && args[0] == "cloud-namespace")
         {
             return await CloudNamespaceCommand.RunAsync(args[1..]);

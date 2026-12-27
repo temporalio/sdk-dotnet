@@ -27,7 +27,7 @@
     <PackageVersion Include="System.CommandLine" Version="2.0.10" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="7.0.0" />
     <PackageVersion Include="System.Text.Json" Version="9.0.4" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="Temporalio" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Aws.Lambda" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Aws.Lambda.OpenTelemetry" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Aws.S3Driver" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Aws.S3Driver.AwsSdk" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Aws.SecretsManager" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.DiagnosticSource" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Gcp.CloudRun.Id" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Gcp.CloudRun.OpenTelemetry" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.Hosting" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.OpenTelemetry" Version="[1.23.0]" /><PackageVersion Include="Temporalio.Extensions.WorkflowStreams" Version="[1.23.0]" /><PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.console" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
     <PackageVersion Include="Xunit.SkippableFact" Version="1.5.85" />

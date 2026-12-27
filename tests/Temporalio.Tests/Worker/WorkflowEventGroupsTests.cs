@@ -19,9 +19,60 @@ using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
+using History = Temporalio.Tests.History;
 
 public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
 {
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions { Interceptors = new[] { new XunitExceptionInterceptor() } }.
+            AddWorkflow<NoopChildWorkflow>().
+            AddWorkflow<SleepChildWorkflow>().
+            AddWorkflow<WaitForSignalChildWorkflow>().
+            AddWorkflow<UserProvidedIdsWorkflow>().
+            AddWorkflow<LabelPayloadWorkflow>().
+            AddWorkflow<NestedScopesWorkflow>().
+            AddWorkflow<ScopeBaselineWorkflow>().
+            AddWorkflow<ReenteredScopeWorkflow>().
+            AddWorkflow<ConcurrentScopesWorkflow>().
+            AddWorkflow<TaskKeepsScopeWorkflow>().
+            AddWorkflow<TaskCreatedOutsideScopeWorkflow>().
+            AddWorkflow<OutOfOrderDisposeWorkflow>().
+            AddWorkflow<DisposeOnAnotherTaskWorkflow>().
+            AddWorkflow<ScopeThrowWorkflow>().
+            AddWorkflow<StaticSignalHandlerWorkflow>().
+            AddWorkflow<RuntimeSignalHandlerWorkflow>().
+            AddWorkflow<BufferedSignalWorkflow>().
+            AddWorkflow<CatchAllSignalWorkflow>().
+            AddWorkflow<StaticUpdateHandlerWorkflow>().
+            AddWorkflow<RuntimeUpdateHandlerWorkflow>().
+            AddWorkflow<CatchAllUpdateWorkflow>().
+            AddWorkflow<AggregationWorkflow>().
+            AddWorkflow<TimerCommandsWorkflow>().
+            AddWorkflow<MutexAndSemaphoreTimeoutWorkflow>().
+            AddWorkflow<ActivityCommandsWorkflow>().
+            AddWorkflow<LocalActivityCommandsWorkflow>().
+            AddWorkflow<ChildWorkflowCommandsWorkflow>().
+            AddWorkflow<ExternalWorkflowCommandsWorkflow>().
+            AddWorkflow<ChildWorkflowSignalCommandsWorkflow>().
+            AddWorkflow<MetadataCommandsWorkflow>().
+            AddWorkflow<ContinueAsNewCommandsWorkflow>().
+            AddWorkflow<EmptyIdAndLabelWorkflow>().
+            AddWorkflow<NexusCommandsWorkflow>());
+
+    public static WorkflowReplayer CreateCustomConverterHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            Interceptors = new[] { new XunitExceptionInterceptor() },
+            DataConverter = new DataConverter(new CustomStringPayloadConverter(), new DefaultFailureConverter()),
+        }.AddWorkflow<LabelPayloadWorkflow>());
+
+    public static WorkflowReplayer CreateCodecHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            Interceptors = new[] { new XunitExceptionInterceptor() },
+            DataConverter = DataConverter.Default with { PayloadCodec = new WrappingPayloadCodec() },
+        }.AddWorkflow<LabelPayloadWorkflow>());
+
     public WorkflowEventGroupsTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
@@ -152,7 +203,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task UserProvidedIds_AreUsedVerbatim()
     {
         await ExecuteAsync<UserProvidedIdsWorkflow>(async worker =>
@@ -188,7 +239,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task LabelPayload_IsJsonPlainAndOmittedWhenUnset()
     {
         await ExecuteAsync<LabelPayloadWorkflow>(async worker =>
@@ -205,7 +256,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateCustomConverterHistoryReplayer))]
     public async Task LabelPayload_UsesDefaultConverterNotWorkerConverter()
     {
         var clientOptions = (TemporalClientOptions)Client.Options.Clone();
@@ -234,7 +285,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
             client: customClient);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateCodecHistoryReplayer))]
     public async Task LabelPayload_IsCodecEncodedButIdsAreNot()
     {
         var codec = new WrappingPayloadCodec();
@@ -282,7 +333,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task NestedScopes_ComposeAndUnwoundAfterDispose()
     {
         await ExecuteAsync<NestedScopesWorkflow>(async worker =>
@@ -317,7 +368,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CommandsInAScope_CarryItsMarker()
     {
         await ExecuteAsync<ScopeBaselineWorkflow>(
@@ -354,7 +405,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ReenteringAGroup_NestsCorrectly()
     {
         await ExecuteAsync<ReenteredScopeWorkflow>(async worker =>
@@ -419,7 +470,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ConcurrentScopes_ComposeIndependently()
     {
         await ExecuteAsync<ConcurrentScopesWorkflow>(async worker =>
@@ -461,7 +512,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task TaskStartedInsideScope_KeepsItAfterExit()
     {
         await ExecuteAsync<TaskKeepsScopeWorkflow>(async worker =>
@@ -497,7 +548,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task TaskCreatedOutsideScope_DoesNotInheritItWhenResumedInside()
     {
         await ExecuteAsync<TaskCreatedOutsideScopeWorkflow>(async worker =>
@@ -538,7 +589,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task OutOfOrderDispose_ThrowsAndLeavesActiveScope()
     {
         await ExecuteAsync<OutOfOrderDisposeWorkflow>(async worker =>
@@ -605,7 +656,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task DisposeOnAnotherTask_ThrowsAndLeavesBothTasksUnchanged()
     {
         await ExecuteAsync<DisposeOnAnotherTaskWorkflow>(async worker =>
@@ -648,7 +699,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task Scope_UnwindsWhenBodyThrows()
     {
         await ExecuteAsync<ScopeThrowWorkflow>(async worker =>
@@ -687,7 +738,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task StaticSignalHandler_CarriesImplicitGroup()
     {
         await ExecuteAsync<StaticSignalHandlerWorkflow>(async worker =>
@@ -736,7 +787,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task RuntimeSignalHandler_DoesNotInheritRegistrationScope()
     {
         await ExecuteAsync<RuntimeSignalHandlerWorkflow>(async worker =>
@@ -782,7 +833,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task BufferedSignal_KeepsOriginalImplicitMarker()
     {
         await ExecuteAsync<BufferedSignalWorkflow>(async worker =>
@@ -814,7 +865,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CatchAllSignalHandler_CarriesSignaledEventMarker()
     {
         await ExecuteAsync<CatchAllSignalWorkflow>(async worker =>
@@ -855,7 +906,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task StaticUpdateHandler_CarriesUpdateId()
     {
         await ExecuteAsync<StaticUpdateHandlerWorkflow>(async worker =>
@@ -903,7 +954,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task RuntimeUpdateHandler_DoesNotInheritRegistrationScope()
     {
         await ExecuteAsync<RuntimeUpdateHandlerWorkflow>(async worker =>
@@ -940,7 +991,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CatchAllUpdateHandler_CarriesUpdateId()
     {
         await ExecuteAsync<CatchAllUpdateWorkflow>(async worker =>
@@ -987,7 +1038,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task Aggregation_CollapsesDuplicateIds()
     {
         await ExecuteAsync<AggregationWorkflow>(async worker =>
@@ -1033,7 +1084,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task TimerCommands_CarryMarkers()
     {
         await ExecuteAsync<TimerCommandsWorkflow>(async worker =>
@@ -1084,7 +1135,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task MutexAndSemaphoreTimeouts_CarryAmbientMarkers()
     {
         await ExecuteAsync<MutexAndSemaphoreTimeoutWorkflow>(async worker =>
@@ -1136,7 +1187,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ActivityCommands_CarryMarkers()
     {
         await ExecuteAsync<ActivityCommandsWorkflow>(async worker =>
@@ -1213,7 +1264,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task LocalActivityCommands_CarryMarkers()
     {
         await ExecuteAsync<LocalActivityCommandsWorkflow>(
@@ -1272,7 +1323,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ChildWorkflowCommands_CarryMarkers()
     {
         await ExecuteAsync<ChildWorkflowCommandsWorkflow>(
@@ -1320,7 +1371,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ExternalWorkflowCommands_CarryMarkers()
     {
         await ExecuteAsync<ExternalWorkflowCommandsWorkflow>(async worker =>
@@ -1353,7 +1404,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ChildWorkflowSignalCommands_CarryMarkers()
     {
         await ExecuteAsync<ChildWorkflowSignalCommandsWorkflow>(
@@ -1396,7 +1447,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires custom search attributes that the Cloud harness does not provision.")]
@@ -1447,7 +1498,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ContinueAsNew_CarriesMarkers()
     {
         await ExecuteAsync<ContinueAsNewCommandsWorkflow>(async worker =>
@@ -1490,7 +1541,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task CreateEventGroup_RejectsEmptyIdAndLabel()
     {
         await ExecuteAsync<EmptyIdAndLabelWorkflow>(async worker =>
@@ -1538,7 +1589,7 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires Cloud Nexus endpoint setup and cleanup.")]

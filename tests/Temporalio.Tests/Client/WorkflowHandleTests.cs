@@ -4,17 +4,31 @@ using System;
 using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
 using Temporalio.Tests.Converters;
+using Temporalio.Worker;
+using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
 
 public class WorkflowHandleTests : WorkflowEnvironmentTestBase
 {
+    public static WorkflowReplayer CreateCancelDetailsHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<KitchenSinkWorkflow>());
+
+    public static WorkflowReplayer CreateCodecCancelDetailsHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            DataConverter = Temporalio.Converters.DataConverter.Default with { PayloadCodec = new Base64PayloadCodec() },
+        }.AddWorkflow<KitchenSinkWorkflow>());
+
+    public static string SelectCancelDetailsHistoryFactory(bool useCodec) => useCodec ?
+        nameof(CreateCodecCancelDetailsHistoryReplayer) : nameof(CreateCancelDetailsHistoryReplayer);
+
     public WorkflowHandleTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_ContinueAsNew_ProperlyFollowed()
     {
         // Start with a single round of continue as new
@@ -39,7 +53,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_HandleWithRunId_ReturnsResultOfThatRun()
     {
         var id = $"workflow-{Guid.NewGuid()}";
@@ -62,7 +76,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("second", await Client.GetWorkflowHandle(id).GetResultAsync<string>());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_HandleWithRunIdOfContinuedRun_FollowsOnlyWhenAsked()
     {
         var arg = new KSWorkflowParams(
@@ -80,7 +94,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.NotEqual(startHandle.ResultRunId, exc.NewRunId);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_Failure_Throws()
     {
         var err = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(async () =>
@@ -96,7 +110,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some Details", appErr.Details.ElementAt<string>(0));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_BenignFailure_Throws()
     {
         var err = await Assert.ThrowsAsync<Exceptions.WorkflowFailedException>(async () =>
@@ -142,7 +156,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
             $"Unexpected code: {err.Code}");
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task GetResultAsync_CancellationToken_Throws()
     {
         using var cancelSource = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -156,7 +170,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
                 }));
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task SignalAsync_Simple_Succeeds()
     {
         // Start
@@ -173,7 +187,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some String", await handle.GetResultAsync());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task QueryAsync_Simple_Succeeds()
     {
         // Start
@@ -189,7 +203,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some String", res);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task QueryAsync_WorkerFailure_Throws()
     {
         // Start
@@ -205,7 +219,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("SomeError", err.Message);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task QueryAsync_Rejection_Throws()
     {
         // Start and confirm complete
@@ -228,7 +242,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal(WorkflowExecutionStatus.Completed, err.WorkflowStatus);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task DescribeAsync_Simple_HasProperValues()
     {
         // Run
@@ -256,7 +270,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("kitchen_sink", desc.WorkflowType);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task CancelAsync_Simple_ThrowsProperException()
     {
         // Start
@@ -274,7 +288,9 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.IsType<Exceptions.CanceledFailureException>(exc.InnerException);
     }
 
-    [Theory]
+    [History.HistoryTheory(
+        nameof(CreateCancelDetailsHistoryReplayer),
+        FactorySelector = nameof(SelectCancelDetailsHistoryFactory))]
     [InlineData(false)]
     [InlineData(true)]
     public async Task GetResultAsync_CanceledWithDetails_HasDetails(bool useCodec)
@@ -300,7 +316,7 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some details", inner.Details.ElementAt<string>(0));
     }
 
-    [Theory]
+    [History.HistoryTheory(History.HistoryFactories.KitchenSink)]
     [InlineData(false)]
     [InlineData(true)]
     public async Task TerminateAsync_Simple_ThrowsProperException(bool useCodec)

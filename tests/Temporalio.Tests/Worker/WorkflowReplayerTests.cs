@@ -11,6 +11,15 @@ using Xunit.Abstractions;
 
 public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
 {
+    public static WorkflowReplayer CreateInvalidChildVersioningHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<InvalidChildVersioningOverrideWorkflow>());
+
+    public static WorkflowReplayer CreateTransferTypeHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<TransferTypeWorkflow>());
+
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<SayHelloWorkflow>());
+
     public WorkflowReplayerTests(ITestOutputHelper output, WorkflowEnvironment env)
         : base(output, env)
     {
@@ -100,7 +109,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateInvalidChildVersioningHistoryReplayer))]
     public async Task ReplayWorkflowAsync_InvalidChildVersioningOverrideFromServer_ThrowsTypedException()
     {
         using var worker = new TemporalWorker(
@@ -128,7 +137,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateTransferTypeHistoryReplayer))]
     public async Task ReplayWorkflowAsync_TransferTypeConvertibleInput_Succeeds()
     {
         using var worker = new TemporalWorker(
@@ -148,7 +157,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ReplayWorkflowAsync_SimpleRun_Succeeds()
     {
         using var worker = new TemporalWorker(
@@ -182,7 +191,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         Assert.Null(result.ReplayFailure);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ReplayWorkflowAsync_IncompleteRun_Succeeds()
     {
         using var worker = new TemporalWorker(
@@ -207,7 +216,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task ReplayWorkflowAsync_FailedRun_Succeeds()
     {
         using var worker = new TemporalWorker(

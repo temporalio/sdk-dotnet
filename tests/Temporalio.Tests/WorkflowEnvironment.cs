@@ -14,6 +14,7 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
 
     private readonly Lazy<KitchenSinkWorker> kitchenSinkWorker;
     private Temporalio.Testing.WorkflowEnvironment? env;
+    private ITemporalClient? historyClient;
 
     public WorkflowEnvironment()
     {
@@ -21,7 +22,7 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
     }
 
     public ITemporalClient Client =>
-        env?.Client ?? throw new InvalidOperationException("Environment not created");
+        historyClient ?? env?.Client ?? throw new InvalidOperationException("Environment not created");
 
     public Temporalio.Testing.WorkflowEnvironment TestEnv =>
         env ?? throw new InvalidOperationException("Environment not created");
@@ -30,6 +31,13 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
 
     public async Task InitializeAsync()
     {
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TEMPORAL_TEST_HISTORY_DIR")) &&
+            (Environment.GetEnvironmentVariable("TEMPORAL_TEST_CLIENT_TARGET_HOST") != null ||
+             Environment.GetEnvironmentVariable("TEMPORAL_TEST_ENV_CONFIG_SERVER") != null))
+        {
+            throw new InvalidOperationException("History capture requires the fixture's real local Temporal server");
+        }
+
         if (UseEnvConfigFromEnvironment())
         {
             env = await Temporalio.Testing.WorkflowEnvironment.CreateFromEnvConfigAsync();
@@ -115,6 +123,7 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
                 },
             });
         }
+        historyClient = History.HistoryCapture.Attach(env!);
     }
 
     public async ValueTask DisposeAsync()

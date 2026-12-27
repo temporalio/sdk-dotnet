@@ -1,0 +1,1786 @@
+[
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleStaticMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleInstanceMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleVoidMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleAsyncMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleAsyncVoidMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleLambda_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SimpleGenericMethod_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CheckInfo_IsAccurate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_ThrowCommonException_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_ThrowApplicationFailureException_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_BadParamConversion_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CalledWithTooFewParams_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CalledWithoutDefaultParams_UsesDefaults()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CalledWithTooManyParams_IgnoresExtra()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_SentCancel_ReportsCancel()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CaughtCancel_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CaughtPause_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_UncaughtPause_Fails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_CaughtReset()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_WorkerShutdown_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_ThrowsOperationCanceled_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_UnknownActivity_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_MaxConcurrent_TimesOutIfMore()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_HeartbeatTimeout_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_HeartbeatDetailsConversionFailure_ReportsFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_HeartbeatDetailsAfterFailure_ProperlyRecorded()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_ManualDefinition_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_AsyncCompletion_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_AsyncCompletionHeartbeatAndFail_ProperlyRecorded()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_AsyncCompletionCancel_ReportsCancel()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_AsyncCompletionStartToCloseTimeout_ReportsCancel()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteAsync_PollFailure_ShutsDownWorker()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_UseTemporalClient_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/ActivityWorkerTests.cs",
+    "method": "ActivityWorkerTests.ExecuteActivityAsync_BackgroundThreadHeartbeat_Received()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Worker/WorkerTuningTests.cs",
+    "method": "WorkerTuningTests.CanRunWith_ResourceBasedTuner()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkerTuningTests.cs",
+    "method": "WorkerTuningTests.CanRunWith_CompositeTuner()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkerTuningTests.cs",
+    "method": "WorkerTuningTests.CanRunWith_CustomSlotSupplier_WithoutNexus()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact(Timeout = 10000)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer), Timeout = 10000)]\n"
+  },
+  {
+    "file": "Worker/WorkerTuningTests.cs",
+    "method": "WorkerTuningTests.CanRunWith_CustomSlotSupplier_WithNexus()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact(Timeout = 10000)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer), Timeout = 10000)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n"
+  },
+  {
+    "file": "Worker/WorkerTuningTests.cs",
+    "method": "WorkerTuningTests.CanRunWith_ThrowingSlotSupplier()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowReplayerTests.cs",
+    "method": "WorkflowReplayerTests.ReplayWorkflowAsync_InvalidChildVersioningOverrideFromServer_ThrowsTypedException()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateInvalidChildVersioningHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowReplayerTests.cs",
+    "method": "WorkflowReplayerTests.ReplayWorkflowAsync_TransferTypeConvertibleInput_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateTransferTypeHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowReplayerTests.cs",
+    "method": "WorkflowReplayerTests.ReplayWorkflowAsync_SimpleRun_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowReplayerTests.cs",
+    "method": "WorkflowReplayerTests.ReplayWorkflowAsync_IncompleteRun_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowReplayerTests.cs",
+    "method": "WorkflowReplayerTests.ReplayWorkflowAsync_FailedRun_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_ReturnsResult()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_CapturesResponseLink()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_UnknownWorkflow_FailsOperation()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_UnknownRun_FailsOperation()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_FailedQuery_FailsOperation()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusQueryOperationTests.cs",
+    "method": "NexusQueryOperationTests.QueryOperation_RejectedQuery_FailsOperation()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Simple_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_ManualDefinition_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateManualDefinitionHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UnknownWorkflow_ProperlyFails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Interface_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Record_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Struct_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "#pragma warning restore IDE0250, CA1815, CA1815\n\n    [Fact]\n",
+    "current_attributes": "#pragma warning restore IDE0250, CA1815, CA1815\n\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WorkflowInit_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WorkflowInitNoParams_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_StandardLibraryCalls_SucceedWhenValid()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Info_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_HistoryInfo_IsAccurate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.RequiresLocalServer,\n        \u0022Requires local dynamic configuration for the continue-as-new history threshold.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.RequiresLocalServer,\n        \u0022Requires local dynamic configuration for the continue-as-new history threshold.\u0022)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_MultiParam_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_DefaultParam_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Timer_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimerCancelBefore_ProperlyCanceled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimerCancelAfter_ProperlyCanceled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimerInfinite_NeverCreatesTask()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimerZero_LikeOneMillisecond()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Cancel_ProperlyCanceled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Activity cancellation can complete after worker shutdown begins, exposing a bridge finalization race.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Activity cancellation can complete after worker shutdown begins, exposing a bridge finalization race.\u0022)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Cancel_ProperlyIgnored()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Assert_FailsWorkflow()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Signals_ProperlyHandled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Signals_SignalWithStart()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_BadSignalArgs_ProperlyDropped()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Queries_ProperlyHandled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Properties_ProperlySupported()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WaitCondition_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WaitConditionManualCancel_ProperlyCancels()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WaitConditionWorkflowCancel_ProperlyCancels()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WaitConditionTimeout_ProperlyTimesOut()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Memo_ProperlyUpserted()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_ContinueAsNew_ProperlyContinues()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_SimpleActivity_ExecutesProperly(bool local)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(true)]\n    [InlineData(false)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(nameof(CreateHistoryReplayer))]\n    [InlineData(true)]\n    [InlineData(false)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimeoutActivity_TimesOut(bool local)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(true)]\n    [InlineData(false)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(nameof(CreateHistoryReplayer))]\n    [InlineData(true)]\n    [InlineData(false)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_CancelActivity_Cancels(bool local)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(true)]\n    [InlineData(false)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(nameof(CreateHistoryReplayer))]\n    [InlineData(true)]\n    [InlineData(false)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_SimpleChild_ExecutesProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_TimeoutChild_TimesOut()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateTimeoutChildHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_CancelChild_Cancels()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateCancelChildHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_SignalChild_SignalsProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateSignalChildHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_AlreadyStartedChild_FailsProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateAlreadyStartedChildHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_LocalActivityTimerBackoff_KeepsOrigin()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Dynamic_CalledProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_DynamicHandlers_AddedRemovedProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_DuplicateActivity_DoesNotCacheInstance()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_LastFailure_ProperlyPresent()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_LastResult_ProperlyPresent()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_AllOverloadsWork()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_DuplicateMemoized()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_RejectedUpdateDoesNotEvaluateConditions()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_RejectsWithNoValidatorOnBadArgument()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_ClientCanceled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_BeforeWorkflowStart()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Updates_ValidatorRunsAfterClientCallBeforeWorker()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_BadInput_CanFailWorkflow()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WaitConditionCallingWorkflow_WorksProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_NextRetryDelay_SetOnError()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_ConditionBounce_ProperlyReschedules()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_CurrentUpdate_HasInfo()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UpdateAfterComplete_ProcessesProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_MultiComplete_ProcessesProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_StdlibSemaphore_AsyncSlimWorks()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Semaphore_MultipleWaiters()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Mutex_MultipleWaiters()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Semaphore_Timeout(int timeoutMs, bool useTimeoutMs)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    // 0 means non-blocking\n    [InlineData(0, true)]\n    [InlineData(0, false)]\n    // 100ms is a normal timer\n    [InlineData(100, true)]\n    [InlineData(100, false)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(nameof(CreateHistoryReplayer))]\n    // 0 means non-blocking\n    [InlineData(0, true)]\n    [InlineData(0, false)]\n    // 100ms is a normal timer\n    [InlineData(100, true)]\n    [InlineData(100, false)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UnfinishedHandlers_WarnProperly(\n        UnfinishedHandlersWorkflow.WorkflowFinish finish)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Succeed)]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Fail)]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Cancel)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(nameof(CreateExtendedHistoryReplayer))]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Succeed)]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Fail)]\n    [InlineData(UnfinishedHandlersWorkflow.WorkflowFinish.Cancel)]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_IdConflictPolicy_ProperlyApplies()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UserMetadata_PropagatedProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_LocalActivityIncludeArgumentsInMarker_OnlyRecordsWhenEnabled()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_WorkflowMetadata_HasProperValues()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UpdateWithStart_Simple()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_UpdateWithStart_UpdateFailure()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Instance_VisibleToHelpers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_SignalsSameTask_ExecuteBeforeMain()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_MultiSignalOrder_ProperlyProcessesSignals()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_MultiWaitCondition_OnlyResolvesOneAtATime()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_PayloadMissing_StillWorks()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_Priorities_HandlesPriorityProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_StartCompleteSameTask_ChildWorks()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateLifecycleHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowWorkerTests.cs",
+    "method": "WorkflowWorkerTests.ExecuteWorkflowAsync_DeclaredTaskReturningGenericTask_HasNoResult()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateExtendedHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.CompletionResult_IsOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateCompletionStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ActivityArgsAndResult_AreOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.SignalAndQuery_ArgsAndResultsRoundTrip()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ChildWorkflowArgsAndResult_RoundTrip()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ContinueAsNewArg_IsOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.FailureDetail_IsOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.TerminationDetail_IsOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.CancellationDetail_IsOffloadedAndRetrieved()",
+    "current_body_matches_release": false,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.NexusOperationArgAndResult_AreOffloadedAndRetrieved()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ClientStartInput_IsOffloadedByClient()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ClientSignalInput_IsOffloadedByClient()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ClientMemo_IsOffloadedAndRetrievedByClient()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ScheduleUpdate_StoresOnlyChangedSummaryOrDetails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/ExternalStorageEndToEndTests.cs",
+    "method": "ExternalStorageEndToEndTests.ScheduleUpdate_StoresUnchangedInlineSummaryAndDetails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_ValidUpdate_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_UnregisteredUpdateHandler_Fails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_ValidatorRejects_FailsNonRetryable()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_HandlerReturnsError_Fails()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_ReusedUpdateId_IsIdempotentAndSync()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_ReusedUpdateId_InFlight_DedupesOntoSameUpdate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_ExplicitRunId_TokenCarriesRunId()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/NexusUpdateOperationTests.cs",
+    "method": "NexusUpdateOperationTests.UpdateOperation_NoWorkerOnTargetQueue_DoesNotFail()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    // Punch-list: no worker listening on the target workflow\u0027s task queue. The operation must NOT\n    // fail while it is pending (the update is admitted but not yet accepted). Tearing the worker\n    // down then drains cleanly because the operation\u0027s cancellation token is forwarded into the\n    // blocked update-start RPC (see NexusWorkflowStartHelper.StartWorkflowUpdateAsync), so worker\n    // shutdown does not wedge.\n    [Fact]\n",
+    "current_attributes": "\n    // Punch-list: no worker listening on the target workflow\u0027s task queue. The operation must NOT\n    // fail while it is pending (the update is admitted but not yet accepted). Tearing the worker\n    // down then drains cleanly because the operation\u0027s cancellation token is forwarded into the\n    // blocked update-start RPC (see NexusWorkflowStartHelper.StartWorkflowUpdateAsync), so worker\n    // shutdown does not wedge.\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.UserProvidedIds_AreUsedVerbatim()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.LabelPayload_IsJsonPlainAndOmittedWhenUnset()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.LabelPayload_UsesDefaultConverterNotWorkerConverter()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateCustomConverterHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.LabelPayload_IsCodecEncodedButIdsAreNot()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateCodecHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.NestedScopes_ComposeAndUnwoundAfterDispose()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.CommandsInAScope_CarryItsMarker()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ReenteringAGroup_NestsCorrectly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ConcurrentScopes_ComposeIndependently()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.TaskStartedInsideScope_KeepsItAfterExit()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.TaskCreatedOutsideScope_DoesNotInheritItWhenResumedInside()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.OutOfOrderDispose_ThrowsAndLeavesActiveScope()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.DisposeOnAnotherTask_ThrowsAndLeavesBothTasksUnchanged()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.Scope_UnwindsWhenBodyThrows()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.StaticSignalHandler_CarriesImplicitGroup()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.RuntimeSignalHandler_DoesNotInheritRegistrationScope()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.BufferedSignal_KeepsOriginalImplicitMarker()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.CatchAllSignalHandler_CarriesSignaledEventMarker()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.StaticUpdateHandler_CarriesUpdateId()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.RuntimeUpdateHandler_DoesNotInheritRegistrationScope()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.CatchAllUpdateHandler_CarriesUpdateId()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.Aggregation_CollapsesDuplicateIds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.TimerCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.MutexAndSemaphoreTimeouts_CarryAmbientMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ActivityCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.LocalActivityCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ChildWorkflowCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ExternalWorkflowCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ChildWorkflowSignalCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.MetadataCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires custom search attributes that the Cloud harness does not provision.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires custom search attributes that the Cloud harness does not provision.\u0022)]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.ContinueAsNew_CarriesMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.CreateEventGroup_RejectsEmptyIdAndLabel()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Worker/WorkflowEventGroupsTests.cs",
+    "method": "WorkflowEventGroupsTests.NexusOperationCommands_CarryMarkers()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires Cloud Nexus endpoint setup and cleanup.\u0022)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_ContinueAsNew_ProperlyFollowed()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_HandleWithRunId_ReturnsResultOfThatRun()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_HandleWithRunIdOfContinuedRun_FollowsOnlyWhenAsked()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_Failure_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_BenignFailure_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_CancellationToken_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.SignalAsync_Simple_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.QueryAsync_Simple_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.QueryAsync_WorkerFailure_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.QueryAsync_Rejection_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.DescribeAsync_Simple_HasProperValues()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.CancelAsync_Simple_ThrowsProperException()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(bool useCodec)",
+    "current_body_matches_release": false,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(false)]\n    [InlineData(true)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(\n        nameof(CreateCancelDetailsHistoryReplayer),\n        FactorySelector = nameof(SelectCancelDetailsHistoryFactory))]\n    [InlineData(false)]\n    [InlineData(true)]\n"
+  },
+  {
+    "file": "Client/WorkflowHandleTests.cs",
+    "method": "WorkflowHandleTests.TerminateAsync_Simple_ThrowsProperException(bool useCodec)",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Theory]\n    [InlineData(false)]\n    [InlineData(true)]\n",
+    "current_attributes": "\n    [History.HistoryTheory(History.HistoryFactories.KitchenSink)]\n    [InlineData(false)]\n    [InlineData(true)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_ManualReturnType_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_ReturnObject_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_AlreadyExists_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_AlreadyExistsCompletedIdReusePolicy_Throws()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_StartDelay_WaitsProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_SignalWithStartDelay_WaitsProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_StartSignal_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_RetryPolicy_IsUsed()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_Interceptors_AreCalledProperly()",
+    "current_body_matches_release": false,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.StartWorkflowAsync_SearchAttributesAndMemo_AreSetProperly()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires custom search attributes that the Cloud harness does not provision.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Requires custom search attributes that the Cloud harness does not provision.\u0022)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.ListWorkflowsAsync_RunWithHistoryFetch_IsAccurate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on completed workflows becoming immediately visible.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on completed workflows becoming immediately visible.\u0022)]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.CountWorkflowsAsync_SimpleCount_IsAccurate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateCountableHistoryReplayer))]\n"
+  },
+  {
+    "file": "Client/TemporalClientWorkflowTests.cs",
+    "method": "TemporalClientWorkflowTests.ListWorkflowsAsync_ManualPaging_IsAccurate()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on completed workflows becoming immediately visible.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on completed workflows becoming immediately visible.\u0022)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_Basics_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on schedule state and visibility becoming immediately consistent.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on schedule state and visibility becoming immediately consistent.\u0022)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_Priority_RoundTrips()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_VersioningOverride_RoundTrips()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_CalendarSpecDefaults_AreProper()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_TriggerImmediately_Succeeds()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n"
+  },
+  {
+    "file": "Client/TemporalClientScheduleTests.cs",
+    "method": "TemporalClientScheduleTests.CreateScheduleAsync_Backfill_CreatesProperActions()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on backfill action counts becoming immediately consistent.\u0022)]\n",
+    "current_attributes": "\n    [History.HistoryFact(History.HistoryFactories.KitchenSink)]\n    [CloudTestExclusion(\n        CloudTestExclusionReason.NeedsCloudAdaptation,\n        \u0022Relies on backfill action counts becoming immediately consistent.\u0022)]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamClientTests.cs",
+    "method": "WorkflowStreamClientTests.WorkflowGetTopic_AllowsTypedAndUntypedHandlesWithSameName()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamClientTests.cs",
+    "method": "WorkflowStreamClientTests.PublishSubscribe_IsReusableFilteredAndCancelable()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamClientTests.cs",
+    "method": "WorkflowStreamClientTests.Truncate_ResetsFallenBehindSubscriptionToRetainedBeginning()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamClientTests.cs",
+    "method": "WorkflowStreamClientTests.PublishSignal_DeduplicatesAndSkipsMalformedEntries()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamClientTests.cs",
+    "method": "WorkflowStreamClientTests.Subscription_FollowsContinueAsNewWithStateAndWaitingPoll()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamTests.cs",
+    "method": "WorkflowStreamTests.WorkflowPublication_IsReceivedByTypedClientTopic()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  },
+  {
+    "file": "Extensions/WorkflowStreams/WorkflowStreamTests.cs",
+    "method": "WorkflowStreamTests.CaptureStateForContinueAsNewAsync_DisablesWorkflowPublication()",
+    "current_body_matches_release": true,
+    "release_body_preserved": true,
+    "release_attributes": "\n    [Fact]\n",
+    "current_attributes": "\n    [History.HistoryFact(nameof(CreateHistoryReplayer))]\n"
+  }
+]

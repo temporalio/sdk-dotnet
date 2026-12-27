@@ -8,12 +8,12 @@
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-  </PropertyGroup>
+  <NuGetLockFilePath>history-capture.packages.lock.json</NuGetLockFilePath><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="MartinCostello.Logging.XUnit" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
     <PackageReference Include="xunit" />
@@ -23,19 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Temporalio\Temporalio.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.DiagnosticSource\Temporalio.Extensions.DiagnosticSource.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Aws.Lambda\Temporalio.Extensions.Aws.Lambda.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Aws.Lambda.OpenTelemetry\Temporalio.Extensions.Aws.Lambda.OpenTelemetry.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Aws.S3Driver\Temporalio.Extensions.Aws.S3Driver.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Aws.S3Driver.AwsSdk\Temporalio.Extensions.Aws.S3Driver.AwsSdk.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Aws.SecretsManager\Temporalio.Extensions.Aws.SecretsManager.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Gcp.CloudRun.Id\Temporalio.Extensions.Gcp.CloudRun.Id.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Gcp.CloudRun.OpenTelemetry\Temporalio.Extensions.Gcp.CloudRun.OpenTelemetry.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.Hosting\Temporalio.Extensions.Hosting.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.OpenTelemetry\Temporalio.Extensions.OpenTelemetry.csproj" />
-    <ProjectReference Include="..\..\src\Temporalio.Extensions.WorkflowStreams\Temporalio.Extensions.WorkflowStreams.csproj" />
-  </ItemGroup>
+    <PackageReference Include="Temporalio" /><PackageReference Include="Temporalio.Extensions.Aws.Lambda" /><PackageReference Include="Temporalio.Extensions.Aws.Lambda.OpenTelemetry" /><PackageReference Include="Temporalio.Extensions.Aws.S3Driver" /><PackageReference Include="Temporalio.Extensions.Aws.S3Driver.AwsSdk" /><PackageReference Include="Temporalio.Extensions.Aws.SecretsManager" /><PackageReference Include="Temporalio.Extensions.DiagnosticSource" /><PackageReference Include="Temporalio.Extensions.Gcp.CloudRun.Id" /><PackageReference Include="Temporalio.Extensions.Gcp.CloudRun.OpenTelemetry" /><PackageReference Include="Temporalio.Extensions.Hosting" /><PackageReference Include="Temporalio.Extensions.OpenTelemetry" /><PackageReference Include="Temporalio.Extensions.WorkflowStreams" /></ItemGroup>
 
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
