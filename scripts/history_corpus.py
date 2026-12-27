@@ -21,6 +21,7 @@ STAGING = ROOT / "build/history-corpus"
 TESTS = Path("tests/Temporalio.Tests")
 RELEASES = ("1.10.0", "1.17.0", "1.21.1", "1.23.0")
 HISTORICAL_PLUMBING_REVISION = "9a8b155c95d82c2b3f68f8c634cf0926187402b8"
+FULL_PLUMBING_REVISION = "8764dc4efdacd218f4887279c916bae838b6492f"
 SOURCE_INPUTS = (
     "tests", "scripts", "Directory.Build.props", "Directory.Packages.props",
     ".editorconfig", "global.json",
@@ -104,29 +105,70 @@ def prepare(version: str) -> None:
         attempt += 1
     extract(release, destination)
     changed: set[Path] = set()
+    full_release = version == "1.23.0"
+    plumbing_revision = FULL_PLUMBING_REVISION if full_release else HISTORICAL_PLUMBING_REVISION
+
+    def plumbing(path: Path) -> str:
+        return run("git", "show", f"{plumbing_revision}:{path.as_posix()}") + "\n"
 
     def write(path: Path, contents: str) -> None:
         (destination / path).parent.mkdir(parents=True, exist_ok=True)
         (destination / path).write_text(contents)
         changed.add(path)
 
-    for source in run("git", "ls-tree", "-r", "--name-only", HISTORICAL_PLUMBING_REVISION,
+    for source in run("git", "ls-tree", "-r", "--name-only", plumbing_revision,
                       "--", str(TESTS / "History")).splitlines():
         path = Path(source)
         if path.suffix == ".cs":
-            write(path, historical_plumbing(path))
+            write(path, plumbing(path))
     write(Path("global.json"), json.dumps({
         "sdk": {"version": dotnet_sdk, "rollForward": "disable"},
     }, indent=2) + "\n")
 
     selected = {}
-    for name in ("WorkflowWorkerTests.cs", "WorkflowReplayerTests.cs"):
+    for name in (() if full_release else ("WorkflowWorkerTests.cs", "WorkflowReplayerTests.cs")):
         path = TESTS / "Worker" / name
         current = historical_plumbing(path)
         original = (destination / path).read_text()
         original, replacements = backport_test_file(current, original)
         write(path, original)
         selected[name] = replacements
+
+    if full_release:
+        tooling = STAGING / "plumbing-sources" / plumbing_revision
+        if not tooling.exists():
+            extract(plumbing_revision, tooling)
+        audit = destination / TESTS / "history-release-source-audit.json"
+        subprocess.run([
+            "dotnet", str(ROOT / "scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll"),
+            "--backport-release", str(destination / TESTS), str(tooling / TESTS), str(audit),
+        ], check=True)
+        changed.add(TESTS / audit.name)
+        for item in json.loads(audit.read_text()):
+            path = TESTS / item["file"]
+            changed.add(path)
+            selected[item["file"]] = selected.get(item["file"], 0) + 1
+        path = TESTS / "Client/WorkflowHandleTests.cs"
+        contents = (destination / path).read_text().replace(
+            "AddWorkflow<CancelWithDetailsWorkflow>()", "AddWorkflow<KitchenSinkWorkflow>()")
+        write(path, contents)
+        path = TESTS / "Worker/ExternalStorageEndToEndTests.cs"
+        contents = (destination / path).read_text().replace(
+            "            AddWorkflow<CancelWithDetailsWorkflow>().\n", "")
+        before = "        public InMemoryStorageDriver(string name) => Name = name;"
+        current = plumbing(path)
+        observer = re.search(
+            r"        public InMemoryStorageDriver\(string name\)\n        \{.*?\n        \}",
+            current, re.S,
+        )[0]
+        if contents.count(before) != 1:
+            raise ValueError("Cannot attach release in-memory storage capture")
+        write(path, contents.replace(before, observer, 1))
+        path = TESTS / "Client/TemporalClientWorkflowTests.cs"
+        contents = (destination / path).read_text()
+        write(path, contents.replace(
+            "var client = new TemporalClient(Client.Connection, newOptions);",
+            "var client = History.HistoryCapture.Attach(new TemporalClient(Client.Connection, newOptions));", 1))
 
     path = TESTS / "WorkflowEnvironment.cs"
     original = (destination / path).read_text()
@@ -164,7 +206,12 @@ def prepare(version: str) -> None:
         {
             return await History.HistoryReplayCommand.RunAsync(args[1..]);
         }
-""", 1))
+""" + ("""
+        if (args.Length == 2 && args[0] == "history-discover")
+        {
+            return await History.HistoryDiscoveryCommand.RunAsync(args[1..]);
+        }
+""" if full_release else ""), 1))
 
     # Use released SDK binaries and their native bridge without changing historical compilation units.
     path = TESTS / "Temporalio.Tests.csproj"
@@ -270,7 +317,7 @@ def prepare(version: str) -> None:
         "version": version, "release_revision": release, "source_revision": revision,
         "source_directory": str(destination), "branch": branch,
         "opt_in_definitions": selected, "sdk_packages": verified_packages,
-        "capture_plumbing_revision": HISTORICAL_PLUMBING_REVISION,
+        "capture_plumbing_revision": plumbing_revision,
         "harness": {
             "dotnet_sdk": dotnet_sdk,
             "run_analyzers": version != "1.10.0",
@@ -280,6 +327,8 @@ def prepare(version: str) -> None:
             "advisory_warnings_not_errors": ["NU1902"] if version == "1.10.0" else [],
         },
     }
+    if full_release:
+        result["capture_directory"] = str(STAGING / "full-release" / version / revision / "fresh")
     (STAGING / f"{version}-source.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 
@@ -299,7 +348,7 @@ def package_environment() -> dict[str, str]:
 def capture(version: str, check_only: bool = False, selection: str | None = None) -> None:
     source = json.loads((STAGING / f"{version}-source.json").read_text())
     directory = Path(source["source_directory"])
-    corpus = STAGING / "fresh" / version
+    corpus = Path(source.get("capture_directory", STAGING / "fresh" / version))
     existing_reports = set((corpus / "reports").glob("*.json"))
     env = dict(
         package_environment(),
@@ -318,6 +367,14 @@ def capture(version: str, check_only: bool = False, selection: str | None = None
         )
         if selection is None or re.search(selection, method)
     ]
+    if version == "1.23.0":
+        audit = json.loads((directory / TESTS / "history-release-source-audit.json").read_text())
+        selected = [
+            "FullyQualifiedName=Temporalio.Tests." +
+            ".".join(Path(item["file"]).parts[:-1]) + "." + item["method"].split("(")[0]
+            for item in audit
+            if selection is None or re.search(selection, item["method"])
+        ]
     if not selected:
         raise ValueError("No opted-in cases match the selection")
     if check_only:

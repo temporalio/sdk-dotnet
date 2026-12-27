@@ -6,6 +6,11 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length == 4 && args[0] == "--backport-release")
+        {
+            ReleaseBackport.Run(args[1], args[2], args[3]);
+            return 0;
+        }
         if (args.Length == 4 && args[0] == "--inventory")
         {
             var project = SourceProject.Load(args[1]);

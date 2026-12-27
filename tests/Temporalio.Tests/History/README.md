@@ -250,6 +250,12 @@ The latest-stable release-only preparation supports `1.23.0` with the release's
 exact .NET SDK `10.0.400`. It verifies the NuGet packages' repository commits
 against release tag `1.23.0`; source-checkout captures with a `1.23.0` assembly
 label are not a substitute for those release packages and original test sources.
+For that release, preparation backports the complete committed opt-in set rather
+than the older representative worker/replayer subset. Build the syntax-based
+backport tool first with
+`dotnet test scripts/HistorySource/HistorySource.csproj`; it copies annotations
+and compatible factories onto the original release source without copying
+current test bodies, theory rows, or workflow implementations.
 
 ```sh
 python3 scripts/history_corpus.py prepare 1.10.0
@@ -335,6 +341,15 @@ python3 scripts/history_corpus.py report build/history-corpus/fresh/1.10.0
 
 This reports definitions, distinct parametrized test cases, histories, producing
 versions, source revisions, and unresolved equivalence cases separately.
+Release `1.23.0` records its full capture destination in
+`build/history-corpus/1.23.0-source.json` under `capture_directory`, keeping full
+captures separate from earlier representative experiments. The committed source
+audit lists all opted-in methods and flags current/release body differences;
+the release bodies and theory data remain authoritative. Capture deliberately
+includes original manual-protocol tests: a passing test is not itself proof that
+its manually issued workflow commands can replay against a real workflow.
+Keep raw replay failures explicit per case/error and exclude only those exact
+non-replayable cases from publication; never replace their original workflows.
 
 ## Trusted corpus CI
 
