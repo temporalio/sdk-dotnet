@@ -4,11 +4,19 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import history_corpus as corpus
 
 
 class HistoryCorpusTests(unittest.TestCase):
+    def test_package_environment_initializes_clean_checkout_temporary_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            staging = Path(temporary) / "not-created"
+            with patch.object(corpus, "STAGING", staging):
+                environment = corpus.package_environment()
+            self.assertTrue(Path(environment["TMPDIR"]).is_dir())
+
     def test_backports_preserve_original_test_and_workflow_bodies(self):
         for version in corpus.RELEASES:
             for name in ("WorkflowWorkerTests.cs", "WorkflowReplayerTests.cs"):

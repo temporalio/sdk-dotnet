@@ -285,6 +285,7 @@ def prepare(version: str) -> None:
 
 
 def package_environment() -> dict[str, str]:
+    (STAGING / "tmp").mkdir(parents=True, exist_ok=True)
     return dict(
         os.environ,
         NUGET_PACKAGES=str(STAGING / "nuget"),
