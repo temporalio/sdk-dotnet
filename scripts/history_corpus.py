@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 STAGING = ROOT / "build/history-corpus"
 TESTS = Path("tests/Temporalio.Tests")
-RELEASES = ("1.10.0", "1.17.0", "1.21.1")
+RELEASES = ("1.10.0", "1.17.0", "1.21.1", "1.23.0")
 HISTORICAL_PLUMBING_REVISION = "9a8b155c95d82c2b3f68f8c634cf0926187402b8"
 SOURCE_INPUTS = (
     "tests", "scripts", "Directory.Build.props", "Directory.Packages.props",
@@ -93,6 +93,10 @@ def prepare(version: str) -> None:
     if version not in RELEASES:
         raise ValueError(f"Choose a reviewed release: {RELEASES}")
     release = run("git", "rev-parse", version + "^{commit}")
+    dotnet_sdk = (
+        json.loads(run("git", "show", f"{release}:global.json"))["sdk"]["version"]
+        if version == "1.23.0" else "10.0.201"
+    )
     destination = STAGING / "sources" / version
     attempt = 1
     while destination.exists():
@@ -112,7 +116,7 @@ def prepare(version: str) -> None:
         if path.suffix == ".cs":
             write(path, historical_plumbing(path))
     write(Path("global.json"), json.dumps({
-        "sdk": {"version": "10.0.201", "rollForward": "disable"},
+        "sdk": {"version": dotnet_sdk, "rollForward": "disable"},
     }, indent=2) + "\n")
 
     selected = {}
@@ -268,7 +272,7 @@ def prepare(version: str) -> None:
         "opt_in_definitions": selected, "sdk_packages": verified_packages,
         "capture_plumbing_revision": HISTORICAL_PLUMBING_REVISION,
         "harness": {
-            "dotnet_sdk": "10.0.201",
+            "dotnet_sdk": dotnet_sdk,
             "run_analyzers": version != "1.10.0",
             "source_generators": "enabled",
             "original_compilation_membership": "all original compilation units retained",
@@ -418,7 +422,7 @@ def prepare_source_analysis(revision: str) -> Path:
     return output
 
 
-def replay(corpus: Path, assembly: Path | None, runner: Path) -> None:
+def replay(corpus: Path, assembly: Path | None, runner: Path, runtime_version: str | None = None) -> dict:
     from history_artifacts import case_artifacts
 
     manifests = sorted(corpus.glob("*/*/*/manifest.json"))
@@ -439,8 +443,11 @@ def replay(corpus: Path, assembly: Path | None, runner: Path) -> None:
     identities = []
     for revision, count in sorted(groups.items()):
         historical = assembly or reconstruct(revision)
+        if runtime_version is not None and not re.fullmatch(r"\d+\.\d+\.\d+", runtime_version):
+            raise ValueError("Expected an exact .NET runtime version")
         command = [
-            "dotnet", str(runner.resolve()), "history-replay",
+            "dotnet", *(["exec", "--fx-version", runtime_version] if runtime_version else []),
+            str(runner.resolve()), "history-replay",
             str(corpus.resolve()), str(historical.resolve()),
         ]
         if assembly is None:
@@ -469,6 +476,7 @@ def replay(corpus: Path, assembly: Path | None, runner: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(f"Validation receipt: {output}")
+    return report
 
 
 def report(corpus: Path) -> dict:
@@ -510,6 +518,7 @@ def main() -> None:
     replay_parser.add_argument("corpus", type=Path)
     replay_parser.add_argument("--assembly", type=Path)
     replay_parser.add_argument("--runner", type=Path, required=True)
+    replay_parser.add_argument("--runtime-version", help="Exact Microsoft.NETCore.App version")
     publication = sub.add_parser("publication-plan")
     publication.add_argument("corpora", type=Path, nargs="+")
     publication.add_argument("--core-history", type=Path, required=True)
@@ -527,7 +536,7 @@ def main() -> None:
     elif args.command == "check":
         capture(args.version, check_only=True)
     elif args.command == "replay":
-        replay(args.corpus, args.assembly, args.runner)
+        replay(args.corpus, args.assembly, args.runner, args.runtime_version)
     elif args.command == "publication-plan":
         from history_publication import publication_plan
 
