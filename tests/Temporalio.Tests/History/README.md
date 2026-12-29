@@ -374,7 +374,7 @@ It strictly replays the fresh exports before any publication-time deduplication.
 
 ## Trusted corpus CI
 
-`tests/Temporalio.Tests/History/corpus-pin.json` identifies the approved immutable
+`.github/history-corpus-revision` identifies the approved immutable
 commit in `temporalio/sdk-history-corpus`. A missing revision is a publication
 dependency, not permission to skip replay. Set it only after both the corpus
 and every recorded SDK source commit are durably available upstream.
@@ -482,7 +482,7 @@ language changes on corpus main are preserved.
 
 Production requires:
 
-- A full, reviewed corpus SHA in `corpus-pin.json`. Update it after the corpus
+- A full, reviewed corpus SHA in `.github/history-corpus-revision`. Update it after the corpus
   PR is merged.
 - An SDK Core submodule revision that includes `core-history`. The workflow builds
   the tool directly from that checkout using Cargo's lockfile.

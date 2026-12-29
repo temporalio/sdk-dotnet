@@ -206,7 +206,7 @@ class HistoryReleaseTests(unittest.TestCase):
                     output="Complete workflow machine does not handle this event: "
                            "HistoryEvent(id: 5, WorkflowExecutionCanceled)",
                 )
-                with patch.object(release.ci, "read_pin", return_value={}), \
+                with patch.object(release.ci, "read_pin", return_value="b" * 40), \
                         patch.object(release.ci, "validate_checkout", return_value=(root / "baseline", catalog)), \
                         patch.object(release.ci, "fetch_sources"), \
                         patch.object(release, "snapshot", return_value={"case": "digest"}), \

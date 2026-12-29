@@ -14,8 +14,7 @@ import history_corpus
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = ROOT / "tests/Temporalio.Tests/History/corpus-pin.json"
-CORPUS_REPOSITORY = "temporalio/sdk-history-corpus"
+PIN = ROOT / ".github/history-corpus-revision"
 SOURCE_REPOSITORY = "https://github.com/temporalio/sdk-dotnet.git"
 
 
@@ -26,31 +25,24 @@ def commit(value):
 
 
 def read_pin(local_revision=None):
-    pin = json.loads(PIN.read_text(), object_pairs_hook=unique_object)
-    if pin.get("version") != 1 or pin.get("repository") != CORPUS_REPOSITORY or \
-            pin.get("source_repository") != SOURCE_REPOSITORY or pin.get("directory") != "dotnet":
-        raise ValueError("Unsupported trusted corpus pin")
     if local_revision is not None:
         if os.environ.get("GITHUB_ACTIONS") == "true":
             raise ValueError("Local validation pin substitution is prohibited in CI")
-        pin["revision"] = commit(local_revision)
-    if pin.get("revision") is None:
-        raise ValueError("Required .NET corpus pin is pending publication; set the approved corpus commit before landing")
-    commit(pin["revision"])
-    return pin
+        return commit(local_revision)
+    return commit(PIN.read_text().strip())
 
 
 def git(*args, cwd=ROOT):
     return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
 
 
-def validate_checkout(checkout, pin):
+def validate_checkout(checkout, revision):
     checkout = checkout.resolve()
-    if git("rev-parse", "HEAD", cwd=checkout) != pin["revision"]:
+    if git("rev-parse", "HEAD", cwd=checkout) != revision:
         raise ValueError("Corpus checkout does not match the approved immutable pin")
     if git("status", "--porcelain", "--untracked-files=all", cwd=checkout):
         raise ValueError("Corpus checkout has uncommitted or untracked changes")
-    directory = checkout / pin["directory"]
+    directory = checkout / "dotnet"
     catalog = json.loads((directory / "corpus.json").read_text(), object_pairs_hook=unique_object)
     if catalog.get("version") != 1 or \
             catalog.get("source_repository") != SOURCE_REPOSITORY or catalog.get("runtime_version") != "10.0.11":
@@ -135,19 +127,19 @@ def main():
         if operation == "replay":
             command.add_argument("--runner", type=Path, required=True)
     args = parser.parse_args()
-    pin = read_pin(args.local_validation_revision)
+    revision = read_pin(args.local_validation_revision)
     if args.command == "ref":
-        print(pin["revision"])
+        print(revision)
         if args.github_output:
             with args.github_output.open("a") as output:
-                output.write(f"sha={pin['revision']}\n")
+                output.write(f"sha={revision}\n")
         return
-    directory, catalog = validate_checkout(args.checkout, pin)
+    directory, catalog = validate_checkout(args.checkout, revision)
     if args.command in {"fetch-sources", "replay"}:
         fetch_sources(catalog)
     if args.command == "replay":
         replay(directory, args.runner.resolve(), catalog["runtime_version"])
-    print(f"Validated {catalog['case_count']} pinned .NET cases at {pin['revision']}")
+    print(f"Validated {catalog['case_count']} pinned .NET cases at {revision}")
 
 
 if __name__ == "__main__":

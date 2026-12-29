@@ -1,4 +1,3 @@
-import json
 import os
 from pathlib import Path
 import sys
@@ -10,18 +9,14 @@ import history_ci as ci
 
 
 class HistoryCiTests(unittest.TestCase):
-    def pin(self, directory, revision=None):
-        path = Path(directory) / "pin.json"
-        path.write_text(json.dumps({
-            "version": 1, "repository": ci.CORPUS_REPOSITORY,
-            "source_repository": ci.SOURCE_REPOSITORY, "directory": "dotnet",
-            "revision": revision,
-        }))
+    def pin(self, directory, revision=""):
+        path = Path(directory) / "history-corpus-revision"
+        path.write_text(revision + "\n")
         return path
 
-    def test_missing_pin_fails_without_a_skip(self):
+    def test_empty_pin_fails_without_a_skip(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(ci, "PIN", self.pin(temporary)):
-            with self.assertRaisesRegex(ValueError, "pending publication"):
+            with self.assertRaisesRegex(ValueError, "immutable commit"):
                 ci.read_pin()
 
     def test_mutable_ref_is_rejected(self):
@@ -40,7 +35,7 @@ class HistoryCiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, \
                 patch.object(ci, "PIN", self.pin(temporary)), \
                 patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):
-            self.assertEqual("a" * 40, ci.read_pin("a" * 40)["revision"])
+            self.assertEqual("a" * 40, ci.read_pin("a" * 40))
             with self.assertRaises(ValueError):
                 ci.read_pin("abcdef")
 
@@ -51,7 +46,7 @@ class HistoryCiTests(unittest.TestCase):
                 patch.object(ci, "validate_checkout", return_value=(Path(temporary), {"case_count": 1})) as validate, \
                 patch.object(ci.subprocess, "run") as run:
             ci.main()
-        self.assertEqual("a" * 40, validate.call_args.args[1]["revision"])
+        self.assertEqual("a" * 40, validate.call_args.args[1])
         run.assert_not_called()
 
     def test_source_fetch_is_bound_to_official_repository_and_exact_commit(self):

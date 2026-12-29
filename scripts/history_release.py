@@ -112,8 +112,8 @@ def validate(args):
         raise ValueError("Build core-history from this SDK's Core submodule before validating release histories")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    pin = ci.read_pin(args.local_validation_revision)
-    baseline, catalog = ci.validate_checkout(args.checkout, pin)
+    baseline_revision = ci.read_pin(args.local_validation_revision)
+    baseline, catalog = ci.validate_checkout(args.checkout, baseline_revision)
     ci.fetch_sources(catalog)
     before = snapshot(baseline), snapshot(args.fresh)
     if not before[1]:
@@ -175,7 +175,7 @@ def validate(args):
     result = {
         "version": 1, "package_version": args.version, "release_revision": args.release_revision,
         "source_revision": args.source_revision, "source_ref": args.source_ref,
-        "baseline": pin["revision"], "additions": len(additions), "candidate": str(candidate),
+        "baseline": baseline_revision, "additions": len(additions), "candidate": str(candidate),
         "files": snapshot(candidate), "current_sdk_sha256": digest(args.runner.parent / "Temporalio.dll"),
         "release_sdk_sha256": sdk, "local_validation": args.local_validation_revision is not None,
         "candidate_files": {
