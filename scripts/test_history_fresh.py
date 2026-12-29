@@ -2,11 +2,13 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import history_capture_run as capture
+import history_fresh
 import history_release
 import history_release_prepare
 
@@ -35,6 +37,7 @@ class FreshHistoryTests(unittest.TestCase):
             "source_revision": "a" * 40, "history_sha256": hashlib.sha256(history.read_bytes()).hexdigest(),
             "test_assembly": {"sha256": capture.digest(runner)},
             "sdk_assembly": {"sha256": capture.digest(root / "Temporalio.dll")},
+            "runtime": ".NET 10.0.11",
         }))
         (fresh / "reports").mkdir()
         self.report(fresh, "producer", 1, 1, 0)
@@ -114,11 +117,32 @@ class FreshHistoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "accounting"):
                 capture.verify_capture([self.case()], self.policy(), fresh, runner)
 
-    def test_release_and_pr_share_capture_and_strict_replay_functions(self):
-        import history_fresh
+    def test_release_and_pr_share_enrollment_and_strict_replay_functions(self):
         self.assertIs(history_release_prepare.capture_and_replay, capture.capture_and_replay)
-        self.assertIs(history_fresh.capture_and_replay, capture.capture_and_replay)
+        self.assertIs(history_fresh.discover_enrollment, capture.discover_enrollment)
+        self.assertIs(history_fresh.replay_capture, capture.replay_capture)
         self.assertIs(history_release.strict_replay, capture.strict_replay)
+
+    def test_pr_replays_existing_capture_without_rerunning_tests(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            fresh, runner = self.fixture(root)
+            policy = root / "policy.json"
+            policy.write_text(json.dumps(self.policy()))
+            argv = ["history_fresh.py", "--runner", str(runner), "--output", str(root)]
+
+            def discover(command, **kwargs):
+                self.assertEqual(["dotnet", str(runner), "history-discover"], command[:3])
+                Path(command[-1]).write_text(json.dumps({"cases": [self.case()]}))
+
+            with patch.object(sys, "argv", argv), patch.object(history_fresh, "POLICY", policy), \
+                    patch.object(capture.subprocess, "run", side_effect=discover) as run, \
+                    patch.object(capture, "strict_replay", return_value={"loaded": [{"cases": 1, "failures": 0}]}) as replay:
+                history_fresh.main()
+
+            run.assert_called_once()
+            replay.assert_called_once_with(fresh, runner, runner, validation_directory=root / "validation")
+            self.assertEqual(1, json.loads((root / "summary.json").read_text())["replayed"])
 
     def test_replay_failure_is_never_deduplicated_or_accepted(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -140,11 +164,16 @@ class FreshHistoryTests(unittest.TestCase):
 
     def test_gate_is_before_pins_and_aggregate_rejects_skipped_required_build(self):
         workflow = (capture.corpus.ROOT / ".github/workflows/ci.yml").read_text()
-        self.assertLess(workflow.index("name: Capture and strictly replay fresh PR histories"),
+        self.assertLess(workflow.index("scripts/history_fresh.py"),
                         workflow.index("name: Read approved .NET history corpus pin"))
         self.assertIn("needs.build-lint-test.result != 'success'", workflow)
         self.assertIn('os: [ubuntu-latest,', workflow)
-        step = workflow.split("name: Capture and strictly replay fresh PR histories", 1)[1].split("\n      - name:", 1)[0]
+        test_step = workflow.split("name: Test\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("TEMPORAL_TEST_HISTORY_DIR:", test_step)
+        self.assertIn("dotnet test --no-build", test_step)
+        self.assertNotIn("history_fresh.py", test_step)
+        step = workflow.split("name: Strictly replay fresh PR histories", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("scripts/history_fresh.py", step)
         self.assertNotIn("secrets.", step)
         self.assertNotIn("upload-artifact", step)
         self.assertNotIn("core-history", step)

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Fork-safe local-server capture and strict pre-dedup replay of the PR SDK build."""
+"""Validate and strictly replay histories exported by the ordinary PR test run."""
 
 import argparse
+import json
 import os
 from pathlib import Path
+import time
 
-import history_corpus as corpus
-from history_capture_run import capture_and_replay
+from history_artifacts import unique_object
+from history_capture_run import POLICY, discover_enrollment, record_capture, replay_capture
 
 
 def main():
@@ -14,10 +16,14 @@ def main():
     parser.add_argument("--runner", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    capture_and_replay(
-        args.runner, corpus.TESTS / "Temporalio.Tests.csproj", corpus.ROOT,
-        args.output, dict(os.environ),
-    )
+    started = time.monotonic()
+    runner, output = args.runner.resolve(), args.output.resolve()
+    if not (output / "fresh").is_dir():
+        parser.error(f"No histories exported by the test run in {output / 'fresh'}")
+    policy = json.loads(POLICY.read_text(), object_pairs_hook=unique_object)
+    cases = discover_enrollment(runner, output / "discovery.json", dict(os.environ), policy)
+    result = record_capture(cases, policy, output / "fresh", runner, POLICY)
+    replay_capture(runner, output, result, started)
 
 
 if __name__ == "__main__":

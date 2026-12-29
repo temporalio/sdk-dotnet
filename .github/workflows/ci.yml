@@ -84,6 +84,8 @@ jobs:
       # output plus the dev server and core logs.
       - name: Test
         shell: bash
+        env:
+          TEMPORAL_TEST_HISTORY_DIR: ${{ matrix.os == 'ubuntu-latest' && format('{0}/dotnet-fresh-histories/fresh', runner.temp) || '' }}
         run: |
           dotnet test --no-build \
             --logger "console;verbosity=minimal" \
@@ -98,7 +100,7 @@ jobs:
         if: ${{ matrix.os == 'ubuntu-latest' }}
         run: dotnet pack -c Debug --no-restore
 
-      - name: Capture and strictly replay fresh PR histories
+      - name: Strictly replay fresh PR histories
         if: ${{ matrix.os == 'ubuntu-latest' }}
         timeout-minutes: 15
         run: >-

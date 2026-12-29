@@ -22,7 +22,8 @@ public sealed class WorkflowEnvironment : IAsyncLifetime, IAsyncDisposable
     }
 
     public ITemporalClient Client =>
-        historyClient ?? env?.Client ?? throw new InvalidOperationException("Environment not created");
+        (History.HistoryCapture.Current.Value == null ? null : historyClient) ??
+        env?.Client ?? throw new InvalidOperationException("Environment not created");
 
     public Temporalio.Testing.WorkflowEnvironment TestEnv =>
         env ?? throw new InvalidOperationException("Environment not created");

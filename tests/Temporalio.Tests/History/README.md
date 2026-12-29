@@ -353,31 +353,31 @@ non-replayable cases from publication; never replace their original workflows.
 
 ## Fresh PR replay gate
 
-The Ubuntu SDK build leg runs the following before consulting the approved
-corpus pin:
+The Ubuntu SDK build leg enables history export on its ordinary test run, then
+replays the fresh histories before consulting the approved corpus pin:
 
 ```sh
+TEMPORAL_TEST_HISTORY_DIR=/path/to/new-temporary-directory/fresh \
+  dotnet test --no-build
 python3 scripts/history_fresh.py \
   --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll \
   --output /path/to/new-temporary-directory
 ```
 
-It discovers the full concrete opt-in enrollment from that exact test assembly,
-runs those cases with `dotnet test --no-build --no-restore`, and strictly
-replays every fresh replayable history with the same test/SDK binaries. It does
+Only opted-in tests export histories. The replay step checks the export against
+the opt-in enrollment from that exact test assembly and strictly replays every
+exported history with the same test/SDK binaries. It does
 not use release NuGet packages, historical workflow substitutions, corpus pins,
 Core comparators, secrets, deduplication, or artifact-upload steps. CI keeps
-recordings and receipts under `$RUNNER_TEMP`; normal tests remain capture-off.
+recordings and receipts under `$RUNNER_TEMP`; other matrix legs stay capture-off.
 The existing required aggregate rejects failed, canceled, or skipped SDK build
 jobs, so missing fresh replay cannot be accepted as a skipped required build.
 Applicable Cloud checks remain independently required; forks need no Cloud secrets
 to run fresh capture/replay.
 
-Both PR and release call `history_capture_run.capture_and_replay`: the same
-enrollment, no-rebuild collector, execution census and immediate strict
-SDK-bound finalizer. The PR command is only an argument wrapper. Release differs
-in SDK setup (verified package-artifact harness) and later baseline/publication
-processing, not in selection or fresh replay. The
+PR and release use the same export enrollment, execution census and strict
+SDK-bound replay. Release runs only enrolled tests using the verified
+package-artifact harness before baseline and publication processing. The
 committed `capture-policy.json` records the reviewed minimum enrollment
 (223 definitions / 233 instances, not a maximum) and 14 exact non-producer rows.
 These tests either inspect schedule configuration or never complete a workflow

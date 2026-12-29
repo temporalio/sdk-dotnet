@@ -95,6 +95,26 @@ def verify_capture(cases, policy, fresh, runner):
     return {"histories": len(manifests), "files": artifacts, "non_producers": exclusions}
 
 
+def discover_enrollment(runner, discovery_path, environment, policy):
+    subprocess.run(
+        ["dotnet", str(runner), "history-discover", str(discovery_path)], env=environment, check=True,
+    )
+    return enroll(json.loads(discovery_path.read_text(), object_pairs_hook=unique_object), policy)
+
+
+def record_capture(cases, policy, fresh, runner, policy_path, *, capture_seconds=None):
+    result = verify_capture(cases, policy, fresh, runner)
+    result.update(
+        directory=str(fresh), definitions=len({c["definition"] for c in cases}),
+        instances=len(cases), policy_sha256=digest(policy_path),
+        test_assembly_sha256=digest(runner), sdk_sha256=digest(runner.parent / "Temporalio.dll"),
+    )
+    if capture_seconds is not None:
+        result["capture_seconds"] = capture_seconds
+    (fresh.parent / "capture-accounting.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+
+
 def capture_full(runner, project, source, output, environment, policy_path=POLICY):
     started = time.monotonic()
     if environment.get("TEMPORAL_TEST_CLIENT_TARGET_HOST") or environment.get("TEMPORAL_TEST_ENV_CONFIG_SERVER"):
@@ -107,10 +127,7 @@ def capture_full(runner, project, source, output, environment, policy_path=POLIC
         raise ValueError("Fresh capture output must not contain a previous run")
     policy = json.loads(policy_path.read_text(), object_pairs_hook=unique_object)
     build = digest(runner), digest(runner.parent / "Temporalio.dll")
-    subprocess.run(
-        ["dotnet", str(runner), "history-discover", str(discovery_path)], env=environment, check=True,
-    )
-    cases = enroll(json.loads(discovery_path.read_text(), object_pairs_hook=unique_object), policy)
+    cases = discover_enrollment(runner, discovery_path, environment, policy)
     environment = dict(environment, TEMPORAL_TEST_HISTORY_DIR=str(fresh))
     subprocess.run(
         ["dotnet", "test", str(project), "--no-build", "--no-restore", "--tl:off", "-m:1",
@@ -119,14 +136,9 @@ def capture_full(runner, project, source, output, environment, policy_path=POLIC
     )
     if build != (digest(runner), digest(runner.parent / "Temporalio.dll")):
         raise ValueError("Capture rebuilt or replaced the selected SDK/test binaries")
-    result = verify_capture(cases, policy, fresh, runner)
-    result.update(
-        directory=str(fresh), definitions=len({c["definition"] for c in cases}),
-        instances=len(cases), capture_seconds=time.monotonic() - started,
-        policy_sha256=digest(policy_path), test_assembly_sha256=build[0], sdk_sha256=build[1],
+    return record_capture(
+        cases, policy, fresh, runner, policy_path, capture_seconds=time.monotonic() - started,
     )
-    (output / "capture-accounting.json").write_text(json.dumps(result, indent=2) + "\n")
-    return result
 
 
 def strict_replay(directory, assembly, runner, runtime=None, validation_directory=None):
@@ -139,10 +151,7 @@ def strict_replay(directory, assembly, runner, runtime=None, validation_director
     return report
 
 
-def capture_and_replay(runner, project, source, output, environment, policy_path=POLICY):
-    started = time.monotonic()
-    runner, output = runner.resolve(), output.resolve()
-    result = capture_full(runner, project, source, output, environment, policy_path)
+def replay_capture(runner, output, result, started):
     receipt = strict_replay(
         Path(result["directory"]), runner, runner, validation_directory=output / "validation",
     )
@@ -158,3 +167,10 @@ def capture_and_replay(runner, project, source, output, environment, policy_path
     (output / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "files"}, indent=2))
     return result
+
+
+def capture_and_replay(runner, project, source, output, environment, policy_path=POLICY):
+    started = time.monotonic()
+    runner, output = runner.resolve(), output.resolve()
+    result = capture_full(runner, project, source, output, environment, policy_path)
+    return replay_capture(runner, output, result, started)
