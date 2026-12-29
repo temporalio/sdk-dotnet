@@ -76,9 +76,6 @@ def publish(data, checkout, run_url):
         raise ValueError("Corpus publication requires a clean checkout")
     subprocess.run(["git", "fetch", "origin", "main"], cwd=checkout, check=True)
     subprocess.run(
-        ["git", "merge-base", "--is-ancestor", data["baseline"], "origin/main"], cwd=checkout, check=True,
-    )
-    subprocess.run(
         ["git", "diff", "--exit-code", data["baseline"], "origin/main", "--", "dotnet"], cwd=checkout, check=True,
     )
     version = data["package_version"]

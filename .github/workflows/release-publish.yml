@@ -258,7 +258,7 @@ jobs:
           path: history-corpus
           persist-credentials: false
 
-      - name: Verify approved baseline and fetch its source commits
+      - name: Validate pinned baseline and fetch its source commits
         run: python3 scripts/history_ci.py fetch-sources history-corpus
 
       - name: Obtain the pinned published Core comparator

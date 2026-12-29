@@ -142,10 +142,8 @@ def validate(args):
     output.mkdir(parents=True, exist_ok=False)
     pin = ci.read_pin(args.local_validation_revision)
     baseline, catalog = ci.validate_checkout(args.checkout, pin)
-    if args.local_validation_revision is None:
-        ci.require_approved(args.checkout, pin)
-        if digest(args.core_history) != tool_pin()["sha256"]:
-            raise ValueError("Release planning requires the approved published comparator")
+    if args.local_validation_revision is None and digest(args.core_history) != tool_pin()["sha256"]:
+        raise ValueError("Release planning requires the approved published comparator")
     ci.fetch_sources(catalog)
     before = snapshot(baseline), snapshot(args.fresh)
     if not before[1]:

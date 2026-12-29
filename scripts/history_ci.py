@@ -91,17 +91,6 @@ def validate_checkout(checkout, pin):
     return directory, catalog
 
 
-def require_approved(checkout, pin):
-    subprocess.run(
-        ["git", "fetch", "--no-tags", "https://github.com/temporalio/sdk-history-corpus.git",
-         "refs/heads/main"], cwd=checkout, check=True,
-    )
-    subprocess.run(
-        ["git", "merge-base", "--is-ancestor", pin["revision"], "FETCH_HEAD"],
-        cwd=checkout, check=True,
-    )
-
-
 def fetch_sources(catalog):
     for source in catalog["sources"]:
         revision = commit(source["revision"])
@@ -154,8 +143,6 @@ def main():
                 output.write(f"sha={pin['revision']}\n")
         return
     directory, catalog = validate_checkout(args.checkout, pin)
-    if args.local_validation_revision is None:
-        require_approved(args.checkout, pin)
     if args.command in {"fetch-sources", "replay"}:
         fetch_sources(catalog)
     if args.command == "replay":

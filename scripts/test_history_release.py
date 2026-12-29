@@ -131,16 +131,18 @@ class HistoryReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requested release artifact"):
                 prepare.package_feed(root, root / "feed", "1.23.0", "a" * 40)
 
-    def test_unmerged_baseline_is_rejected_before_execution(self):
+    def test_unpinned_comparator_is_rejected_before_execution(self):
         with tempfile.TemporaryDirectory() as temporary:
             args = argparse.Namespace(
-                output=Path(temporary) / "output", local_validation_revision=None, checkout=Path("unused"),
+                output=Path(temporary) / "output", local_validation_revision=None,
+                checkout=Path("unused"), core_history=Path("unverified-comparator"),
             )
             with patch.object(release.ci, "read_pin", return_value={}), \
                     patch.object(release.ci, "validate_checkout", return_value=(Path("unused"), {})), \
-                    patch.object(release.ci, "require_approved", side_effect=ValueError("not merged")), \
+                    patch.object(release, "digest", return_value="different"), \
+                    patch.object(release, "tool_pin", return_value={"sha256": "pinned"}), \
                     patch.object(release.corpus, "replay") as replay:
-                with self.assertRaisesRegex(ValueError, "not merged"):
+                with self.assertRaisesRegex(ValueError, "approved published comparator"):
                     release.validate(args)
                 replay.assert_not_called()
 

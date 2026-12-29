@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -42,6 +43,16 @@ class HistoryCiTests(unittest.TestCase):
             self.assertEqual("a" * 40, ci.read_pin("a" * 40)["revision"])
             with self.assertRaises(ValueError):
                 ci.read_pin("abcdef")
+
+    def test_validate_needs_only_the_pinned_checkout(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(ci, "PIN", self.pin(temporary, "a" * 40)), \
+                patch.object(sys, "argv", ["history_ci.py", "validate", temporary]), \
+                patch.object(ci, "validate_checkout", return_value=(Path(temporary), {"case_count": 1})) as validate, \
+                patch.object(ci.subprocess, "run") as run:
+            ci.main()
+        self.assertEqual("a" * 40, validate.call_args.args[1]["revision"])
+        run.assert_not_called()
 
     def test_source_fetch_is_bound_to_official_repository_and_exact_commit(self):
         with patch.object(ci.subprocess, "run") as run, patch.object(ci, "git", return_value="a" * 40):
