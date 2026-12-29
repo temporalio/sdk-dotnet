@@ -18,7 +18,6 @@ import history_corpus as corpus
 from history_artifacts import case_artifacts, digest, unique_object
 from history_publication import publication_plan
 from history_release_prepare import prepare
-from history_capture_run import strict_replay
 
 
 TOOLS = corpus.ROOT / "tests/Temporalio.Tests/History/release-tools.json"
@@ -63,6 +62,16 @@ def snapshot(directory):
         for manifest in directory.glob("*/*/*/manifest.json")
         for path, value in case_artifacts(manifest).items()
     }
+
+
+def strict_replay(directory, assembly, runner, runtime):
+    expected = digest(runner.parent / "Temporalio.dll")
+    report = corpus.replay(directory, assembly, runner, runtime)
+    if digest(runner.parent / "Temporalio.dll") != expected or not report["loaded"] or any(
+        item["sdk_assembly"]["sha256"] != expected for item in report["loaded"]
+    ):
+        raise ValueError("Replay loaded an SDK other than the requested runner SDK")
+    return report
 
 
 def verify_artifact_sdk(packages, producer, fresh, version, revision):
@@ -224,12 +233,13 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     comparator = commands.add_parser("comparator")
     comparator.add_argument("--output", type=Path, required=True)
-    capture = commands.add_parser("capture")
-    capture.add_argument("--packages", type=Path, required=True)
-    capture.add_argument("--version", required=True)
-    capture.add_argument("--release-revision", required=True)
-    capture.add_argument("--source-revision", required=True)
-    capture.add_argument("--output", type=Path, required=True)
+    harness = commands.add_parser("prepare")
+    harness.add_argument("--packages", type=Path, required=True)
+    harness.add_argument("--version", required=True)
+    harness.add_argument("--release-revision", required=True)
+    harness.add_argument("--source-revision", required=True)
+    harness.add_argument("--output", type=Path, required=True)
+    harness.add_argument("--github-output", type=Path)
     check = commands.add_parser("validate")
     for name in ("checkout", "fresh", "producer", "runner", "packages", "core-history", "source-analyzer", "output"):
         check.add_argument("--" + name, type=Path, required=True)
@@ -240,9 +250,15 @@ def main():
     args = parser.parse_args()
     if args.command == "comparator":
         download_comparator(args.output)
-    elif args.command == "capture":
+    elif args.command == "prepare":
         args.output.resolve().mkdir(parents=True, exist_ok=False)
-        prepare(args.packages.resolve(), args.version, args.release_revision, args.source_revision, args.output.resolve())
+        result = prepare(
+            args.packages.resolve(), args.version, args.release_revision, args.source_revision, args.output.resolve(),
+        )
+        if args.github_output:
+            with args.github_output.open("a") as stream:
+                for key in ("source_revision", "source_ref", "producer", "fresh", "dotnet_sdk", "test_filter"):
+                    stream.write(f"{key}={result[key]}\n")
     else:
         validate(args)
 

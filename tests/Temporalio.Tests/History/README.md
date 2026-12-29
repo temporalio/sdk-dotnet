@@ -505,11 +505,15 @@ python3 scripts/history_release.py --help
 python3 scripts/publish_history_corpus.py --validation /path/to/validation.json
 ```
 
-`history_release.py capture` requires explicit package artifact, package version,
+`history_release.py prepare` requires explicit package artifact, package version,
 release SHA, source SHA and output directory. It converts the original test
 project to locked package references, retains original compilation units, builds
-with `dotnet test`, and runs all discovered opt-ins against the fixture-owned
-local server. `validate` requires the approved corpus checkout, original fresh
+the project, and writes `harness.json` with the capture path and test filter.
+The release workflow runs `dotnet test --no-build --no-restore` in the prepared
+`source` directory, using that filter and setting `TEMPORAL_TEST_HISTORY_DIR`.
+This runs the enrolled tests and the harness smoke tests. A separate `validate`
+step replays the exports and validates the corpus update. It requires the
+approved corpus checkout, original fresh
 capture and producer assembly, SDK-under-test runner, exact artifacts, Core
 comparator and managed source analyzer. Its `--local-validation-revision`
 substitution is local-only and marks the result ineligible for publication.

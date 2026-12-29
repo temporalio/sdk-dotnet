@@ -131,6 +131,51 @@ class HistoryReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requested release artifact"):
                 prepare.package_feed(root, root / "feed", "1.23.0", "a" * 40)
 
+    def test_preparation_builds_and_discovers_without_running_tests_or_replay(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            version, release_revision, harness_revision = "1.23.0", "a" * 40, "b" * 40
+
+            def extract(revision, source):
+                tests = source / prepare.corpus.TESTS
+                (tests / "History").mkdir(parents=True)
+                (tests / "History/HistoryCapture.cs").touch()
+                (tests / "Temporalio.Tests.csproj").write_text("<Project><PropertyGroup/></Project>")
+                (source / "Directory.Packages.props").write_text("<Project><ItemGroup/></Project>")
+                (source / "global.json").write_text(json.dumps({"sdk": {"version": "10.0.400"}}))
+
+            def run(command, **kwargs):
+                if command[2] == "history-discover":
+                    Path(command[-1]).write_text(json.dumps({"cases": [
+                        {"definition": "Example.Enrolled", "replay_factory": "Factory"},
+                        {"definition": "Example.Enrolled", "replay_factory": "Factory"},
+                        {"definition": "Example.Unmarked"},
+                    ]}))
+
+            with patch.object(prepare.corpus, "extract", side_effect=extract), \
+                    patch.object(prepare.corpus, "package_environment", return_value={}), \
+                    patch.object(prepare.corpus, "run"), \
+                    patch.object(prepare, "package_feed", return_value={}), \
+                    patch.object(prepare.subprocess, "check_output", return_value=harness_revision), \
+                    patch.object(prepare.subprocess, "run", side_effect=run) as dotnet:
+                metadata = prepare.prepare(root / "packages", version, release_revision, release_revision, root)
+
+            self.assertEqual([["dotnet", "restore"], ["dotnet", "build"]], [
+                call.args[0][:2] for call in dotnet.call_args_list[:2]
+            ])
+            self.assertEqual(3, dotnet.call_count)
+            self.assertEqual("history-discover", dotnet.call_args.args[0][2])
+            self.assertEqual(
+                "FullyQualifiedName=Example.Enrolled|FullyQualifiedName~Temporalio.Tests.History.HistoryCaptureTests",
+                metadata["test_filter"],
+            )
+            self.assertEqual(metadata, json.loads((root / "harness.json").read_text()))
+            self.assertFalse((root / "fresh").exists())
+
+    def test_release_capture_selection_requires_an_opt_in(self):
+        with self.assertRaisesRegex(ValueError, "No tests opted into history export"):
+            prepare.release_test_filter({"cases": [{"definition": "Example.Unmarked"}]})
+
     def test_unpinned_comparator_is_rejected_before_execution(self):
         with tempfile.TemporaryDirectory() as temporary:
             args = argparse.Namespace(

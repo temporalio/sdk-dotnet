@@ -11,8 +11,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import history_corpus as corpus
+from history_artifacts import unique_object
 from history_ci import commit, SOURCE_REPOSITORY
-from history_capture_run import capture_and_replay
 
 
 def package_feed(directory, output, version, revision):
@@ -38,6 +38,16 @@ def package_feed(directory, output, version, revision):
     if "Temporalio" not in packages:
         raise ValueError("Release artifact lacks Temporalio.nupkg")
     return packages
+
+
+def release_test_filter(discovery):
+    definitions = sorted({case["definition"] for case in discovery["cases"] if case.get("replay_factory")})
+    if not definitions:
+        raise ValueError("No tests opted into history export")
+    return "|".join([
+        *("FullyQualifiedName=" + name for name in definitions),
+        "FullyQualifiedName~Temporalio.Tests.History.HistoryCaptureTests",
+    ])
 
 
 def prepare(packages, version, release_revision, source_revision, output):
@@ -105,22 +115,22 @@ def prepare(packages, version, release_revision, source_revision, output):
         ).strip()
     ref = f"refs/heads/history-corpus-release/{version}-{revision[:12]}"
     corpus.run("git", "update-ref", ref, revision, "0" * 40)
-    environment.update(
-        TEMPORAL_HISTORY_REPOSITORY=str(corpus.ROOT), TEMPORAL_HISTORY_SOURCE_REVISION=revision,
-        TEMPORAL_HISTORY_EXPECT_SDK_VERSION=version.split("-")[0],
-    )
     subprocess.run(
-        ["dotnet", "test", str(project_path), "--no-restore", "--tl:off", "-m:1",
-         "-p:UseSharedCompilation=false", f"-p:SourceRevisionId={revision}",
-         "--filter", "FullyQualifiedName~Temporalio.Tests.History.HistoryCaptureTests"],
+        ["dotnet", "build", str(project_path), "--no-restore", "--tl:off", "-m:1",
+         "-p:UseSharedCompilation=false", f"-p:SourceRevisionId={revision}"],
         cwd=source, env=environment, check=True,
     )
     runner = source / corpus.TESTS / "bin/Debug/net10.0/Temporalio.Tests.dll"
-    capture = capture_and_replay(runner, project_path, source, output, environment)
+    discovery_path = output / "discovery.json"
+    subprocess.run(
+        ["dotnet", str(runner), "history-discover", str(discovery_path)], cwd=source, env=environment, check=True,
+    )
+    test_filter = release_test_filter(json.loads(discovery_path.read_text(), object_pairs_hook=unique_object))
     result = {
         "version": version, "release_revision": release_revision, "source_revision": revision,
-        "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": capture["directory"],
+        "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": str(output / "fresh"),
         "dotnet_sdk": json.loads((source / "global.json").read_text())["sdk"]["version"],
+        "test_filter": test_filter,
     }
-    (output / "capture.json").write_text(json.dumps(result, indent=2) + "\n")
+    (output / "harness.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

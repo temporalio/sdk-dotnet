@@ -272,37 +272,50 @@ jobs:
       - name: Test scoped source tooling
         run: dotnet test scripts/HistorySource/HistorySource.csproj --tl:off -m:1 -p:UseSharedCompilation=false
 
-      - name: Capture all original release opt-ins using verified release packages
+      - name: Prepare test project with verified release packages
+        id: harness
         run: >-
-          python3 scripts/history_release.py capture
+          python3 scripts/history_release.py prepare
           --packages "$GITHUB_WORKSPACE/release-package"
           --version "$VERSION"
           --release-revision "$GITHUB_SHA"
           --source-revision "$GITHUB_SHA"
           --output "$GITHUB_WORKSPACE/build/history-release/capture"
+          --github-output "$GITHUB_OUTPUT"
 
-      - name: Strict baseline, fresh, deduplication and staged replay
-        id: validated
+      - name: Run enrolled tests and export release histories
+        working-directory: build/history-release/capture/source
+        shell: bash
+        env:
+          HISTORY_TEST_FILTER: ${{ steps.harness.outputs.test_filter }}
+          NUGET_PACKAGES: ${{ github.workspace }}/build/history-release/capture/nuget
+          TEMPORAL_HISTORY_REPOSITORY: ${{ github.workspace }}
+          TEMPORAL_HISTORY_SOURCE_REVISION: ${{ steps.harness.outputs.source_revision }}
+          TEMPORAL_TEST_HISTORY_DIR: ${{ steps.harness.outputs.fresh }}
         run: |
-          python3 - <<'PY'
-          import json, os, subprocess
-          from pathlib import Path
-          root = Path.cwd()
-          capture = json.loads((root / "build/history-release/capture/capture.json").read_text())
-          subprocess.run([
-              "python3", "scripts/history_release.py", "validate",
-              "--checkout", str(root / "history-corpus"),
-              "--fresh", capture["fresh"], "--producer", capture["producer"],
-              "--runner", capture["producer"], "--packages", str(root / "release-package"),
-              "--version", capture["version"], "--release-revision", capture["release_revision"],
-              "--source-revision", capture["source_revision"], "--source-ref", capture["source_ref"],
-              "--dotnet-sdk", capture["dotnet_sdk"],
-              "--core-history", str(Path(os.environ["RUNNER_TEMP"]) / "core-history"),
-              "--source-analyzer", str(root / "scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll"),
-              "--output", str(root / "build/history-release/validated"),
-              "--github-output", os.environ["GITHUB_OUTPUT"],
-          ], check=True)
-          PY
+          export TEMPORAL_HISTORY_EXPECT_SDK_VERSION="${VERSION%%-*}"
+          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build --no-restore --tl:off -m:1 \
+            --filter "$HISTORY_TEST_FILTER"
+
+      - name: Replay release histories and validate the corpus update
+        id: validated
+        env:
+          FRESH: ${{ steps.harness.outputs.fresh }}
+          PRODUCER: ${{ steps.harness.outputs.producer }}
+          SOURCE_REVISION: ${{ steps.harness.outputs.source_revision }}
+          SOURCE_REF: ${{ steps.harness.outputs.source_ref }}
+          DOTNET_SDK: ${{ steps.harness.outputs.dotnet_sdk }}
+        run: >-
+          python3 scripts/history_release.py validate
+          --checkout "$GITHUB_WORKSPACE/history-corpus"
+          --fresh "$FRESH" --producer "$PRODUCER" --runner "$PRODUCER"
+          --packages "$GITHUB_WORKSPACE/release-package"
+          --version "$VERSION" --release-revision "$GITHUB_SHA"
+          --source-revision "$SOURCE_REVISION" --source-ref "$SOURCE_REF" --dotnet-sdk "$DOTNET_SDK"
+          --core-history "$RUNNER_TEMP/core-history"
+          --source-analyzer "$GITHUB_WORKSPACE/scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll"
+          --output "$GITHUB_WORKSPACE/build/history-release/validated"
+          --github-output "$GITHUB_OUTPUT"
 
       - name: Publish exact SDK factory sources after validation
         if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
@@ -340,10 +353,8 @@ jobs:
         with:
           name: release-history-validation
           path: |
-            build/history-release/capture/capture.json
+            build/history-release/capture/harness.json
             build/history-release/capture/discovery.json
-            build/history-release/capture/summary.json
-            build/history-release/capture/validation/
             build/history-release/capture/fresh/
             build/history-release/validated/validation.json
             build/history-release/validated/deduplication.json
