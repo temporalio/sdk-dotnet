@@ -115,7 +115,9 @@ class FreshHistoryTests(unittest.TestCase):
                 capture.verify_capture([self.case()], self.policy(), fresh, runner)
 
     def test_release_and_pr_share_capture_and_strict_replay_functions(self):
-        self.assertIs(history_release_prepare.capture_full, capture.capture_full)
+        import history_fresh
+        self.assertIs(history_release_prepare.capture_and_replay, capture.capture_and_replay)
+        self.assertIs(history_fresh.capture_and_replay, capture.capture_and_replay)
         self.assertIs(history_release.strict_replay, capture.strict_replay)
 
     def test_replay_failure_is_never_deduplicated_or_accepted(self):
@@ -125,6 +127,16 @@ class FreshHistoryTests(unittest.TestCase):
             with patch.object(capture.corpus, "replay", side_effect=subprocess.CalledProcessError(1, "replay")):
                 with self.assertRaises(subprocess.CalledProcessError):
                     capture.strict_replay(runner.parent, runner, runner)
+
+    def test_common_finalizer_propagates_raw_failure_without_success_summary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            error = subprocess.CalledProcessError(1, "strict replay")
+            with patch.object(capture, "capture_full", return_value={"directory": str(root / "fresh")}), \
+                    patch.object(capture, "strict_replay", side_effect=error):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    capture.capture_and_replay(root / "runner.dll", Path("tests.csproj"), root, root, {})
+            self.assertFalse((root / "summary.json").exists())
 
     def test_gate_is_before_pins_and_aggregate_rejects_skipped_required_build(self):
         workflow = (capture.corpus.ROOT / ".github/workflows/ci.yml").read_text()

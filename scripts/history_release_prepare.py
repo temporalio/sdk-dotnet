@@ -12,7 +12,7 @@ import zipfile
 
 import history_corpus as corpus
 from history_ci import commit, SOURCE_REPOSITORY
-from history_capture_run import capture_full
+from history_capture_run import capture_and_replay
 
 
 def package_feed(directory, output, version, revision):
@@ -116,7 +116,7 @@ def prepare(packages, version, release_revision, source_revision, output):
         cwd=source, env=environment, check=True,
     )
     runner = source / corpus.TESTS / "bin/Debug/net10.0/Temporalio.Tests.dll"
-    capture = capture_full(runner, project_path, source, output, environment)
+    capture = capture_and_replay(runner, project_path, source, output, environment)
     result = {
         "version": version, "release_revision": release_revision, "source_revision": revision,
         "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": capture["directory"],

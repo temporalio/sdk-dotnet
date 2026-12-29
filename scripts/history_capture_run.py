@@ -1,7 +1,6 @@
 """Shared full enrollment, capture accounting, and strict replay for PRs and releases."""
 
 import json
-import os
 from pathlib import Path
 import subprocess
 import time
@@ -138,3 +137,24 @@ def strict_replay(directory, assembly, runner, runtime=None, validation_director
     ):
         raise ValueError("Replay loaded an SDK other than the requested runner SDK")
     return report
+
+
+def capture_and_replay(runner, project, source, output, environment, policy_path=POLICY):
+    started = time.monotonic()
+    runner, output = runner.resolve(), output.resolve()
+    result = capture_full(runner, project, source, output, environment, policy_path)
+    receipt = strict_replay(
+        Path(result["directory"]), runner, runner, validation_directory=output / "validation",
+    )
+    result.update(
+        replayed=sum(item["cases"] for item in receipt["loaded"]),
+        replay_failures=sum(item["failures"] for item in receipt["loaded"]),
+        runtimes=sorted({
+            json.loads(p.read_text())["runtime"]
+            for p in Path(result["directory"]).glob("*/*/*/manifest.json")
+        }),
+        total_seconds=time.monotonic() - started,
+    )
+    (output / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "files"}, indent=2))
+    return result

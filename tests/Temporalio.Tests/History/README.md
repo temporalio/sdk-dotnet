@@ -373,8 +373,11 @@ jobs, so missing fresh replay cannot be accepted as a skipped required build.
 Applicable Cloud checks remain independently required; forks need no Cloud secrets
 to run fresh capture/replay.
 
-`history_capture_run.py` supplies the same enrollment, no-rebuild capture,
-execution census and strict SDK-binding checks to the release path. The
+Both PR and release call `history_capture_run.capture_and_replay`: the same
+enrollment, no-rebuild collector, execution census and immediate strict
+SDK-bound finalizer. The PR command is only an argument wrapper. Release differs
+in SDK setup (verified package-artifact harness) and later baseline/publication
+processing, not in selection or fresh replay. The
 committed `capture-policy.json` records the reviewed minimum enrollment
 (223 definitions / 233 instances, not a maximum) and 14 exact non-producer rows.
 These tests either inspect schedule configuration or never complete a workflow
@@ -428,7 +431,8 @@ per-instance capture reports must agree; there is no representative-case cap.
 
 The package-only harness is recorded as an SDK commit before capture. The
 recording binds histories to its real assembly identity and the verified package
-SDK. A production job strictly replays the approved baseline with its original
+SDK. Capture immediately performs the same strict fresh replay as PR CI.
+Publication validation then strictly replays the approved baseline with its original
 producing SDKs and the release artifact, then fresh histories with the producing
 and SDK-under-test runners. Core comparison and scoped application/configuration
 proof run over baseline first and the full fresh batch. Unknown comparisons
@@ -446,11 +450,12 @@ marks the overall workflow failed but neither rolls back packages nor deletes
 or prevents that independent GitHub release draft.
 
 With the production pins still unset, the job stops at its pin preflight.
-After pins are approved, any baseline replay failure stops validation before
-fresh replay. If baseline replay succeeds but any of the three original
-manual-protocol cancellation histories recur in the raw fresh batch, the first
-fresh producing-SDK replay exits nonzero. The validator propagates that failure;
-it does not treat a familiar error as a pass.
+After pins are approved, the shared capture/finalizer runs before publication
+validation. If any of the three original manual-protocol cancellation histories
+recur in the raw fresh batch, that immediate fresh producing-SDK replay exits
+nonzero in the capture step. Publication validation does not start. Neither PR
+nor release treats a familiar error as a pass. A later baseline, fresh, or staged
+replay failure in publication validation also remains fatal.
 
 Those exact bootstrap instances are
 `WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(false)`,
@@ -463,10 +468,10 @@ commands through `TestUtils.CancelWithDetailsAsync`, not through the registered
 workflow implementation. That review does **not** authorize recurring release
 exclusions or an error-substring whitelist.
 
-After a fresh producing replay failure:
+After a fresh producing replay failure in the common finalizer:
 
-- The fresh SDK-under-test replay, deduplication, append staging, and staged
-  replays do not run.
+- Baseline/publication validation, its additional SDK-under-test replay,
+  deduplication, append staging, and staged replays do not run.
 - No successful `validation.json` or additions output is produced.
 - The SDK source-ref push, corpus App-token mint, and corpus publisher steps
   require successful validation and a nonempty positive additions output;
