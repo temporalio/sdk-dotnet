@@ -12,6 +12,7 @@ import zipfile
 
 import history_corpus as corpus
 from history_ci import commit, SOURCE_REPOSITORY
+from history_capture_run import capture_full
 
 
 def package_feed(directory, output, version, revision):
@@ -115,25 +116,11 @@ def prepare(packages, version, release_revision, source_revision, output):
         cwd=source, env=environment, check=True,
     )
     runner = source / corpus.TESTS / "bin/Debug/net10.0/Temporalio.Tests.dll"
-    discovery = output / "discovery.json"
-    subprocess.run(["dotnet", str(runner), "history-discover", str(discovery)], env=environment, check=True)
-    cases = [c for c in json.loads(discovery.read_text())["cases"] if c.get("replay_factory")]
-    if not cases:
-        raise ValueError("Release has no opted-in history cases")
-    fresh = output / "fresh"
-    environment["TEMPORAL_TEST_HISTORY_DIR"] = str(fresh)
-    subprocess.run(
-        ["dotnet", "test", str(project_path), "--no-build", "--no-restore", "--tl:off", "-m:1",
-         "--filter", "|".join("FullyQualifiedName=" + n for n in sorted({c["definition"] for c in cases}))],
-        cwd=source, env=environment, check=True,
-    )
-    reports = [json.loads(p.read_text()) for p in (fresh / "reports").glob("*.json")]
-    if {r["test_id"] for r in reports} != {c["test_id"] for c in cases}:
-        raise ValueError("Full release opt-in coverage differs from discovery")
+    capture = capture_full(runner, project_path, source, output, environment)
     result = {
         "version": version, "release_revision": release_revision, "source_revision": revision,
-        "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": str(fresh),
-        "definitions": len({c["definition"] for c in cases}), "instances": len(cases),
+        "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": capture["directory"],
+        "definitions": capture["definitions"], "instances": capture["instances"],
         "dotnet_sdk": json.loads((source / "global.json").read_text())["sdk"]["version"],
     }
     (output / "capture.json").write_text(json.dumps(result, indent=2) + "\n")

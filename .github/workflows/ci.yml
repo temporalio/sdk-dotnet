@@ -104,6 +104,14 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_history_*.py' -v
           dotnet test scripts/HistorySource/HistorySource.csproj --tl:off -m:1 -p:UseSharedCompilation=false
 
+      - name: Capture and strictly replay fresh PR histories
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        timeout-minutes: 15
+        run: >-
+          python3 scripts/history_fresh.py
+          --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+          --output "$RUNNER_TEMP/dotnet-fresh-histories"
+
       - name: Read approved .NET history corpus pin
         if: ${{ matrix.os == 'ubuntu-latest' }}
         id: history-ref
@@ -384,6 +392,6 @@ jobs:
       - cloud-test
     runs-on: ubuntu-latest
     steps:
-      - name: Fail if any check failed or was cancelled
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      - name: Require SDK build and fresh replay success; reject failed applicable checks
+        if: ${{ needs.build-lint-test.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1

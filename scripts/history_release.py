@@ -18,6 +18,7 @@ import history_corpus as corpus
 from history_artifacts import case_artifacts, digest, unique_object
 from history_publication import publication_plan
 from history_release_prepare import prepare
+from history_capture_run import strict_replay
 
 
 TOOLS = corpus.ROOT / "tests/Temporalio.Tests/History/release-tools.json"
@@ -62,16 +63,6 @@ def snapshot(directory):
         for manifest in directory.glob("*/*/*/manifest.json")
         for path, value in case_artifacts(manifest).items()
     }
-
-
-def strict_replay(directory, assembly, runner, runtime):
-    expected = digest(runner.parent / "Temporalio.dll")
-    report = corpus.replay(directory, assembly, runner, runtime)
-    if digest(runner.parent / "Temporalio.dll") != expected or not report["loaded"] or any(
-        item["sdk_assembly"]["sha256"] != expected for item in report["loaded"]
-    ):
-        raise ValueError("Replay loaded an SDK other than the requested runner SDK")
-    return report
 
 
 def verify_artifact_sdk(packages, producer, fresh, version, revision):

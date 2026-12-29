@@ -480,7 +480,10 @@ def prepare_source_analysis(revision: str) -> Path:
     return output
 
 
-def replay(corpus: Path, assembly: Path | None, runner: Path, runtime_version: str | None = None) -> dict:
+def replay(
+    corpus: Path, assembly: Path | None, runner: Path, runtime_version: str | None = None,
+    validation_directory: Path | None = None,
+) -> dict:
     from history_artifacts import case_artifacts
 
     manifests = sorted(corpus.glob("*/*/*/manifest.json"))
@@ -530,7 +533,7 @@ def replay(corpus: Path, assembly: Path | None, runner: Path, runtime_version: s
         "files": before,
         "loaded": identities,
     }
-    output = STAGING / "validation" / f"{sha(json.dumps(report, sort_keys=True).encode())}.json"
+    output = (validation_directory or STAGING / "validation") / f"{sha(json.dumps(report, sort_keys=True).encode())}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(f"Validation receipt: {output}")

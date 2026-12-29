@@ -351,6 +351,43 @@ its manually issued workflow commands can replay against a real workflow.
 Keep raw replay failures explicit per case/error and exclude only those exact
 non-replayable cases from publication; never replace their original workflows.
 
+## Fresh PR replay gate
+
+The Ubuntu SDK build leg runs the following before consulting the approved
+corpus pin:
+
+```sh
+python3 scripts/history_fresh.py \
+  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll \
+  --output /path/to/new-temporary-directory
+```
+
+It discovers the full concrete opt-in enrollment from that exact test assembly,
+runs those cases with `dotnet test --no-build --no-restore`, and strictly
+replays every fresh replayable history with the same test/SDK binaries. It does
+not use release NuGet packages, historical workflow substitutions, corpus pins,
+Core comparators, secrets, deduplication, or artifact-upload steps. CI keeps
+recordings and receipts under `$RUNNER_TEMP`; normal tests remain capture-off.
+The existing required aggregate rejects failed, canceled, or skipped SDK build
+jobs, so missing fresh replay cannot be accepted as a skipped required build.
+Applicable Cloud checks remain independently required; forks need no Cloud secrets
+to run fresh capture/replay.
+
+`history_capture_run.py` supplies the same enrollment, no-rebuild capture,
+execution census and strict SDK-binding checks to the release path. The
+committed `capture-policy.json` records the reviewed minimum enrollment
+(223 definitions / 233 instances, not a maximum) and 14 exact non-producer rows.
+These tests either inspect schedule configuration or never complete a workflow
+task. Each needs its own reason and concrete argument identity; a declared
+non-producer unexpectedly producing a history requires policy review.
+
+Missing/duplicate instance reports, reduced or deferred enrollment, skips,
+unexplained empty producers, an entirely empty corpus, changed build identities,
+incomplete concrete-run accounting, malformed payload snapshots, and any replay
+failure fail the gate. Non-producer declarations never authorize a replay
+failure or a publication exclusion. Every retained case is replayed before
+any publication-time deduplication.
+
 ## Trusted corpus CI
 
 `tests/Temporalio.Tests/History/corpus-pin.json` identifies the approved immutable
