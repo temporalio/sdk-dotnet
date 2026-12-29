@@ -236,6 +236,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          submodules: recursive
           persist-credentials: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -261,8 +262,15 @@ jobs:
       - name: Validate pinned baseline and fetch its source commits
         run: python3 scripts/history_ci.py fetch-sources history-corpus
 
-      - name: Obtain the pinned published Core comparator
-        run: python3 scripts/history_release.py comparator --output "$RUNNER_TEMP/core-history"
+      - name: Build the comparator from this SDK's Core submodule
+        working-directory: src/Temporalio/Bridge/sdk-core
+        shell: bash
+        run: |
+          if [[ ! -f crates/core-history/Cargo.toml ]]; then
+            echo "::error::Update the SDK Core submodule to a revision that includes core-history."
+            exit 1
+          fi
+          cargo build --release --locked -p core-history --bin core-history
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -312,7 +320,7 @@ jobs:
           --packages "$GITHUB_WORKSPACE/release-package"
           --version "$VERSION" --release-revision "$GITHUB_SHA"
           --source-revision "$SOURCE_REVISION" --source-ref "$SOURCE_REF" --dotnet-sdk "$DOTNET_SDK"
-          --core-history "$RUNNER_TEMP/core-history"
+          --core-history "$GITHUB_WORKSPACE/src/Temporalio/Bridge/sdk-core/target/release/core-history"
           --source-analyzer "$GITHUB_WORKSPACE/scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll"
           --output "$GITHUB_WORKSPACE/build/history-release/validated"
           --github-output "$GITHUB_OUTPUT"

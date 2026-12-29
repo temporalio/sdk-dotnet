@@ -482,13 +482,10 @@ language changes on corpus main are preserved.
 
 Production requires:
 
-- A full merged corpus SHA in `corpus-pin.json`. Both CI and release validation
-  check that it is reachable from canonical corpus `main`; an unmerged PR head
-  is not an approved production pin.
-- An official published Core comparator asset in `release-tools.json`, pinned
-  by release tag, exact source commit, and SHA-256. The download checks the tag
-  against the canonical SDK Rust repository and verifies the binary checksum.
-  Unset pins fail closed; a developer's local executable is not a production ref.
+- A full, reviewed corpus SHA in `corpus-pin.json`. Update it after the corpus
+  PR is merged.
+- An SDK Core submodule revision that includes `core-history`. The workflow builds
+  the tool directly from that checkout using Cargo's lockfile.
 - The `history-corpus` GitHub environment and a corpus-scoped GitHub App:
   `HISTORY_CORPUS_APP_ID` repository/environment variable and
   `HISTORY_CORPUS_APP_PRIVATE_KEY` secret. Restrict the App to

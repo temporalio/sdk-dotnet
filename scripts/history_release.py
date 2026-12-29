@@ -6,54 +6,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import shutil
-import subprocess
 import tempfile
-import urllib.request
 import zipfile
 
 import history_ci as ci
 import history_corpus as corpus
-from history_artifacts import case_artifacts, digest, unique_object
+from history_artifacts import case_artifacts, digest
 from history_publication import publication_plan
 from history_release_prepare import prepare
-
-
-TOOLS = corpus.ROOT / "tests/Temporalio.Tests/History/release-tools.json"
-
-
-def tool_pin():
-    pin = json.loads(TOOLS.read_text(), object_pairs_hook=unique_object)
-    if pin.get("version") != 1 or pin.get("repository") != "temporalio/sdk-rust":
-        raise ValueError("Unsupported comparator repository")
-    ci.commit(pin.get("source_revision"))
-    if not isinstance(pin.get("release_tag"), str) or not re.fullmatch(r"[A-Za-z0-9._-]+", pin["release_tag"]) or \
-            not re.fullmatch(r"[0-9a-f]{64}", pin.get("sha256") or ""):
-        raise ValueError("Published Core comparator release/tag/checksum pin is required before landing")
-    if pin.get("asset") != "core-history-linux-x64":
-        raise ValueError("Unsupported comparator asset")
-    return pin
-
-
-def download_comparator(output):
-    pin = tool_pin()
-    remote = subprocess.check_output(
-        ["git", "ls-remote", "--exit-code", "https://github.com/temporalio/sdk-rust.git",
-         f"refs/tags/{pin['release_tag']}", f"refs/tags/{pin['release_tag']}^{{}}"], text=True,
-    )
-    refs = dict(line.split()[::-1] for line in remote.splitlines())
-    revision = refs.get(f"refs/tags/{pin['release_tag']}^{{}}", refs.get(f"refs/tags/{pin['release_tag']}"))
-    if revision != pin["source_revision"]:
-        raise ValueError("Published comparator tag does not match the approved source revision")
-    url = f"https://github.com/{pin['repository']}/releases/download/{pin['release_tag']}/{pin['asset']}"
-    with urllib.request.urlopen(url, timeout=120) as response:
-        data = response.read()
-    if hashlib.sha256(data).hexdigest() != pin["sha256"]:
-        raise ValueError("Published comparator checksum mismatch")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(data)
-    output.chmod(0o755)
 
 
 def snapshot(directory):
@@ -147,12 +108,12 @@ def append_candidate(baseline, fresh, plan, output):
 
 
 def validate(args):
+    if not args.core_history.is_file():
+        raise ValueError("Build core-history from this SDK's Core submodule before validating release histories")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     pin = ci.read_pin(args.local_validation_revision)
     baseline, catalog = ci.validate_checkout(args.checkout, pin)
-    if args.local_validation_revision is None and digest(args.core_history) != tool_pin()["sha256"]:
-        raise ValueError("Release planning requires the approved published comparator")
     ci.fetch_sources(catalog)
     before = snapshot(baseline), snapshot(args.fresh)
     if not before[1]:
@@ -231,8 +192,6 @@ def validate(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    comparator = commands.add_parser("comparator")
-    comparator.add_argument("--output", type=Path, required=True)
     harness = commands.add_parser("prepare")
     harness.add_argument("--packages", type=Path, required=True)
     harness.add_argument("--version", required=True)
@@ -248,9 +207,7 @@ def main():
     check.add_argument("--github-output", type=Path)
     check.add_argument("--local-validation-revision")
     args = parser.parse_args()
-    if args.command == "comparator":
-        download_comparator(args.output)
-    elif args.command == "prepare":
+    if args.command == "prepare":
         args.output.resolve().mkdir(parents=True, exist_ok=False)
         result = prepare(
             args.packages.resolve(), args.version, args.release_revision, args.source_revision, args.output.resolve(),

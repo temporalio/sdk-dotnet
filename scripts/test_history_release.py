@@ -80,14 +80,6 @@ class HistoryReleaseTests(unittest.TestCase):
             run.assert_not_called()
             source.assert_not_called()
 
-    def test_unset_published_comparator_pin_fails_closed(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            pin = Path(temporary) / "pin.json"
-            pin.write_text(json.dumps({"version": 1, "repository": "temporalio/sdk-rust", "source_revision": None}))
-            with patch.object(release, "TOOLS", pin):
-                with self.assertRaises(ValueError):
-                    release.tool_pin()
-
     def test_strict_replay_checks_the_actual_loaded_sdk(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -176,18 +168,11 @@ class HistoryReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No tests opted into history export"):
             prepare.release_test_filter({"cases": [{"definition": "Example.Unmarked"}]})
 
-    def test_unpinned_comparator_is_rejected_before_execution(self):
+    def test_missing_comparator_is_rejected_before_replay(self):
         with tempfile.TemporaryDirectory() as temporary:
-            args = argparse.Namespace(
-                output=Path(temporary) / "output", local_validation_revision=None,
-                checkout=Path("unused"), core_history=Path("unverified-comparator"),
-            )
-            with patch.object(release.ci, "read_pin", return_value={}), \
-                    patch.object(release.ci, "validate_checkout", return_value=(Path("unused"), {})), \
-                    patch.object(release, "digest", return_value="different"), \
-                    patch.object(release, "tool_pin", return_value={"sha256": "pinned"}), \
-                    patch.object(release.corpus, "replay") as replay:
-                with self.assertRaisesRegex(ValueError, "approved published comparator"):
+            args = argparse.Namespace(core_history=Path(temporary) / "missing-comparator")
+            with patch.object(release.corpus, "replay") as replay:
+                with self.assertRaisesRegex(ValueError, "Build core-history from this SDK's Core submodule"):
                     release.validate(args)
                 replay.assert_not_called()
 
@@ -206,12 +191,14 @@ class HistoryReleaseTests(unittest.TestCase):
                 manifest.write_text(json.dumps({
                     "source_revision": "a" * 40, "workflow_environment": "local", "test_name": case,
                 }))
+                comparator = root / "core-history"
+                comparator.touch()
                 args = argparse.Namespace(
                     output=root / "output", local_validation_revision="b" * 40,
                     checkout=root / "checkout", fresh=fresh, packages=root / "packages",
                     producer=root / "producer.dll", runner=root / "current.dll",
                     version="1.23.0", release_revision="c" * 40, source_revision="a" * 40,
-                    github_output=root / "github-output",
+                    github_output=root / "github-output", core_history=comparator,
                 )
                 catalog = {"sources": [{"revision": "a" * 40}], "runtime_version": "10.0.11"}
                 error = subprocess.CalledProcessError(
