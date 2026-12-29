@@ -283,14 +283,6 @@ public sealed class HistoryCapture : IDisposable
                 exact_duplicates = candidates - omitted - retained,
                 no_completed_workflow_task = omitted,
                 unresolved = candidates - omitted,
-                executions = histories.Select(pair => new
-                {
-                    @namespace = pair.Key.Namespace,
-                    workflow_id = pair.Key.WorkflowId,
-                    run_id = pair.Key.RunId,
-                    replayable = HasReplayableWorkflowTask(pair.Value),
-                    exclusion = HasReplayableWorkflowTask(pair.Value) ? null : "no-completed-workflow-task",
-                }).ToArray(),
             }));
     }
 

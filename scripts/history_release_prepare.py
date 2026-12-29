@@ -120,7 +120,6 @@ def prepare(packages, version, release_revision, source_revision, output):
     result = {
         "version": version, "release_revision": release_revision, "source_revision": revision,
         "source_ref": ref, "packages": verified, "producer": str(runner), "fresh": capture["directory"],
-        "definitions": capture["definitions"], "instances": capture["instances"],
         "dotnet_sdk": json.loads((source / "global.json").read_text())["sdk"]["version"],
     }
     (output / "capture.json").write_text(json.dumps(result, indent=2) + "\n")

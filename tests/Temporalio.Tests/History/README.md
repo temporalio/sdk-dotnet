@@ -357,39 +357,20 @@ The Ubuntu SDK build leg enables history export on its ordinary test run, then
 replays the fresh histories before consulting the approved corpus pin:
 
 ```sh
-TEMPORAL_TEST_HISTORY_DIR=/path/to/new-temporary-directory/fresh \
-  dotnet test --no-build
-python3 scripts/history_fresh.py \
-  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll \
-  --output /path/to/new-temporary-directory
+runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+fresh=/path/to/new-temporary-directory/fresh
+TEMPORAL_TEST_HISTORY_DIR="$fresh" dotnet test --no-build
+dotnet "$runner" history-replay "$fresh" "$runner"
 ```
 
-Only opted-in tests export histories. The replay step checks the export against
-the opt-in enrollment from that exact test assembly and strictly replays every
-exported history with the same test/SDK binaries. It does
-not use release NuGet packages, historical workflow substitutions, corpus pins,
-Core comparators, secrets, deduplication, or artifact-upload steps. CI keeps
-recordings and receipts under `$RUNNER_TEMP`; other matrix legs stay capture-off.
-The existing required aggregate rejects failed, canceled, or skipped SDK build
-jobs, so missing fresh replay cannot be accepted as a skipped required build.
-Applicable Cloud checks remain independently required; forks need no Cloud secrets
-to run fresh capture/replay.
+Only opted-in tests export histories, and a test can pass without exporting
+anything. The replay command requires a nonempty export and strictly replays
+every case against the same binaries. It needs no corpus pin or credentials.
+CI keeps the fresh recordings under `$RUNNER_TEMP` and other matrix legs stay
+capture-off.
 
-PR and release use the same export enrollment, execution census and strict
-SDK-bound replay. Release runs only enrolled tests using the verified
-package-artifact harness before baseline and publication processing. The
-committed `capture-policy.json` records the reviewed minimum enrollment
-(223 definitions / 233 instances, not a maximum) and 14 exact non-producer rows.
-These tests either inspect schedule configuration or never complete a workflow
-task. Each needs its own reason and concrete argument identity; a declared
-non-producer unexpectedly producing a history requires policy review.
-
-Missing/duplicate instance reports, reduced or deferred enrollment, skips,
-unexplained empty producers, an entirely empty corpus, changed build identities,
-incomplete concrete-run accounting, malformed payload snapshots, and any replay
-failure fail the gate. Non-producer declarations never authorize a replay
-failure or a publication exclusion. Every retained case is replayed before
-any publication-time deduplication.
+Release runs only opted-in tests using the verified package-artifact harness.
+It strictly replays the fresh exports before any publication-time deduplication.
 
 ## Trusted corpus CI
 

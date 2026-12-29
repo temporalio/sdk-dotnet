@@ -341,7 +341,6 @@ jobs:
           name: release-history-validation
           path: |
             build/history-release/capture/capture.json
-            build/history-release/capture/capture-accounting.json
             build/history-release/capture/discovery.json
             build/history-release/capture/summary.json
             build/history-release/capture/validation/

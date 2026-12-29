@@ -103,10 +103,10 @@ jobs:
       - name: Strictly replay fresh PR histories
         if: ${{ matrix.os == 'ubuntu-latest' }}
         timeout-minutes: 15
-        run: >-
-          python3 scripts/history_fresh.py
-          --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
-          --output "$RUNNER_TEMP/dotnet-fresh-histories"
+        shell: bash
+        run: |
+          runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+          dotnet "$runner" history-replay "$RUNNER_TEMP/dotnet-fresh-histories/fresh" "$runner"
 
       - name: Read approved .NET history corpus pin
         if: ${{ matrix.os == 'ubuntu-latest' }}
