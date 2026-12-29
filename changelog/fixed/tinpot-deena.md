@@ -1,0 +1,3 @@
+Core: Fixed a local activity dispatch race after workflow cache eviction. A queued start or retry from the old workflow instance could supply the result recorded for the rebuilt instance.
+Core: A cached run that fails to apply new History events for a legacy Query leaves the cache. Before, the broken run stayed cached and took no later Workflow Task.
+Core: RPC calls with retries disabled no longer fail with `CANCELLED` ("operation was canceled") when they race the server closing a connection, for example at its maximum connection age. Core now sends a request again, up to 3 times, when the connection cancelled it before sending it.
