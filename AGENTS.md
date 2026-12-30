@@ -34,9 +34,8 @@ document as your quick reference when submitting pull requests.
   rather than what it is. Comments that simply state a fact easily understood from type signatures
   or other context should NEVER be added. Always prefer to avoid a comment unless it truly is
   clarifying something nonobvious.
-- Always make every attempt to avoid explicit sleeps in test code. Instead rely on synchronization
-  techniques (`WaitConditionAsync`, `TaskCompletionSource`, channels, etc.) or the time-skipping
-  test environment.
+- Follow [`tests/Temporalio.Tests/README.md`](tests/Temporalio.Tests/README.md) when you write or
+  fix a test.
 - The SDK multi-targets several frameworks (.NET Framework >= 4.6.2, .NET Core >= 3.1, .NET Standard
   >= 2.0). Be mindful that newer BCL APIs may not exist on older targets; the `.editorconfig`
   disables several analyzers for this reason. Code must compile on all targets.
