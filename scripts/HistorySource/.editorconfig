@@ -1,0 +1,9 @@
+[*.cs]
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CS1591.severity = none
+# This is an internal test tool, using the same documentation/argument conventions as Temporalio.Tests.
+dotnet_diagnostic.SA1118.severity = none
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.VSTHRD200.severity = none

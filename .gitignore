@@ -1,5 +1,7 @@
 
 # Build results
+/build/history-corpus/
+__pycache__/
 bin/
 obj/
 /src/Temporalio/Bridge/target

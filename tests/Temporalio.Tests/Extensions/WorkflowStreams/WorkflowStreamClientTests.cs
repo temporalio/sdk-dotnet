@@ -14,6 +14,10 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
     {
     }
 
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<TopicHandlesWorkflow>().
+            AddWorkflow<HostedStreamWorkflow>().AddWorkflow<ContinuingStreamWorkflow>());
+
     [Fact]
     public void Options_AreValidatedAndCloneIndependently()
     {
@@ -50,7 +54,7 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
         Assert.Equal("topic", client.GetTopic("topic").Name);
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task WorkflowGetTopic_AllowsTypedAndUntypedHandlesWithSameName()
     {
         using var worker = new TemporalWorker(
@@ -65,7 +69,7 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task PublishSubscribe_IsReusableFilteredAndCancelable()
     {
         using var worker = new TemporalWorker(
@@ -119,7 +123,7 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task Truncate_ResetsFallenBehindSubscriptionToRetainedBeginning()
     {
         using var worker = new TemporalWorker(
@@ -153,7 +157,7 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task PublishSignal_DeduplicatesAndSkipsMalformedEntries()
     {
         using var worker = new TemporalWorker(
@@ -218,7 +222,7 @@ public class WorkflowStreamClientTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task Subscription_FollowsContinueAsNewWithStateAndWaitingPoll()
     {
         using var worker = new TemporalWorker(

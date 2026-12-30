@@ -214,3 +214,159 @@ jobs:
           fi
           gh release create "$VERSION" --target "$RELEASE_SHA" --draft --title "$VERSION" \
             --notes-file release-notes.md --generate-notes "${prerelease[@]}"
+
+  history-corpus:
+    name: Validate release artifact replay histories
+    needs:
+      - read-version
+      - smoke-prod
+      - verify-packages
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: history-corpus
+    permissions:
+      contents: write
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      VERSION: ${{ needs.read-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: "10.0.400"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Check out the merged corpus baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: temporalio/sdk-history-corpus
+          ref: main
+          path: history-corpus
+          persist-credentials: false
+
+      - name: Record corpus revision
+        run: git -C history-corpus log -1 --format='Corpus revision %H' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate baseline and fetch its source commits
+        run: python3 scripts/history_ci.py fetch-sources history-corpus
+
+      - name: Build the comparator from this SDK's Core submodule
+        working-directory: src/Temporalio/Bridge/sdk-core
+        shell: bash
+        run: |
+          if [[ ! -f crates/core-history/Cargo.toml ]]; then
+            echo "::error::Update the SDK Core submodule to a revision that includes core-history."
+            exit 1
+          fi
+          cargo build --release --locked -p core-history --bin core-history
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-package
+          path: release-package
+
+      - name: Test scoped source tooling
+        run: dotnet test scripts/HistorySource/HistorySource.csproj --tl:off -m:1 -p:UseSharedCompilation=false
+
+      - name: Prepare test project with verified release packages
+        id: harness
+        run: >-
+          python3 scripts/history_release.py prepare
+          --packages "$GITHUB_WORKSPACE/release-package"
+          --version "$VERSION"
+          --release-revision "$GITHUB_SHA"
+          --source-revision "$GITHUB_SHA"
+          --output "$GITHUB_WORKSPACE/build/history-release/capture"
+          --github-output "$GITHUB_OUTPUT"
+
+      - name: Run enrolled tests and export release histories
+        working-directory: build/history-release/capture/source
+        shell: bash
+        env:
+          HISTORY_TEST_FILTER: ${{ steps.harness.outputs.test_filter }}
+          NUGET_PACKAGES: ${{ github.workspace }}/build/history-release/capture/nuget
+          TEMPORAL_HISTORY_REPOSITORY: ${{ github.workspace }}
+          TEMPORAL_HISTORY_SOURCE_REVISION: ${{ steps.harness.outputs.source_revision }}
+          TEMPORAL_TEST_HISTORY_DIR: ${{ steps.harness.outputs.fresh }}
+        run: |
+          export TEMPORAL_HISTORY_EXPECT_SDK_VERSION="${VERSION%%-*}"
+          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build --no-restore --tl:off -m:1 \
+            --filter "$HISTORY_TEST_FILTER"
+
+      - name: Replay release histories and validate the corpus update
+        id: validated
+        env:
+          FRESH: ${{ steps.harness.outputs.fresh }}
+          PRODUCER: ${{ steps.harness.outputs.producer }}
+          SOURCE_REVISION: ${{ steps.harness.outputs.source_revision }}
+          SOURCE_REF: ${{ steps.harness.outputs.source_ref }}
+          DOTNET_SDK: ${{ steps.harness.outputs.dotnet_sdk }}
+        run: >-
+          python3 scripts/history_release.py validate
+          --checkout "$GITHUB_WORKSPACE/history-corpus"
+          --fresh "$FRESH" --producer "$PRODUCER" --runner "$PRODUCER"
+          --packages "$GITHUB_WORKSPACE/release-package"
+          --version "$VERSION" --release-revision "$GITHUB_SHA"
+          --source-revision "$SOURCE_REVISION" --source-ref "$SOURCE_REF" --dotnet-sdk "$DOTNET_SDK"
+          --core-history "$GITHUB_WORKSPACE/src/Temporalio/Bridge/sdk-core/target/release/core-history"
+          --source-analyzer "$GITHUB_WORKSPACE/scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll"
+          --output "$GITHUB_WORKSPACE/build/history-release/validated"
+          --github-output "$GITHUB_OUTPUT"
+
+      - name: Publish exact SDK factory sources after validation
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/publish_history_corpus.py
+          --validation build/history-release/validated/validation.json --publish-source
+
+      - name: Mint corpus-scoped publication credentials
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
+        id: corpus-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.HISTORY_CORPUS_APP_ID }}
+          private-key: ${{ secrets.HISTORY_CORPUS_APP_PRIVATE_KEY }}
+          owner: temporalio
+          repositories: sdk-history-corpus
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Prepare append-only corpus pull request
+        if: ${{ success() && steps.validated.outputs.additions != '' && steps.validated.outputs.additions != '0' }}
+        env:
+          GH_TOKEN: ${{ steps.corpus-token.outputs.token }}
+        run: >-
+          python3 scripts/publish_history_corpus.py
+          --validation build/history-release/validated/validation.json
+          --checkout history-corpus --publish-corpus
+          --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Upload history validation evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-history-validation
+          path: |
+            build/history-release/capture/harness.json
+            build/history-release/capture/discovery.json
+            build/history-release/capture/fresh/
+            build/history-release/validated/validation.json
+            build/history-release/validated/deduplication.json
+            build/history-release/validated/dotnet/
+            build/history-corpus/validation/
+          if-no-files-found: warn

@@ -26,6 +26,9 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
     {
     }
 
+    public static WorkflowReplayer CreateHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<CounterWorkflow>().AddWorkflow<CounterQueryCallerWorkflow>());
+
     [NexusService]
     public interface ICounterQueryService
     {
@@ -108,7 +111,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
 
     public record CallerInput(string Endpoint, QueryInput Query);
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_ReturnsResult()
     {
         await RunWithCounterAsync(async (endpoint, taskQueue, counter) =>
@@ -121,7 +124,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_CapturesResponseLink()
     {
         // End-to-end response link check: the server attaches a link to QueryWorkflowResponse, the
@@ -145,7 +148,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_UnknownWorkflow_FailsOperation()
     {
         await RunWithCounterAsync(async (endpoint, taskQueue, counter) =>
@@ -156,7 +159,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_UnknownRun_FailsOperation()
     {
         await RunWithCounterAsync(async (endpoint, taskQueue, counter) =>
@@ -167,7 +170,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_FailedQuery_FailsOperation()
     {
         await RunWithCounterAsync(async (endpoint, taskQueue, counter) =>
@@ -180,7 +183,7 @@ public class NexusQueryOperationTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateHistoryReplayer))]
     public async Task QueryOperation_RejectedQuery_FailsOperation()
     {
         // The reject condition is NotOpen, so querying a workflow that has already closed is

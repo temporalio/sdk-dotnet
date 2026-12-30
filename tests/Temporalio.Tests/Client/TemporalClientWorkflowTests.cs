@@ -17,7 +17,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
     {
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_ManualReturnType_Succeeds()
     {
         var workflowId = $"workflow-{Guid.NewGuid()}";
@@ -30,7 +30,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some String", await handle.GetResultAsync<string>());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_ReturnObject_Succeeds()
     {
         var arg = new KSWorkflowParams(new KSAction(Result: new(Value: new KSWorkflowResult("Some String"))));
@@ -40,7 +40,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal(new KSWorkflowResult("Some String"), result);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_AlreadyExists_Throws()
     {
         // Start
@@ -62,7 +62,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal(handle.ResultRunId, err.RunId);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_AlreadyExistsCompletedIdReusePolicy_Throws()
     {
         // Run
@@ -85,7 +85,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_StartDelay_WaitsProperly()
     {
         var arg = new KSWorkflowParams(new KSAction(Result: new(Value: "Some String")));
@@ -104,7 +104,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
             enumerator.Current.WorkflowExecutionStartedEventAttributes.FirstWorkflowTaskBackoff.ToTimeSpan());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_SignalWithStartDelay_WaitsProperly()
     {
         var arg = new KSWorkflowParams(new KSAction(Result: new(Value: "Some String")));
@@ -124,7 +124,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
             enumerator.Current.WorkflowExecutionStartedEventAttributes.FirstWorkflowTaskBackoff.ToTimeSpan());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_StartSignal_Succeeds()
     {
         // Run by passing result via signal
@@ -139,7 +139,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal("Some String", result);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_RetryPolicy_IsUsed()
     {
         // Retry 3 times, erroring with the attempt number
@@ -160,14 +160,14 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal("attempt 3", err.InnerException?.Message);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task StartWorkflowAsync_Interceptors_AreCalledProperly()
     {
         // Create a client with interceptor
         var interceptor = new TracingClientInterceptor();
         var newOptions = (TemporalClientOptions)Client.Options.Clone();
         newOptions.Interceptors = new IClientInterceptor[] { interceptor };
-        var client = new TemporalClient(Client.Connection, newOptions);
+        var client = History.HistoryCapture.Attach(new TemporalClient(Client.Connection, newOptions));
 
         // Do things to trigger interceptors
         var arg = new KSWorkflowParams(
@@ -200,7 +200,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         AssertEvent<TerminateWorkflowInput>(4, "TerminateWorkflow", handle.Id, i => i.Id);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires custom search attributes that the Cloud harness does not provision.")]
@@ -244,7 +244,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         Assert.Equal(memoVals, await desc.Memo["MemoKey"].ToValueAsync<List<string>>());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Relies on completed workflows becoming immediately visible.")]
@@ -293,7 +293,10 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         public Task RunAsync(bool waitForever) => Workflow.WaitConditionAsync(() => !waitForever);
     }
 
-    [Fact]
+    public static WorkflowReplayer CreateCountableHistoryReplayer() =>
+        new(new WorkflowReplayerOptions().AddWorkflow<CountableWorkflow>());
+
+    [History.HistoryFact(nameof(CreateCountableHistoryReplayer))]
     public async Task CountWorkflowsAsync_SimpleCount_IsAccurate()
     {
         // Start 3 workflows to complete and 2 on another that don't complete
@@ -334,7 +337,7 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Relies on completed workflows becoming immediately visible.")]

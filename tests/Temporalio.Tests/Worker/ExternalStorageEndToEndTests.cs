@@ -16,6 +16,7 @@ using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
 using Xunit.Abstractions;
+using History = Temporalio.Tests.History;
 
 public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
 {
@@ -251,7 +252,41 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 .ExecuteNexusOperationAsync(svc => svc.Echo(input));
     }
 
-    [Fact]
+    public static WorkflowReplayer CreateCompletionStorageHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            Interceptors = new[] { new XunitExceptionInterceptor() },
+            DataConverter = DataConverter.Default with
+            {
+                ExternalStorage = new ExternalStorage(new InMemoryStorageDriver("mem"))
+                {
+                    PayloadSizeThreshold = 1,
+                },
+            },
+        }.AddWorkflow<ResultWorkflow>());
+
+    public static WorkflowReplayer CreateDefaultStorageHistoryReplayer() =>
+        new(new WorkflowReplayerOptions
+        {
+            Interceptors = new[] { new XunitExceptionInterceptor() },
+            DataConverter = DataConverter.Default with
+            {
+                ExternalStorage = new ExternalStorage(new InMemoryStorageDriver("mem"))
+                {
+                    PayloadSizeThreshold = 1,
+                },
+            },
+        }.AddWorkflow<ResultWorkflow>().
+            AddWorkflow<ActivityWorkflow>().
+            AddWorkflow<SignalQueryWorkflow>().
+            AddWorkflow<ContinueWorkflow>().
+            AddWorkflow<FailureWorkflow>().
+            AddWorkflow<CancelWithDetailsWorkflow>().
+            AddWorkflow<ParentWorkflow>().
+            AddWorkflow<ChildWorkflow>().
+            AddWorkflow<NexusCallerWorkflow>());
+
+    [History.HistoryFact(nameof(CreateCompletionStorageHistoryReplayer))]
     public async Task CompletionResult_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -267,7 +302,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ActivityArgsAndResult_AreOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -290,7 +325,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
             new TemporalWorkerOptions().AddActivity(ActivityWorkflow.Echo));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task SignalAndQuery_ArgsAndResultsRoundTrip()
     {
         var client = ClientWithExternalStorage();
@@ -311,7 +346,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ChildWorkflowArgsAndResult_RoundTrip()
     {
         var client = ClientWithExternalStorage();
@@ -330,7 +365,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
             new TemporalWorkerOptions().AddWorkflow<ChildWorkflow>());
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ContinueAsNewArg_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -347,7 +382,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task FailureDetail_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -368,7 +403,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task TerminationDetail_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -407,7 +442,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         Assert.Equal("detail", failure.Details?.ElementAt<string>(0));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task CancellationDetail_IsOffloadedAndRetrieved()
     {
         var client = ClientWithExternalStorage();
@@ -450,7 +485,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         });
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Requires Cloud Nexus endpoint setup and cleanup.")]
@@ -582,7 +617,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 .AddWorkflow<ChildWorkflow>());
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ClientStartInput_IsOffloadedByClient()
     {
         var client = ClientWithExternalStorage();
@@ -605,7 +640,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ClientSignalInput_IsOffloadedByClient()
     {
         var client = ClientWithExternalStorage();
@@ -846,7 +881,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
                 .AddNexusService(new EchoService()));
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ClientMemo_IsOffloadedAndRetrievedByClient()
     {
         var client = ClientWithExternalStorage();
@@ -874,7 +909,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ScheduleUpdate_StoresOnlyChangedSummaryOrDetails()
     {
         var driver = new InMemoryStorageDriver("mem");
@@ -939,7 +974,7 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         }
     }
 
-    [Fact]
+    [History.HistoryFact(nameof(CreateDefaultStorageHistoryReplayer))]
     public async Task ScheduleUpdate_StoresUnchangedInlineSummaryAndDetails()
     {
         // Created without storage, so the summary and details are described inline.
@@ -1141,7 +1176,21 @@ public class ExternalStorageEndToEndTests : WorkflowEnvironmentTestBase
         // Worker and client reach this concurrently, so it is thread-safe.
         private readonly ConcurrentDictionary<string, Payload> stored = new();
 
-        public InMemoryStorageDriver(string name) => Name = name;
+        public InMemoryStorageDriver(string name)
+        {
+            Name = name;
+            History.HistoryInMemoryStorage.Observe(
+                this,
+                () => stored.ToDictionary(pair => pair.Key, pair => pair.Value.ToByteArray(), StringComparer.Ordinal),
+                snapshot =>
+                {
+                    stored.Clear();
+                    foreach (var pair in snapshot)
+                    {
+                        stored[pair.Key] = Payload.Parser.ParseFrom(pair.Value);
+                    }
+                });
+        }
 
         public string Name { get; }
 

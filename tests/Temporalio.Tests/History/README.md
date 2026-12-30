@@ -1,0 +1,396 @@
+# Local replay corpus
+
+History capture is test infrastructure, not a public SDK API. It runs only when
+`TEMPORAL_TEST_HISTORY_DIR` is set and a test has a `HistoryFact` or `HistoryTheory`
+attribute. Ordinary runs do not validate factories or fetch histories.
+
+## Opt in
+
+Declare a public, static, zero-argument factory on the test class, returning a
+`WorkflowReplayer`. The factory must reproduce the worker's workflow definitions,
+converter, codec, interceptor, and other replay-relevant options. Register all
+children and successor workflow types, not just the initiating workflow.
+
+```csharp
+public static WorkflowReplayer CreateHistoryReplayer() =>
+    new(new WorkflowReplayerOptions().AddWorkflow<MyWorkflow>());
+
+[History.HistoryFact(nameof(CreateHistoryReplayer))]
+public async Task MyTest() { /* Existing test driver. */ }
+```
+
+`HistoryTheory` supports serializable, discovery-time rows, preserving their
+individual xUnit identities and arguments. Capture fails explicitly for deferred
+theory enumeration rather than treating several rows as one test case.
+When rows use different replay configuration, set `FactorySelector` to a public
+static method taking the original row arguments and returning the name of a
+zero-argument factory. The selected concrete factory, not the selector, is saved
+in each manifest. Selectors must be deterministic and side-effect free because
+release test discovery also evaluates them. Shared factories can be referenced as
+`"Namespace.FactoryClass:Method"` within the same committed test assembly.
+
+Commit tests, factories, scripts, and build configuration before capture. Source
+identity is checked against Git, including staged changes and untracked test
+sources. The test assembly's informational version must identify that exact SDK
+commit; rebuild after committing.
+
+## Capture
+
+```sh
+TEMPORAL_TEST_HISTORY_DIR="$PWD/build/history-corpus/current" \
+  CARGO_BUILD_JOBS=2 dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj \
+  --maxcpucount:1 --filter 'FullyQualifiedName~ReplayWorkflowAsync_SimpleRun_Succeeds'
+```
+
+The in-process runner also accepts `--export-histories=DIRECTORY`; it takes
+precedence over the environment variable. Use `dotnet test` for build/test
+validation.
+
+The shared fixture starts a real local Temporal server with an automatically
+assigned port. Capture rejects external-server and environment-config overrides.
+Time-skipping, in-memory server substitutions, cloud services, external object
+storage, and credentials are not supported.
+The reviewed `ExternalStorageEndToEndTests.InMemoryStorageDriver` is a test-only
+exception for local payload storage, not a server replacement or external service.
+Its opt-in constructor hook snapshots original `Payload` protobuf bytes under
+their unchanged claim keys. The original driver still performs storage and
+retrieval; neither histories nor reference payloads are expanded or rewritten.
+
+The fixture's client observes successful starts, signal-with-start,
+update-with-start, and concrete executions in schedule descriptions' recent
+actions. Schedule descriptions are observed only when the original test already
+requests them; capture does not add scheduling, polling, or timing behavior.
+Collection uses concrete run IDs, fetches every history page,
+and recursively follows recorded child starts and continue-as-new/retry/cron
+successor runs. Open histories are retained only if they include a completed
+workflow task. Histories are not shortened, normalized, or rewritten; payload
+bytes remain those originally recorded by the server.
+
+Collection runs after per-case setup, test execution, and test-class cleanup.
+Only passing cases publish. Failed/skipped cases contribute nothing. Collection
+errors fail the test rather than silently reducing coverage.
+
+Tests using separately constructed clients must call `HistoryCapture.Attach`
+when capture is enabled, or explicitly register successful RPC/reset responses
+through `HistoryCapture.Current.Value?.Record(client, workflowId, runId)`.
+Before deleting executions or stopping a test-owned local server, call
+`FreezeAsync` on the current collector. This snapshots and freezes all currently
+known runs; subsequent starts can still be captured. Shared fixture server
+shutdown occurs after case publication. Scheduled starts absent from an observed
+recent-actions description, subprocess starts, and broader-scoped fixture starts
+are not observed automatically.
+
+Do not opt in tests that deliberately change workflow implementations,
+intentionally fail replay, depend on mutable process-global workflow state, or
+require incompatible configurations for the same workflow type. Workflow code
+observing assembly/build identities requires particular care.
+
+## Files and identity
+
+Cases are immutable directories:
+
+```text
+<sdk-assembly-version>/<recipe-sha256>/<history-sha256>/
+  manifest.json
+  history.json
+```
+
+The manifest records the producing SDK assembly version/hash/MVID, full immutable
+SDK source commit, xUnit case ID and display name, factory reference, test
+assembly full name/hash/MVID, runtime, namespace, workflow type, workflow ID,
+concrete run ID, closure status, and history checksum. Per-case capture counts
+are separate files under `reports/`; summarize them separately from history
+counts. A parent history does not replace replaying its children's histories.
+Reports include the concrete execution IDs of omitted, non-replayable histories.
+
+### In-memory payload sidecars
+
+Only the explicitly reviewed, nonfaulting original driver is supported. Each
+case's `in_memory_storage` descriptor binds `in-memory-storage.json` by SHA-256;
+the index binds the exact driver name/type/implementation and every
+`storage/<sha256>.payload` file. Replay creates a fresh original factory and
+driver for each case, verifies all files, restores those original claim keys,
+and rejects missing, tampered, duplicate, ambiguous, or unsupported data. Driver
+state and replay writes never carry across cases. Fault-injection drivers are
+not replaced with successful stores.
+
+Replay receipts and publication checks bind the manifest, history, index, and
+all payload blobs. Snapshot identity participates in the conservative
+application/configuration key. A receipt for only `history.json` and
+`manifest.json` cannot authorize publication of a storage-backed case.
+
+Fresh histories stay available for producing- and candidate-SDK replay before
+publication. Exact recipe/history repeats share a case directory. Structural
+workflow/configuration dependency closure is unresolved at capture time. Capture
+does not perform publication deduplication. Assembly binary differences are not
+semantic equivalence proofs.
+
+Replay isolates historical test assemblies while binding SDK references to the
+SDK under test. Non-SDK dependencies are shared with the default load context
+only when their full assembly identities and exact file hashes match; otherwise
+their original builds remain isolated. This preserves CLR identity for identical
+SDK-boundary interfaces without treating genuinely different dependency builds
+as equivalent. Replay summaries record those binding choices.
+
+### Publication planning with Core
+
+Publication uses an explicitly supplied, already-built `core-history` executable.
+Normal SDK tests, capture, and replay have no comparator dependency and never
+build or download it.
+
+Build the optional managed source-analysis helper separately with `dotnet test`;
+it references Roslyn compiler assemblies supplied by the .NET SDK, not a shipped
+SDK library or a native build:
+
+```sh
+dotnet test scripts/HistorySource/HistorySource.csproj --maxcpucount:1 \
+  -p:UseSharedCompilation=false
+```
+
+```sh
+python3 scripts/history_corpus.py publication-plan \
+  /path/to/sdk-history-corpus/dotnet /path/to/fresh \
+  --core-history /path/to/prebuilt/core-history \
+  --source-analyzer scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll \
+  --current-sdk-sha256 SHA256_OF_VALIDATED_CANDIDATE_TEMPORALIO_DLL \
+  --output build/history-corpus/publication-plan.json
+```
+
+Every candidate must first have producing- and current-SDK replay receipts binding
+its exact manifest/history bytes and source/assembly identity. The planner calls
+`core-history fingerprint HISTORY.json ...`, consumes its JSONL results, and
+records the executable checksum. Core alone owns structural history comparison;
+the .NET tooling never normalizes histories or interprets SDK control data.
+
+The plan reports Core groups and potential reductions separately from actual
+duplicate decisions. A structural match alone cannot remove a case. The local
+`scoped-application-source-v1` policy compares the selected committed workflow,
+reachable application helpers/types, and the factory's effective registration,
+converter, and interceptor configuration using resolved Roslyn symbols and
+normalized application syntax. It does not execute application code.
+Explicit `AddWorkflow<T>` registrations select the workflow. Unrelated test
+methods/files and other registered workflows' implementation bodies need not
+match; registry names/types and relevant configuration remain distinct.
+Compiler behavior options, replay environment/runtime, and resolved non-SDK
+dependency identities/hashes are preserved.
+
+SDK imports identify APIs rather than pinning the implementation under test.
+Producing SDK versions and test-assembly names/hashes/MVIDs remain provenance and
+replay evidence, never inter-release source-equivalence keys. Unsupported dynamic
+or virtual/interface application dispatch, reflection/ambient state, conditional
+source, mutable static state, missing bindings, and other unproven reachability
+retain cases with reasons rather than guessing at equivalence.
+Core errors, missing results, and unresolved source/configuration identity retain
+cases with explicit reasons. Missing validation evidence fails planning.
+
+Plans are written outside corpus inputs; corpus files are checked again for
+mutation afterward. No cases are rewritten, deleted, or published. Existing
+published cases are not automatically removed. The parent publication process
+must recheck the recorded case/representative checksums before applying a plan.
+
+### Scenario selection
+
+Opt-ins cover workflow initialization and parameter forms, timers and cancellation,
+signals/queries, memo/property behavior, local and remote activity timeout and
+cancellation, recursive child workflows, continue-as-new, updates and
+update-with-start, semaphore/mutex scheduling, and SDK-flag-sensitive signal and
+wait-condition ordering. Child families using the same logical `ChildWorkflow`
+name have separate factories; their implementations must not be mixed.
+
+Process-global replay-state tests, deliberately invalid validators/nondeterminism,
+unprocessed starts without completed tasks, and tests that replace implementations
+or need incompatible worker configurations are not automatically opted in.
+
+## Replay
+
+Build the candidate runner with `dotnet test`, then replay trusted corpora:
+
+```sh
+python3 scripts/history_corpus.py replay /path/to/sdk-history-corpus/dotnet \
+  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+```
+
+The launcher groups cases by source revision, extracts each recorded SDK commit,
+and rebuilds its original test assembly against its locked producing packages
+using `dotnet test`. It verifies committed source inputs after compilation.
+Workflow classes and factories come only from that assembly, never the candidate's
+test classes. A separate process checks each revision with the candidate SDK.
+Use `--assembly PATH_TO_ORIGINAL/Temporalio.Tests.dll` for a one-revision fast
+path; its checksum must match the original producer, not just an assembly label.
+
+Run the command with the historical runner for producing-SDK validation.
+The command attempts every case, distinguishes loading from replay failures,
+checks history checksums, and returns nonzero on any failure. There is no
+automatic whitelist or silent skip policy. Successful runs write hash-bound
+validation receipts under `build/history-corpus/validation`.
+
+Reconstruction requires the recorded source commit in the SDK repository.
+Extract it into a new workspace-local directory, restore its recorded package
+configuration, and run `dotnet test` with
+`-p:SourceRevisionId=RECORDED_FULL_COMMIT`. Preserve the original assembly name
+and version. The runner checks these plus the embedded source revision; it
+reports the actually loaded hashes/MVIDs, which may differ after recompilation.
+It deliberately does not overwrite a rebuilt MVID or automatic worker build ID
+with the producer's value.
+
+Historical test assemblies load in a separate assembly context while SDK
+references bind to the candidate's managed/native SDK. Replaying several source
+revisions uses separate processes with each matching historical assembly.
+Missing historical APIs/dependencies are explicit load failures, not permission
+to rewrite workflows. Only replay trusted SDK sources: factories execute code.
+
+```sh
+python3 scripts/history_corpus.py report /path/to/sdk-history-corpus/dotnet
+```
+
+This reports definitions, distinct parametrized test cases, histories, producing
+versions, source revisions, and unresolved equivalence cases separately.
+
+## Advisory fresh PR replay
+
+The ordinary Ubuntu SDK test run enables export, then an advisory step replays
+the fresh histories without rerunning the tests:
+
+```sh
+runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+fresh=/path/to/new-temporary-directory/fresh
+TEMPORAL_TEST_HISTORY_DIR="$fresh" dotnet test --no-build
+dotnet "$runner" history-replay "$fresh" "$runner"
+```
+
+Only opted-in tests export histories, and a test can pass without exporting
+anything. The replay command requires a nonempty export and strictly replays
+every case against the same binaries. It needs no corpus pin or credentials.
+CI keeps the fresh recordings under `$RUNNER_TEMP`.
+
+Release runs only opted-in tests using the verified package-artifact harness.
+It strictly replays the fresh exports before any publication-time deduplication.
+
+## Trusted corpus CI
+
+The advisory Ubuntu job builds the current SDK/native bridge, checks out
+`main` of `temporalio/sdk-history-corpus` once without credentials, records its
+commit in the job summary, and validates the `dotnet/corpus.json`
+artifact/source catalog, fetches missing source commits only from
+`temporalio/sdk-dotnet`, and strictly reconstructs/replays all cases. Replay uses
+the corpus's pinned `Microsoft.NETCore.App 10.0.11` runtime. It does not export
+histories, start a server, or accept broad expected-failure skips.
+
+```sh
+python3 scripts/history_ci.py fetch-sources /path/to/sdk-history-corpus
+python3 scripts/history_ci.py replay /path/to/sdk-history-corpus \
+  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+```
+
+To reproduce a run, check out the corpus commit recorded in its job summary
+before running these commands.
+
+## Release artifact automation
+
+`Release Publish` runs the history job after production package smoke tests.
+It downloads the same verified `release-package` artifact used by publication;
+the history harness references those exact packages, not SDK projects or a
+rebuilt bridge. The source archive comes from the actual release SHA, including
+all that release's opted-in definitions and original theory rows. Release test
+discovery supplies the filter; there is no representative-case cap.
+
+The package-only harness is recorded as an SDK commit before capture. The
+recording binds histories to its real assembly identity and the verified package
+SDK. Publication validation strictly replays the approved baseline with its
+original producing SDKs, then replays the baseline and fresh histories with the
+release artifact and SDK-under-test runners. When both roles use the same runner
+path, each input set is replayed once on the recorded runtime. Separate runner
+paths are checked independently even if their managed SDK hashes match.
+Core comparison and scoped application/configuration proof run over baseline
+first and the full fresh batch. Unknown comparisons retain cases. The staged
+append-only corpus is replayed again when additions exist. Raw failures stop
+automation; the bootstrap manual-protocol exclusions are not an automatic
+release whitelist.
+
+### Failure and release-gating policy
+
+The history job is **advisory for the SDK release**. It depends on `smoke-prod`,
+so production packages have already been published when it runs.
+`create-release-draft` independently depends on `smoke-prod`. History failures
+remain in the job logs and prevent a corpus update, not SDK publication or
+GitHub release-draft creation.
+
+If any of the three original manual-protocol cancellation histories recur in
+the raw fresh batch and fail replay, release validation stops before deduplication.
+Neither PR nor release treats a familiar error as a pass. A baseline, fresh, or
+staged replay failure in publication validation remains fatal.
+
+Those exact bootstrap instances are
+`WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(false)`,
+`WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(true)`, and
+`ExternalStorageEndToEndTests.CancellationDetail_IsOffloadedAndRetrieved`.
+Their recorded failure is `Complete workflow machine does not handle this event:
+HistoryEvent(id: 5, WorkflowExecutionCanceled)`. They were individually excluded
+from the reviewed bootstrap corpus because their original tests manually issued
+commands through `TestUtils.CancelWithDetailsAsync`, not through the registered
+workflow implementation. That review does **not** authorize recurring release
+exclusions or an error-substring whitelist.
+
+After a fresh producing replay failure in release validation:
+
+- The additional SDK-under-test replay, deduplication, append staging, and staged
+  replays do not run.
+- No successful `validation.json` or additions output is produced.
+- The SDK source-ref push, corpus App-token mint, and corpus publisher steps
+  require successful validation and a nonempty positive additions output;
+  they are skipped.
+- The history job fails. Its evidence upload still runs unless canceled,
+  retaining available capture metadata, raw histories and replay receipts.
+  The failed step's logs contain the case errors; no failed raw case is silently
+  published or counted as a successful no-op.
+
+**Before enabling publication, keep every raw replay failure fatal.** Ensure
+future opted-in tests generate commands through real workflow implementations before
+the release is cut. If intentionally manual-protocol tests must stay opted in,
+they need a separate reviewed source/test/artifact/error-scoped exclusion policy
+with explicit counts, unmatched-failure and unexpected-success checks; this
+automation does not implement or assume that policy.
+
+Existing case files are never rewritten or removed. No additions means no
+source push, credentials mint, corpus commit, or PR. Release PR branches are
+idempotent by package version; reruns reuse an existing release PR. Concurrent
+changes to the validated language corpus require revalidation, while unrelated
+language changes on corpus main are preserved.
+
+Production requires:
+
+- An SDK Core submodule revision that includes `core-history`. The workflow builds
+  the tool directly from that checkout using Cargo's lockfile.
+- The `history-corpus` GitHub environment and a corpus-scoped GitHub App:
+  `HISTORY_CORPUS_APP_ID` repository/environment variable and
+  `HISTORY_CORPUS_APP_PRIVATE_KEY` secret. Restrict the App to
+  `temporalio/sdk-history-corpus` with contents/PR write. The SDK job token only
+  publishes the exact validated source ref; corpus credentials are minted after
+  validation and are never stored in Git remotes, files, or configuration.
+
+Local commands are non-publishing by default:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_history_*.py' -v
+dotnet test scripts/HistorySource/HistorySource.csproj
+python3 scripts/history_release.py --help
+python3 scripts/publish_history_corpus.py --validation /path/to/validation.json
+```
+
+`history_release.py prepare` requires explicit package artifact, package version,
+release SHA, source SHA and output directory. It converts the original test
+project to locked package references, retains original compilation units, builds
+the project, and writes `harness.json` with the capture path and test filter.
+The release workflow runs `dotnet test --no-build --no-restore` in the prepared
+`source` directory, using that filter and setting `TEMPORAL_TEST_HISTORY_DIR`.
+This runs the enrolled tests and the harness smoke tests. A separate `validate`
+step replays the exports and validates the corpus update. It requires the
+approved corpus checkout, original fresh
+capture and producer assembly, SDK-under-test runner, exact artifacts, Core
+comparator and managed source analyzer. Local validation produces a preview
+that is ineligible for publication.
+
+Only the separate publisher's `--publish-source` and `--publish-corpus` flags
+perform remote writes. They use separate credential scopes. Neither path merges
+a corpus PR, publishes packages, or dispatches a release. SDK replay picks up
+new histories after the corpus PR is reviewed and merged.

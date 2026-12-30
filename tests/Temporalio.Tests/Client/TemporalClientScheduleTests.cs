@@ -47,7 +47,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
         }
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Relies on schedule state and visibility becoming immediately consistent.")]
@@ -316,7 +316,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
         });
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task CreateScheduleAsync_Priority_RoundTrips()
     {
         var priority = new Priority(priorityKey: 2, fairnessKey: "tenant-a", fairnessWeight: 1.5f);
@@ -364,7 +364,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             Assert.IsType<ScheduleActionStartWorkflow>(desc.Schedule.Action).Options.Priority);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task CreateScheduleAsync_VersioningOverride_RoundTrips()
     {
         var handle = await CreateScheduleAsync(
@@ -386,7 +386,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
         Assert.Equal(new VersioningOverride.AutoUpgrade(), descAction.Options.VersioningOverride);
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task CreateScheduleAsync_CalendarSpecDefaults_AreProper()
     {
         var arg = new KSWorkflowParams(new KSAction(Result: new("some result")));
@@ -420,7 +420,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
         }
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     public async Task CreateScheduleAsync_TriggerImmediately_Succeeds()
     {
         // Create paused schedule that triggers immediately
@@ -446,7 +446,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             await Client.GetWorkflowHandle(exec.WorkflowId, exec.FirstExecutionRunId).GetResultAsync<string>());
     }
 
-    [Fact]
+    [History.HistoryFact(History.HistoryFactories.KitchenSink)]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
         "Relies on backfill action counts becoming immediately consistent.")]
