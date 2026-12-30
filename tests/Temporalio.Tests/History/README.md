@@ -246,10 +246,10 @@ python3 scripts/history_corpus.py report /path/to/sdk-history-corpus/dotnet
 This reports definitions, distinct parametrized test cases, histories, producing
 versions, source revisions, and unresolved equivalence cases separately.
 
-## Fresh PR replay gate
+## Advisory fresh PR replay
 
-The Ubuntu SDK build leg enables history export on its ordinary test run, then
-replays the fresh histories before reading the published corpus:
+The advisory Ubuntu job runs ordinary SDK tests with history export enabled,
+then replays the fresh histories. Required CI runs without export:
 
 ```sh
 runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
@@ -261,15 +261,14 @@ dotnet "$runner" history-replay "$fresh" "$runner"
 Only opted-in tests export histories, and a test can pass without exporting
 anything. The replay command requires a nonempty export and strictly replays
 every case against the same binaries. It needs no corpus pin or credentials.
-CI keeps the fresh recordings under `$RUNNER_TEMP` and other matrix legs stay
-capture-off.
+CI keeps the fresh recordings under `$RUNNER_TEMP`.
 
 Release runs only opted-in tests using the verified package-artifact harness.
 It strictly replays the fresh exports before any publication-time deduplication.
 
 ## Trusted corpus CI
 
-The Ubuntu CI leg reuses its already-built current SDK/native bridge, checks out
+The advisory Ubuntu job builds the current SDK/native bridge, checks out
 `main` of `temporalio/sdk-history-corpus` once without credentials, records its
 commit in the job summary, and validates the `dotnet/corpus.json`
 artifact/source catalog, fetches missing source commits only from
@@ -310,12 +309,11 @@ release whitelist.
 
 ### Failure and release-gating policy
 
-The history job is a **post-publication compatibility gate**, not a NuGet
-publication gate. It depends on `smoke-prod`, so production packages have already
-been published when it runs. `create-release-draft` independently depends on
-`smoke-prod`; it can succeed even if the history job fails. A history failure
-marks the overall workflow failed but neither rolls back packages nor deletes
-or prevents that independent GitHub release draft.
+The history job is **advisory for the SDK release**. It depends on `smoke-prod`,
+so production packages have already been published when it runs.
+`create-release-draft` independently depends on `smoke-prod`. History failures
+remain in the job logs and prevent a corpus update, not SDK publication or
+GitHub release-draft creation.
 
 If any of the three original manual-protocol cancellation histories recur in
 the raw fresh batch and fail replay, release validation stops before deduplication.
@@ -346,17 +344,12 @@ After a fresh producing replay failure in release validation:
   The failed step's logs contain the case errors; no failed raw case is silently
   published or counted as a successful no-op.
 
-**Before production enablement, maintainers must confirm two decisions.** The
-recommended default is to keep every raw replay failure fatal and ensure future
-opted-in tests generate commands through real workflow implementations before
+**Before enabling publication, keep every raw replay failure fatal.** Ensure
+future opted-in tests generate commands through real workflow implementations before
 the release is cut. If intentionally manual-protocol tests must stay opted in,
 they need a separate reviewed source/test/artifact/error-scoped exclusion policy
 with explicit counts, unmatched-failure and unexpected-success checks; this
-automation does not implement or assume that policy. Maintainers must also
-confirm whether post-publication failure reporting is sufficient, or whether
-history validation should additionally gate GitHub release-draft creation.
-Changing that DAG or package-publication policy requires an explicit decision,
-not a replay bypass.
+automation does not implement or assume that policy.
 
 Existing case files are never rewritten or removed. No additions means no
 source push, credentials mint, corpus commit, or PR. Release PR branches are

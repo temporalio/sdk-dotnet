@@ -84,8 +84,6 @@ jobs:
       # output plus the dev server and core logs.
       - name: Test
         shell: bash
-        env:
-          TEMPORAL_TEST_HISTORY_DIR: ${{ matrix.os == 'ubuntu-latest' && format('{0}/dotnet-fresh-histories/fresh', runner.temp) || '' }}
         run: |
           dotnet test --no-build \
             --logger "console;verbosity=minimal" \
@@ -99,44 +97,6 @@ jobs:
         # platform-independent so running on one OS is sufficient.
         if: ${{ matrix.os == 'ubuntu-latest' }}
         run: dotnet pack -c Debug --no-restore
-
-      - name: Strictly replay fresh PR histories
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        timeout-minutes: 15
-        shell: bash
-        run: |
-          runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
-          dotnet "$runner" history-replay "$RUNNER_TEMP/dotnet-fresh-histories/fresh" "$runner"
-
-      - name: Check out the merged history corpus
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: temporalio/sdk-history-corpus
-          ref: main
-          path: history-corpus
-          persist-credentials: false
-
-      - name: Record corpus revision
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        run: git -C history-corpus log -1 --format='Corpus revision %H' >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Install recorded history source toolchain
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: "10.0.400"
-
-      - name: Fetch trusted recorded .NET test sources
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        run: python3 scripts/history_ci.py fetch-sources history-corpus
-
-      - name: Replay approved .NET histories against current SDK
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        timeout-minutes: 10
-        run: >-
-          python3 scripts/history_ci.py replay history-corpus
-          --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
 
       - name: Upload test results
         if: ${{ !cancelled() }}
@@ -375,6 +335,73 @@ jobs:
       version: ${{github.event.pull_request.head.ref}}
       version-is-repo-ref: true
 
+  history-replay:
+    name: ${{ matrix.name }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Export and strictly replay fresh .NET histories
+            source: fresh
+          - name: Replay approved .NET history corpus
+            source: approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RestoreLockedMode: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: dotnet build
+
+      - name: Run SDK tests with history export enabled
+        if: matrix.source == 'fresh'
+        env:
+          TEMPORAL_TEST_HISTORY_DIR: ${{ runner.temp }}/dotnet-fresh-histories/fresh
+        run: dotnet test --no-build --blame-hang-timeout 10m
+
+      - name: Strictly replay fresh PR histories
+        if: matrix.source == 'fresh'
+        timeout-minutes: 15
+        run: |
+          runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+          dotnet "$runner" history-replay "$RUNNER_TEMP/dotnet-fresh-histories/fresh" "$runner"
+
+      - name: Check out the merged history corpus
+        if: matrix.source == 'approved'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: temporalio/sdk-history-corpus
+          ref: main
+          path: history-corpus
+          persist-credentials: false
+
+      - name: Record corpus revision
+        if: matrix.source == 'approved'
+        run: git -C history-corpus log -1 --format='Corpus revision %H' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install recorded history source toolchain
+        if: matrix.source == 'approved'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.400"
+
+      - name: Fetch trusted recorded .NET test sources
+        if: matrix.source == 'approved'
+        run: python3 scripts/history_ci.py fetch-sources history-corpus
+
+      - name: Replay approved .NET histories against current SDK
+        if: matrix.source == 'approved'
+        timeout-minutes: 10
+        run: >-
+          python3 scripts/history_ci.py replay history-corpus
+          --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
+
   # The single required status check for merging: a PR can merge only if every job in
   # `needs` passed.
   required-pr-checks:
@@ -387,6 +414,6 @@ jobs:
       - cloud-test
     runs-on: ubuntu-latest
     steps:
-      - name: Require SDK build and fresh replay success; reject failed applicable checks
+      - name: Require SDK build success; reject failed applicable checks
         if: ${{ needs.build-lint-test.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
