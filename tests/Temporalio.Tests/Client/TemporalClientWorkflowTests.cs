@@ -262,20 +262,19 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
         }
 
         // Visibility updates asynchronously, so the last runs may not be listed yet.
-        await AssertMore.EqualEventuallyAsync(
-            5L, async () => (await Client.CountWorkflowsAsync($"WorkflowId = '{workflowId}'")).Count);
-
-        // Now do a list and collect the actual params
-        var actualResults = new HashSet<string>();
-        await foreach (var wf in Client.ListWorkflowsAsync($"WorkflowId = '{workflowId}'"))
+        await AssertMore.EventuallyAsync(async () =>
         {
-            var hist = await Client.GetWorkflowHandle(wf.Id, runId: wf.RunId).FetchHistoryAsync();
-            var completeEvent = hist.Events.Single(evt => evt.WorkflowExecutionCompletedEventAttributes != null);
-            var result = await Client.Options.DataConverter.ToSingleValueAsync<string>(
-                completeEvent.WorkflowExecutionCompletedEventAttributes.Result.Payloads_);
-            actualResults.Add(result);
-        }
-        Assert.Equal(expectedResults, actualResults);
+            var actualResults = new HashSet<string>();
+            await foreach (var wf in Client.ListWorkflowsAsync($"WorkflowId = '{workflowId}'"))
+            {
+                var hist = await Client.GetWorkflowHandle(wf.Id, runId: wf.RunId).FetchHistoryAsync();
+                var completeEvent = hist.Events.Single(evt => evt.WorkflowExecutionCompletedEventAttributes != null);
+                var result = await Client.Options.DataConverter.ToSingleValueAsync<string>(
+                    completeEvent.WorkflowExecutionCompletedEventAttributes.Result.Payloads_);
+                actualResults.Add(result);
+            }
+            Assert.Equal(expectedResults, actualResults);
+        });
 
         // Verify limit option works
         var limitedResults = 0;
@@ -347,25 +346,25 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
                 new(id: workflowId, taskQueue: Env.KitchenSinkWorkerTaskQueue));
         }
 
-        // Visibility updates asynchronously, so the last runs may not be listed yet.
-        await AssertMore.EqualEventuallyAsync(
-            5L, async () => (await Client.CountWorkflowsAsync($"WorkflowId = '{workflowId}'")).Count);
-
         var options = new WorkflowListPaginatedOptions { PageSize = 2 };
 
-        var firstPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", null, options);
-        Assert.Equal(2, firstPage.Workflows.Count);
-        Assert.NotNull(firstPage.NextPageToken);
-        Assert.NotEmpty(firstPage.NextPageToken);
+        // Visibility updates asynchronously, so the last runs may not be listed yet.
+        await AssertMore.EventuallyAsync(async () =>
+        {
+            var firstPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", null, options);
+            Assert.Equal(2, firstPage.Workflows.Count);
+            Assert.NotNull(firstPage.NextPageToken);
+            Assert.NotEmpty(firstPage.NextPageToken);
 
-        var secondPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", firstPage.NextPageToken, options);
-        Assert.Equal(2, secondPage.Workflows.Count);
-        Assert.NotNull(secondPage.NextPageToken);
-        Assert.NotEmpty(secondPage.NextPageToken);
+            var secondPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", firstPage.NextPageToken, options);
+            Assert.Equal(2, secondPage.Workflows.Count);
+            Assert.NotNull(secondPage.NextPageToken);
+            Assert.NotEmpty(secondPage.NextPageToken);
 
-        var thirdPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", secondPage.NextPageToken, options);
-        Assert.Single(thirdPage.Workflows);
-        Assert.Null(thirdPage.NextPageToken);
+            var thirdPage = await Client.ListWorkflowsPaginatedAsync($"WorkflowId = '{workflowId}'", secondPage.NextPageToken, options);
+            Assert.Single(thirdPage.Workflows);
+            Assert.Null(thirdPage.NextPageToken);
+        });
     }
 
     internal record TracingEvent(string Name, object Input);
