@@ -245,9 +245,6 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Relies on completed workflows becoming immediately visible.")]
     public async Task ListWorkflowsAsync_RunWithHistoryFetch_IsAccurate()
     {
         // Run 5 workflows. Use the same workflow ID over and over to make sure we don't clash with
@@ -263,6 +260,10 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
                 (IKitchenSinkWorkflow wf) => wf.RunAsync(arg),
                 new(id: workflowId, taskQueue: Env.KitchenSinkWorkerTaskQueue));
         }
+
+        // Visibility updates asynchronously, so the last runs may not be listed yet.
+        await AssertMore.EqualEventuallyAsync(
+            5L, async () => (await Client.CountWorkflowsAsync($"WorkflowId = '{workflowId}'")).Count);
 
         // Now do a list and collect the actual params
         var actualResults = new HashSet<string>();
@@ -335,9 +336,6 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Relies on completed workflows becoming immediately visible.")]
     public async Task ListWorkflowsAsync_ManualPaging_IsAccurate()
     {
         var workflowId = $"workflow-{Guid.NewGuid()}";
@@ -348,6 +346,10 @@ public class TemporalClientWorkflowTests : WorkflowEnvironmentTestBase
                 (IKitchenSinkWorkflow wf) => wf.RunAsync(arg),
                 new(id: workflowId, taskQueue: Env.KitchenSinkWorkerTaskQueue));
         }
+
+        // Visibility updates asynchronously, so the last runs may not be listed yet.
+        await AssertMore.EqualEventuallyAsync(
+            5L, async () => (await Client.CountWorkflowsAsync($"WorkflowId = '{workflowId}'")).Count);
 
         var options = new WorkflowListPaginatedOptions { PageSize = 2 };
 
