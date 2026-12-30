@@ -437,10 +437,15 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             },
             new() { TriggerImmediately = true });
 
-        // Confirm workflow result
-        var desc = await handle.DescribeAsync();
-        Assert.Equal(1, desc.Info.NumActions);
-        var exec = Assert.IsType<ScheduleActionExecutionStartWorkflow>(desc.Info.RecentActions.Single().Action);
+        // Confirm workflow result. The schedule can take the triggered action after the create
+        // call returns.
+        var action = await AssertMore.EventuallyAsync(async () =>
+        {
+            var desc = await handle.DescribeAsync();
+            Assert.Equal(1, desc.Info.NumActions);
+            return Assert.Single(desc.Info.RecentActions).Action;
+        });
+        var exec = Assert.IsType<ScheduleActionExecutionStartWorkflow>(action);
         Assert.Equal(
             "some result",
             await Client.GetWorkflowHandle(exec.WorkflowId, exec.FirstExecutionRunId).GetResultAsync<string>());
