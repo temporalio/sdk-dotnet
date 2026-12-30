@@ -9,7 +9,7 @@ document as your quick reference when submitting pull requests.
 - Run tests with `dotnet test`. You do not need to run `dotnet build` separately first — `dotnet test`
   builds the projects it needs. To run a single test, use
   `dotnet test --filter "FullyQualifiedName=Temporalio.Tests.Client.TemporalClientTests.ConnectAsync_Connection_Succeeds"`.
-  To see logs, add `--logger "console;verbosity=detailed"`.
+  To see logs, add `--output Detailed`.
 - Many tests are integration tests that run against a Temporal Server. They use a real Temporal
   Server or the time-skipping test server that is lazily downloaded and run as a sub-process on first
   use (see `Temporalio.Testing.WorkflowEnvironment`). No separate server setup is required for most

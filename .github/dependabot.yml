@@ -54,8 +54,10 @@ updates:
         applies-to: security-updates
         patterns:
           - "OpenTelemetry*"
+      # The Microsoft.Testing.Extensions packages must match the Microsoft.Testing.Platform
+      # version that xunit.v3.mtp-v2 depends on, so they update together.
       xunit:
         applies-to: security-updates
         patterns:
-          - "xunit.runner.visualstudio"
-          - "xunit.v3.mtp-off"
+          - "Microsoft.Testing.Extensions.*"
+          - "xunit.v3.mtp-v2"

@@ -138,10 +138,10 @@ Run:
 
 Can add options like:
 
-* `--logger "console;verbosity=detailed"` to show logs
+* `--output Detailed` to show logs
 * `--filter "FullyQualifiedName=Temporalio.Tests.Client.TemporalClientTests.ConnectAsync_Connection_Succeeds"` to run a
   specific test
-* `--blame-crash` to do a host process dump on crash
+* `--crashdump` to do a test process dump on crash
 
 To help debug native pieces and show full stdout/stderr, this is also available as an in-proc test program. Run:
 

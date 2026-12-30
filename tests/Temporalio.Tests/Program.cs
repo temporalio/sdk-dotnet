@@ -13,10 +13,17 @@ public static class Program
             return await CloudNamespaceCommand.RunAsync(args[1..]);
         }
 
-        // Runners such as the VSTest adapter behind `dotnet test` also launch this executable,
-        // passing -automated either directly or inside an "@@ <file>" response file. Only a direct
-        // run should log to the console, since a runner's output must stay machine-parseable.
-        InProc = !args.Contains("-automated") && !(args.Length > 0 && args[0] == "@@");
+        // `dotnet test` and IDE test explorers start this executable as a Microsoft.Testing.Platform
+        // server. This is the same check as the entry point that xUnit generates.
+        if (args.Any(arg => arg is "--server" or "--internal-msbuild-node"))
+        {
+            return await Xunit.MicrosoftTestingPlatform.TestPlatformTestFramework.RunAsync(
+                args, SelfRegisteredExtensions.AddSelfRegisteredExtensions);
+        }
+
+        // Other xUnit runners pass -automated and parse this executable's output, so only a direct
+        // run should log to the console.
+        InProc = !args.Contains("-automated");
         Verbose = args.Contains("-verbose");
         return await Xunit.Runner.InProc.SystemConsole.ConsoleRunner.Run(args);
     }

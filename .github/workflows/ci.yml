@@ -79,17 +79,16 @@ jobs:
       - name: Build
         run: dotnet build
 
-      # Minimal console verbosity keeps failures findable; the uploaded TRX still has every test's
-      # output plus the dev server and core logs.
+      # The console lists only failed and skipped tests, which keeps failures findable; the uploaded
+      # TRX still has every test's output plus the dev server and core logs.
       - name: Test
         shell: bash
         run: |
           dotnet test --no-build \
-            --logger "console;verbosity=minimal" \
-            --logger "trx;LogFilePrefix=test-results" \
             --results-directory tests/Temporalio.Tests/TestResults \
-            --blame-crash --blame-crash-dump-type mini \
-            --blame-hang-timeout 10m --blame-hang-dump-type full
+            --report-xunit-trx --report-xunit-trx-filename test-results.trx \
+            --crashdump --crashdump-type Mini --crash-report-if-supported \
+            --hangdump --hangdump-timeout 10m --hangdump-type Full
 
       - name: Validate package API surface
         # Package API validation runs only during the Pack target and is
@@ -106,16 +105,17 @@ jobs:
           if-no-files-found: warn
           overwrite: true
 
-      # vstest also copies blame files into the TRX attachments folder under In/; excluding that
-      # copy keeps each file from uploading twice.
-      - name: Upload blame sequence
+      # A crash or hang stops the test process before it writes the TRX. These files then name the
+      # tests that were running and, for a crash on Linux or macOS, give the stack of each thread.
+      - name: Upload crash and hang reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-blame-${{ matrix.os }}
+          name: test-crash-hang-${{ matrix.os }}
           path: |
-            tests/Temporalio.Tests/TestResults/**/Sequence_*.xml
-            !tests/Temporalio.Tests/TestResults/**/In/**
+            tests/Temporalio.Tests/TestResults/**/*_crash.sequence.log
+            tests/Temporalio.Tests/TestResults/**/*.crashreport.json
+            tests/Temporalio.Tests/TestResults/**/*_hang.log
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
@@ -125,9 +125,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: test-dumps-${{ matrix.os }}
-          path: |
-            tests/Temporalio.Tests/TestResults/**/*.dmp
-            !tests/Temporalio.Tests/TestResults/**/In/**
+          path: tests/Temporalio.Tests/TestResults/**/*.dmp
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
@@ -217,11 +215,10 @@ jobs:
         run: |
           dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
             --filter "CloudTest!=Excluded" \
-            --logger "console;verbosity=minimal" \
-            --logger "trx;LogFilePrefix=cloud-mtls-results" \
             --results-directory tests/Temporalio.Tests/CloudTestResults \
-            --blame-crash --blame-crash-dump-type mini \
-            --blame-hang-timeout 10m --blame-hang-dump-type full
+            --report-xunit-trx --report-xunit-trx-filename cloud-mtls-results.trx \
+            --crashdump --crashdump-type Mini --crash-report-if-supported \
+            --hangdump --hangdump-timeout 10m --hangdump-type Full
 
       - name: Create Cloud namespace (API key)
         id: create-api-key-namespace
@@ -230,7 +227,7 @@ jobs:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
         run: dotnet run --project tests/Temporalio.Tests -- cloud-namespace create api-key
 
-      # TreatNoTestsAsError keeps a renamed test from turning these narrow filters into silent
+      # --minimum-expected-tests keeps a renamed test from turning these narrow filters into silent
       # no-op passes.
       - name: Test cloud (API key)
         # Uses API key auth to test auto-TLS feature (TLS auto-enabled when API key provided).
@@ -243,12 +240,11 @@ jobs:
         run: |
           dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
             --filter "FullyQualifiedName=Temporalio.Tests.Worker.WorkflowWorkerTests.ExecuteWorkflowAsync_Simple_Succeeds" \
-            --logger "console;verbosity=minimal" \
-            --logger "trx;LogFilePrefix=cloud-api-key-results" \
             --results-directory tests/Temporalio.Tests/CloudTestResults \
-            --blame-crash --blame-crash-dump-type mini \
-            --blame-hang-timeout 10m --blame-hang-dump-type full \
-            -- RunConfiguration.TreatNoTestsAsError=true
+            --report-xunit-trx --report-xunit-trx-filename cloud-api-key-results.trx \
+            --crashdump --crashdump-type Mini --crash-report-if-supported \
+            --hangdump --hangdump-timeout 10m --hangdump-type Full \
+            --minimum-expected-tests 1
 
       - name: Test cloud operations client
         if: ${{ !cancelled() && steps.create-api-key-namespace.outcome == 'success' }}
@@ -259,12 +255,11 @@ jobs:
         run: |
           dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
             --filter "FullyQualifiedName~Temporalio.Tests.Client.TemporalCloudOperationsClientTests." \
-            --logger "console;verbosity=minimal" \
-            --logger "trx;LogFilePrefix=cloud-operations-results" \
             --results-directory tests/Temporalio.Tests/CloudTestResults \
-            --blame-crash --blame-crash-dump-type mini \
-            --blame-hang-timeout 10m --blame-hang-dump-type full \
-            -- RunConfiguration.TreatNoTestsAsError=true
+            --report-xunit-trx --report-xunit-trx-filename cloud-operations-results.trx \
+            --crashdump --crashdump-type Mini --crash-report-if-supported \
+            --hangdump --hangdump-timeout 10m --hangdump-type Full \
+            --minimum-expected-tests 1
 
       - name: Upload Cloud test results
         if: ${{ !cancelled() }}
@@ -275,14 +270,15 @@ jobs:
           if-no-files-found: warn
           overwrite: true
 
-      - name: Upload Cloud blame sequence
+      - name: Upload Cloud crash and hang reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: cloud-test-blame-ubuntu-latest
+          name: cloud-test-crash-hang-ubuntu-latest
           path: |
-            tests/Temporalio.Tests/CloudTestResults/**/Sequence_*.xml
-            !tests/Temporalio.Tests/CloudTestResults/**/In/**
+            tests/Temporalio.Tests/CloudTestResults/**/*_crash.sequence.log
+            tests/Temporalio.Tests/CloudTestResults/**/*.crashreport.json
+            tests/Temporalio.Tests/CloudTestResults/**/*_hang.log
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
@@ -292,9 +288,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: cloud-test-dumps-ubuntu-latest
-          path: |
-            tests/Temporalio.Tests/CloudTestResults/**/*.dmp
-            !tests/Temporalio.Tests/CloudTestResults/**/In/**
+          path: tests/Temporalio.Tests/CloudTestResults/**/*.dmp
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
