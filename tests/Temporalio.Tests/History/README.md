@@ -248,8 +248,8 @@ versions, source revisions, and unresolved equivalence cases separately.
 
 ## Advisory fresh PR replay
 
-The advisory Ubuntu job runs ordinary SDK tests with history export enabled,
-then replays the fresh histories. Required CI runs without export:
+The ordinary Ubuntu SDK test run enables export, then an advisory step replays
+the fresh histories without rerunning the tests:
 
 ```sh
 runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
