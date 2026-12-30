@@ -63,17 +63,19 @@ namespace Temporalio.Api.Enums.V1 {
             "EiUKIUFQUExJQ0FUSU9OX0VSUk9SX0NBVEVHT1JZX0JFTklHThABKoUBCgxX",
             "b3JrZXJTdGF0dXMSHQoZV09SS0VSX1NUQVRVU19VTlNQRUNJRklFRBAAEhkK",
             "FVdPUktFUl9TVEFUVVNfUlVOTklORxABEh8KG1dPUktFUl9TVEFUVVNfU0hV",
-            "VFRJTkdfRE9XThACEhoKFldPUktFUl9TVEFUVVNfU0hVVERPV04QAyqNAQoN",
-            "RXhlY3V0aW9uVHlwZRIeChpFWEVDVVRJT05fVFlQRV9VTlNQRUNJRklFRBAA",
-            "EhsKF0VYRUNVVElPTl9UWVBFX1dPUktGTE9XEAESGwoXRVhFQ1VUSU9OX1RZ",
-            "UEVfQUNUSVZJVFkQAhIiCh5FWEVDVVRJT05fVFlQRV9ORVhVU19PUEVSQVRJ",
-            "T04QA0KDAQoYaW8udGVtcG9yYWwuYXBpLmVudW1zLnYxQgtDb21tb25Qcm90",
-            "b1ABWiFnby50ZW1wb3JhbC5pby9hcGkvZW51bXMvdjE7ZW51bXOqAhdUZW1w",
-            "b3JhbGlvLkFwaS5FbnVtcy5WMeoCGlRlbXBvcmFsaW86OkFwaTo6RW51bXM6",
-            "OlYxYgZwcm90bzM="));
+            "VFRJTkdfRE9XThACEhoKFldPUktFUl9TVEFUVVNfU0hVVERPV04QAypmChVX",
+            "b3JrZXJIZWFydGJlYXRTdGF0dXMSJwojV09SS0VSX0hFQVJUQkVBVF9TVEFU",
+            "VVNfVU5TUEVDSUZJRUQQABIkCiBXT1JLRVJfSEVBUlRCRUFUX1NUQVRVU19B",
+            "Q0NFUFRFRBABKo0BCg1FeGVjdXRpb25UeXBlEh4KGkVYRUNVVElPTl9UWVBF",
+            "X1VOU1BFQ0lGSUVEEAASGwoXRVhFQ1VUSU9OX1RZUEVfV09SS0ZMT1cQARIb",
+            "ChdFWEVDVVRJT05fVFlQRV9BQ1RJVklUWRACEiIKHkVYRUNVVElPTl9UWVBF",
+            "X05FWFVTX09QRVJBVElPThADQoMBChhpby50ZW1wb3JhbC5hcGkuZW51bXMu",
+            "djFCC0NvbW1vblByb3RvUAFaIWdvLnRlbXBvcmFsLmlvL2FwaS9lbnVtcy92",
+            "MTtlbnVtc6oCF1RlbXBvcmFsaW8uQXBpLkVudW1zLlYx6gIaVGVtcG9yYWxp",
+            "bzo6QXBpOjpFbnVtczo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Temporalio.Api.Enums.V1.EncodingType), typeof(global::Temporalio.Api.Enums.V1.IndexedValueType), typeof(global::Temporalio.Api.Enums.V1.Severity), typeof(global::Temporalio.Api.Enums.V1.CallbackState), typeof(global::Temporalio.Api.Enums.V1.PendingNexusOperationState), typeof(global::Temporalio.Api.Enums.V1.NexusOperationCancellationState), typeof(global::Temporalio.Api.Enums.V1.WorkflowRuleActionScope), typeof(global::Temporalio.Api.Enums.V1.ApplicationErrorCategory), typeof(global::Temporalio.Api.Enums.V1.WorkerStatus), typeof(global::Temporalio.Api.Enums.V1.ExecutionType), }, null, null));
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Temporalio.Api.Enums.V1.EncodingType), typeof(global::Temporalio.Api.Enums.V1.IndexedValueType), typeof(global::Temporalio.Api.Enums.V1.Severity), typeof(global::Temporalio.Api.Enums.V1.CallbackState), typeof(global::Temporalio.Api.Enums.V1.PendingNexusOperationState), typeof(global::Temporalio.Api.Enums.V1.NexusOperationCancellationState), typeof(global::Temporalio.Api.Enums.V1.WorkflowRuleActionScope), typeof(global::Temporalio.Api.Enums.V1.ApplicationErrorCategory), typeof(global::Temporalio.Api.Enums.V1.WorkerStatus), typeof(global::Temporalio.Api.Enums.V1.WorkerHeartbeatStatus), typeof(global::Temporalio.Api.Enums.V1.ExecutionType), }, null, null));
     }
     #endregion
 
@@ -229,6 +231,21 @@ namespace Temporalio.Api.Enums.V1 {
     [pbr::OriginalName("WORKER_STATUS_RUNNING")] Running = 1,
     [pbr::OriginalName("WORKER_STATUS_SHUTTING_DOWN")] ShuttingDown = 2,
     [pbr::OriginalName("WORKER_STATUS_SHUTDOWN")] Shutdown = 3,
+  }
+
+  /// <summary>
+  /// Ack status of a heartbeat request.
+  /// SDKs treat UNSPECIFIED or an unrecognized value as not acknowledged: retain changes and
+  /// continue reporting them.
+  /// (-- api-linter: core::0216::synonyms=disabled
+  ///     aip.dev/not-precedent: This is a request outcome, not a resource lifecycle state. --)
+  /// </summary>
+  public enum WorkerHeartbeatStatus {
+    [pbr::OriginalName("WORKER_HEARTBEAT_STATUS_UNSPECIFIED")] Unspecified = 0,
+    /// <summary>
+    /// Server accepted and durably recorded the changes up to the request's version.
+    /// </summary>
+    [pbr::OriginalName("WORKER_HEARTBEAT_STATUS_ACCEPTED")] Accepted = 1,
   }
 
   public enum ExecutionType {
