@@ -657,29 +657,34 @@ public class TracingInterceptorTests : WorkflowEnvironmentTestBase
     [Fact]
     public async Task TracingInterceptor_SignalWithStart_HaveProperSpans()
     {
-        var activities = await WithTracingWorkerAsync(async (client, worker) =>
-        {
-            var twoSignalWait = new TracingWorkflowParam(
-                new TracingWorkflowAction[] { new(WaitUntilSignalCount: 2) });
+        // Disable the cache so that the second workflow task always replays the run. With a cache, a
+        // replay depends on server timing. A replay does not create the RunWorkflow span again, so
+        // CompleteWorkflow gets the client span as its parent.
+        var activities = await WithTracingWorkerAsync(
+            async (client, worker) =>
+            {
+                var twoSignalWait = new TracingWorkflowParam(
+                    new TracingWorkflowAction[] { new(WaitUntilSignalCount: 2) });
 
-            // Signal with start new
-            var options = new WorkflowOptions(id: $"wf-{Guid.NewGuid()}", worker.Options.TaskQueue!);
-            options.SignalWithStart((TracingWorkflow wf) => wf.Signal1Async());
-            var handle = await client.StartWorkflowAsync(
-                (TracingWorkflow wf) => wf.RunAsync(twoSignalWait),
-                options);
+                // Signal with start new
+                var options = new WorkflowOptions(id: $"wf-{Guid.NewGuid()}", worker.Options.TaskQueue!);
+                options.SignalWithStart((TracingWorkflow wf) => wf.Signal1Async());
+                var handle = await client.StartWorkflowAsync(
+                    (TracingWorkflow wf) => wf.RunAsync(twoSignalWait),
+                    options);
 
-            // Wait first task done
-            await AssertMore.HasEventEventuallyAsync(
-                handle, e => e.WorkflowTaskCompletedEventAttributes != null);
+                // Wait first task done
+                await AssertMore.HasEventEventuallyAsync(
+                    handle, e => e.WorkflowTaskCompletedEventAttributes != null);
 
-            // Go again
-            options = new WorkflowOptions(id: handle.Id, worker.Options.TaskQueue!);
-            options.SignalWithStart((TracingWorkflow wf) => wf.Signal2Async());
-            await client.ExecuteWorkflowAsync(
-                (TracingWorkflow wf) => wf.RunAsync(twoSignalWait),
-                options);
-        });
+                // Go again
+                options = new WorkflowOptions(id: handle.Id, worker.Options.TaskQueue!);
+                options.SignalWithStart((TracingWorkflow wf) => wf.Signal2Async());
+                await client.ExecuteWorkflowAsync(
+                    (TracingWorkflow wf) => wf.RunAsync(twoSignalWait),
+                    options);
+            },
+            workerOptions => workerOptions.MaxCachedWorkflows = 0);
         AssertActivities(
             activities,
             ActivityAssertion.NameAndParent(
@@ -691,7 +696,7 @@ public class TracingInterceptorTests : WorkflowEnvironmentTestBase
             ActivityAssertion.NameAndParent(
                 "RunWorkflow:TracingWorkflow", "SignalWithStartWorkflow:TracingWorkflow"),
             ActivityAssertion.NameAndParent(
-                "CompleteWorkflow:TracingWorkflow", "RunWorkflow:TracingWorkflow"),
+                "CompleteWorkflow:TracingWorkflow", "SignalWithStartWorkflow:TracingWorkflow"),
             // There's actually a second one of these
             ActivityAssertion.NameAndParent(
                 "SignalWithStartWorkflow:TracingWorkflow", null));
