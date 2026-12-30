@@ -26,7 +26,7 @@ When rows use different replay configuration, set `FactorySelector` to a public
 static method taking the original row arguments and returning the name of a
 zero-argument factory. The selected concrete factory, not the selector, is saved
 in each manifest. Selectors must be deterministic and side-effect free because
-the inventory also evaluates them. Shared factories can be referenced as
+release test discovery also evaluates them. Shared factories can be referenced as
 `"Namespace.FactoryClass:Method"` within the same committed test assembly.
 
 Commit tests, factories, scripts, and build configuration before capture. Source
@@ -103,37 +103,6 @@ are separate files under `reports/`; summarize them separately from history
 counts. A parent history does not replace replaying its children's histories.
 Reports include the concrete execution IDs of omitted, non-replayable histories.
 
-## Discovery and coverage inventory
-
-Build the test runner with `dotnet test` and the optional managed source helper
-with `dotnet test scripts/HistorySource/HistorySource.csproj`. Inventory never
-builds the SDK or native bridge itself:
-
-```sh
-python3 scripts/history_inventory.py \
-  --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll \
-  --source-analyzer scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll \
-  --output build/history-corpus/inventory \
-  --capture build/history-corpus/current
-```
-
-`discovery.json` contains real xUnit IDs, definition/display names, typed row
-arguments, selected factories, skips, and deferred-theory markers.
-`source-inventory.json` traces client starts, schedule/Nexus entry points, helper
-calls, lifecycle initialization, worker registrations, branch conditions, and
-runtime loops. `inventory.json` adds exact commands, source/assembly hashes,
-working-tree state, and per-case capture evidence.
-
-Reachability is an over-approximation, not a proof that a test runs a workflow.
-Review indirect entry points and compare all source start sites against case
-paths. A missing factory remains `unreviewed`, not an exclusion. Supply reviewed
-decisions with `--decisions FILE.json`, keyed by the exact test definition and
-containing both `reason` and `evidence`. `--require-accounted` fails if potential
-producers remain unreviewed or have factories without capture evidence. A
-passing capture with zero replayable histories is distinct from an unrun case.
-Replay receipts remain separately required; an inventory export entry does not
-claim replay success.
-
 ### In-memory payload sidecars
 
 Only the explicitly reviewed, nonfaulting original driver is supported. Each
@@ -149,14 +118,6 @@ Replay receipts and publication checks bind the manifest, history, index, and
 all payload blobs. Snapshot identity participates in the conservative
 application/configuration key. A receipt for only `history.json` and
 `manifest.json` cannot authorize publication of a storage-backed case.
-
-Historical `prepare` uses the explicitly reviewed
-`HISTORICAL_PLUMBING_REVISION` in `scripts/history_corpus.py` for backported hooks
-and selected factories. New current-only annotations do not silently become
-mandatory on releases where those tests did not exist. Historical opt-in source
-matching remains strict; advancing historical coverage requires reviewing and
-updating that immutable plumbing revision. The chosen revision is recorded in
-each preparation result.
 
 Fresh histories stay available for producing- and candidate-SDK replay before
 publication. Exact recipe/history repeats share a case directory. Structural
@@ -188,9 +149,7 @@ dotnet test scripts/HistorySource/HistorySource.csproj --maxcpucount:1 \
 
 ```sh
 python3 scripts/history_corpus.py publication-plan \
-  build/history-corpus/fresh/1.10.0 \
-  build/history-corpus/fresh/1.17.0 \
-  build/history-corpus/fresh/1.21.1 \
+  /path/to/sdk-history-corpus/dotnet /path/to/fresh \
   --core-history /path/to/prebuilt/core-history \
   --source-analyzer scripts/HistorySource/bin/Debug/net10.0/HistorySource.dll \
   --current-sdk-sha256 SHA256_OF_VALIDATED_CANDIDATE_TEMPORALIO_DLL \
@@ -242,67 +201,12 @@ Process-global replay-state tests, deliberately invalid validators/nondeterminis
 unprocessed starts without completed tasks, and tests that replace implementations
 or need incompatible worker configurations are not automatically opted in.
 
-## Historical SDK releases
-
-The launcher uses Python's standard library for source/archive orchestration;
-capture and replay use the .NET SDK and xUnit.
-The latest-stable release-only preparation supports `1.23.0` with the release's
-exact .NET SDK `10.0.400`. It verifies the NuGet packages' repository commits
-against release tag `1.23.0`; source-checkout captures with a `1.23.0` assembly
-label are not a substitute for those release packages and original test sources.
-For that release, preparation backports the complete committed opt-in set rather
-than the older representative worker/replayer subset. Build the syntax-based
-backport tool first with
-`dotnet test scripts/HistorySource/HistorySource.csproj`; it copies annotations
-and compatible factories onto the original release source without copying
-current test bodies, theory rows, or workflow implementations.
-
-```sh
-python3 scripts/history_corpus.py prepare 1.10.0
-python3 scripts/history_corpus.py capture 1.10.0
-# Also supported: 1.17.0 and 1.21.1
-# Latest stable release-only set: prepare/capture 1.23.0
-```
-
-Use `capture VERSION --select REGEX` to collect a reviewed subset of the existing
-opted-in original method names. The selection is only a driver filter; it never
-copies current workflow implementations into historical releases. Capture reports
-and retained history counts must be inspected separately, including executions
-omitted for having no completed workflow task.
-
-`prepare` reads the real release tag, extracts its original sources, and adds
-only capture annotations, compatible factories, and test/build plumbing. It
-creates a local `history-capture/*` SDK branch containing the backport commit.
-The original test/workflow bodies are not replaced with current implementations.
-Generated test projects reference the exact released NuGet SDK and its packaged
-native bridge, not a current SDK rebuilt with a historical version label.
-NuGet dependencies/caches and experiments remain under `build/history-corpus`.
-The launcher retains prior attempts rather than overwriting them.
-
-The older historical harnesses pin .NET SDK `10.0.201`; release `1.23.0` pins
-the original release's `10.0.400`. Their separate
-`history-capture.packages.lock.json` pins released SDK binaries without changing
-the original source-build lockfile. Package repository commits and package hashes
-are verified and recorded. Release `1.10.0` retains every original compilation
-unit but sets `RunAnalyzers=false` and `RunAnalyzersDuringBuild=false` in its
-temporary test project: newer diagnostic analyzers reject unrelated original
-tests. Source generators, compiler errors, and test/replay failures remain active.
-Other historical releases and the current SDK keep analyzers enabled.
-The `1.10.0` harness leaves NuGet advisory `NU1902` visible as a warning for
-original test dependency `OpenTelemetry.Api 1.4.0`
-(`GHSA-g94r-2vxg-569j`); it does not update that dependency or disable auditing.
-
-Publish these SDK backport commits through the normal review process before
-publishing their corpus cases. Never place a Git bundle or repository history
-in the corpus. Nothing in this tooling pushes, publishes, or edits a separate
-corpus repository.
-
 ## Replay
 
 Build the candidate runner with `dotnet test`, then replay trusted corpora:
 
 ```sh
-python3 scripts/history_corpus.py replay build/history-corpus/fresh/1.10.0 \
+python3 scripts/history_corpus.py replay /path/to/sdk-history-corpus/dotnet \
   --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
 ```
 
@@ -336,20 +240,11 @@ Missing historical APIs/dependencies are explicit load failures, not permission
 to rewrite workflows. Only replay trusted SDK sources: factories execute code.
 
 ```sh
-python3 scripts/history_corpus.py report build/history-corpus/fresh/1.10.0
+python3 scripts/history_corpus.py report /path/to/sdk-history-corpus/dotnet
 ```
 
 This reports definitions, distinct parametrized test cases, histories, producing
 versions, source revisions, and unresolved equivalence cases separately.
-Release `1.23.0` records its full capture destination in
-`build/history-corpus/1.23.0-source.json` under `capture_directory`, keeping full
-captures separate from earlier representative experiments. The committed source
-audit lists all opted-in methods and flags current/release body differences;
-the release bodies and theory data remain authoritative. Capture deliberately
-includes original manual-protocol tests: a passing test is not itself proof that
-its manually issued workflow commands can replay against a real workflow.
-Keep raw replay failures explicit per case/error and exclude only those exact
-non-replayable cases from publication; never replace their original workflows.
 
 ## Fresh PR replay gate
 
@@ -397,19 +292,18 @@ before running these commands.
 It downloads the same verified `release-package` artifact used by publication;
 the history harness references those exact packages, not SDK projects or a
 rebuilt bridge. The source archive comes from the actual release SHA, including
-all that release's opted-in definitions and original theory rows. Discovery and
-per-instance capture reports must agree; there is no representative-case cap.
+all that release's opted-in definitions and original theory rows. Release test
+discovery supplies the filter; there is no representative-case cap.
 
 The package-only harness is recorded as an SDK commit before capture. The
 recording binds histories to its real assembly identity and the verified package
-SDK. Capture immediately performs the same strict fresh replay as PR CI.
-Publication validation then strictly replays the approved baseline with its original
-producing SDKs and the release artifact, then fresh histories with the producing
-and SDK-under-test runners. Core comparison and scoped application/configuration
-proof run over baseline first and the full fresh batch. Unknown comparisons
-retain cases. The staged append-only corpus is replayed again when additions
-exist. Raw failures stop automation; the bootstrap manual-protocol exclusions
-are not an automatic release whitelist.
+SDK. Publication validation strictly replays the approved baseline with its
+original producing SDKs, then replays the baseline and fresh histories with the
+release artifact and SDK-under-test runners. Core comparison and scoped
+application/configuration proof run over baseline first and the full fresh
+batch. Unknown comparisons retain cases. The staged append-only corpus is
+replayed again when additions exist. Raw failures stop automation; the bootstrap
+manual-protocol exclusions are not an automatic release whitelist.
 
 ### Failure and release-gating policy
 
@@ -420,13 +314,10 @@ been published when it runs. `create-release-draft` independently depends on
 marks the overall workflow failed but neither rolls back packages nor deletes
 or prevents that independent GitHub release draft.
 
-With the production pins still unset, the job stops at its pin preflight.
-After pins are approved, the shared capture/finalizer runs before publication
-validation. If any of the three original manual-protocol cancellation histories
-recur in the raw fresh batch, that immediate fresh producing-SDK replay exits
-nonzero in the capture step. Publication validation does not start. Neither PR
-nor release treats a familiar error as a pass. A later baseline, fresh, or staged
-replay failure in publication validation also remains fatal.
+If any of the three original manual-protocol cancellation histories recur in
+the raw fresh batch and fail replay, release validation stops before deduplication.
+Neither PR nor release treats a familiar error as a pass. A baseline, fresh, or
+staged replay failure in publication validation remains fatal.
 
 Those exact bootstrap instances are
 `WorkflowHandleTests.GetResultAsync_CanceledWithDetails_HasDetails(false)`,
@@ -439,10 +330,10 @@ commands through `TestUtils.CancelWithDetailsAsync`, not through the registered
 workflow implementation. That review does **not** authorize recurring release
 exclusions or an error-substring whitelist.
 
-After a fresh producing replay failure in the common finalizer:
+After a fresh producing replay failure in release validation:
 
-- Baseline/publication validation, its additional SDK-under-test replay,
-  deduplication, append staging, and staged replays do not run.
+- The additional SDK-under-test replay, deduplication, append staging, and staged
+  replays do not run.
 - No successful `validation.json` or additions output is produced.
 - The SDK source-ref push, corpus App-token mint, and corpus publisher steps
   require successful validation and a nonempty positive additions output;
@@ -467,7 +358,7 @@ not a replay bypass.
 Existing case files are never rewritten or removed. No additions means no
 source push, credentials mint, corpus commit, or PR. Release PR branches are
 idempotent by package version; reruns reuse an existing release PR. Concurrent
-changes to the pinned language corpus require revalidation, while unrelated
+changes to the validated language corpus require revalidation, while unrelated
 language changes on corpus main are preserved.
 
 Production requires:

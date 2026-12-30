@@ -205,7 +205,6 @@ def publication_plan(
     source_analyzer: Path,
     prepare_source,
     analysis_directory: Path,
-    case_list: Path | None = None,
 ) -> dict:
     executable = executable.resolve()
     if not executable.is_file() or not re.fullmatch("[0-9a-f]{64}", current_sdk):
@@ -213,19 +212,12 @@ def publication_plan(
     binary_hash = digest_file(executable)
     cases = []
     seen = set()
-    selection = None
-    if case_list:
-        selected = json.loads(case_list.read_text())
-        selected = selected.get("cases", []) if isinstance(selected, dict) else selected
-        selection = {str(Path(item["case"] if isinstance(item, dict) else item).resolve()) for item in selected}
     for corpus in corpora:
         corpus = corpus.resolve()
         if output.resolve().is_relative_to(corpus):
             raise ValueError("Publication plans must be written outside corpus inputs")
         for path in sorted(corpus.glob("*/*/*/manifest.json")):
             if any(part.startswith(".") for part in path.relative_to(corpus).parts):
-                continue
-            if selection is not None and str(path) not in selection:
                 continue
             if path in seen:
                 raise ValueError(f"Repeated corpus input: {path}")
@@ -248,8 +240,6 @@ def publication_plan(
             })
     if not cases:
         raise ValueError("No publication candidates")
-    if selection is not None and {str(path) for path in seen} != selection:
-        raise ValueError("Explicit case selection contains missing corpus cases")
     if output.resolve() in {Path(case[key]) for case in cases for key in ("case", "history_path")}:
         raise ValueError("Publication output cannot overwrite corpus files")
     validation_evidence(cases, validations.resolve(), current_sdk)
