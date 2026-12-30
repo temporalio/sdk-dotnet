@@ -2,48 +2,6 @@
 <!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
-    <Left>lib/net462/Temporalio.dll</Left>
-    <Right>lib/net462/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
-    <Left>lib/net462/Temporalio.dll</Left>
-    <Right>lib/net462/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
-    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
-    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
-    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
-    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
-    <Left>lib/netstandard2.0/Temporalio.dll</Left>
-    <Right>lib/netstandard2.0/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
-    <Left>lib/netstandard2.0/Temporalio.dll</Left>
-    <Right>lib/netstandard2.0/Temporalio.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
     <DiagnosticId>CP0001</DiagnosticId>
     <Target>T:Temporalio.Nexus.TemporalOperationCancelContext</Target>
     <Left>lib/net462/Temporalio.dll</Left>
@@ -83,6 +41,41 @@
     <Target>T:Temporalio.Nexus.TemporalOperationStartContext</Target>
     <Left>lib/netstandard2.0/Temporalio.dll</Left>
     <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>F:Temporalio.Api.StreamService.V1.AppendRecordsResponse.FirstOffsetFieldNumber</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.get_FirstOffset</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.set_FirstOffset(Google.Protobuf.ByteString)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
+    <Left>lib/net462/Temporalio.dll</Left>
+    <Right>lib/net462/Temporalio.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
@@ -129,6 +122,41 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>F:Temporalio.Api.StreamService.V1.AppendRecordsResponse.FirstOffsetFieldNumber</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.get_FirstOffset</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.set_FirstOffset(Google.Protobuf.ByteString)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
+    <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
+    <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:Temporalio.Nexus.TemporalOperationHandler.FromHandleFactory``1(System.Func{Temporalio.Nexus.TemporalOperationStartContext,Temporalio.Nexus.ITemporalNexusClient,System.Threading.Tasks.Task{Temporalio.Nexus.TemporalOperationResult{``0}}})</Target>
     <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
     <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
@@ -167,6 +195,41 @@
     <Target>M:Temporalio.Nexus.TemporalOperationHandler`2.CancelWorkflowUpdateAsync(Temporalio.Nexus.TemporalOperationCancelContext,Temporalio.Nexus.CancelWorkflowUpdateInput)</Target>
     <Left>lib/netcoreapp3.1/Temporalio.dll</Left>
     <Right>lib/netcoreapp3.1/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>F:Temporalio.Api.StreamService.V1.AppendRecordsResponse.FirstOffsetFieldNumber</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.get_FirstOffset</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Api.StreamService.V1.AppendRecordsResponse.set_FirstOffset(Google.Protobuf.ByteString)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.#ctor(System.String,System.String,System.String)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Temporalio.Nexus.NexusOperationInfo.Deconstruct(System.String@,System.String@,System.String@)</Target>
+    <Left>lib/netstandard2.0/Temporalio.dll</Left>
+    <Right>lib/netstandard2.0/Temporalio.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>

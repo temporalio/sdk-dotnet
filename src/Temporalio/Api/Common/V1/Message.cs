@@ -113,38 +113,39 @@ namespace Temporalio.Api.Common.V1 {
             "Q2FsbGJhY2sSEQoJbmFtZXNwYWNlGAEgASgJEjQKCWV4ZWN1dGlvbhgCIAEo",
             "CzIhLnRlbXBvcmFsLmFwaS5jb21tb24udjEuRXhlY3V0aW9uEhYKDmNvbXBv",
             "bmVudF9wYXRoGAMgAygJEhIKCnJlcXVlc3RfaWQYBCABKAlCCQoHdmFyaWFu",
-            "dCInCglQcmluY2lwYWwSDAoEdHlwZRgBIAEoCRIMCgRuYW1lGAIgASgJIj0K",
-            "EVJlc29sdmVkUHJpbmNpcGFsEgwKBHR5cGUYASABKAkSGgoSbmFtZV9hdF93",
-            "cml0ZV90aW1lGAIgASgJIk8KCFByaW9yaXR5EhQKDHByaW9yaXR5X2tleRgB",
-            "IAEoBRIUCgxmYWlybmVzc19rZXkYAiABKAkSFwoPZmFpcm5lc3Nfd2VpZ2h0",
-            "GAMgASgCIjsKDldvcmtlclNlbGVjdG9yEh0KE3dvcmtlcl9pbnN0YW5jZV9r",
-            "ZXkYASABKAlIAEIKCghzZWxlY3RvciJpChFPbkNvbmZsaWN0T3B0aW9ucxIZ",
-            "ChFhdHRhY2hfcmVxdWVzdF9pZBgBIAEoCBIjChthdHRhY2hfY29tcGxldGlv",
-            "bl9jYWxsYmFja3MYAiABKAgSFAoMYXR0YWNoX2xpbmtzGAMgASgIIqoBChJU",
-            "aW1lU2tpcHBpbmdDb25maWcSDwoHZW5hYmxlZBgBIAEoCBJGChNmYXN0X2Zv",
-            "cndhcmRfY29uZmlnGAIgASgLMikudGVtcG9yYWwuYXBpLmNvbW1vbi52MS5G",
-            "YXN0Rm9yd2FyZENvbmZpZxIbChNkaXNhYmxlX3Byb3BhZ2F0aW9uGAMgASgI",
-            "Eh4KFm1heF9zZXNzaW9uX3NraXBfY291bnQYBCABKAUidQoRRmFzdEZvcndh",
-            "cmRDb25maWcSCgoCaWQYASABKAkSKwoIZHVyYXRpb24YAiABKAsyGS5nb29n",
-            "bGUucHJvdG9idWYuRHVyYXRpb24SJwofZW5hYmxlX2Zhc3RfZm9yd2FyZF9w",
-            "cm9wYWdhdGlvbhgDIAEoCCK1AQocVGltZVNraXBwaW5nU3RhdGVQcm9wYWdh",
-            "dGlvbhI7Chhpbml0aWFsX3NraXBwZWRfZHVyYXRpb24YASABKAsyGS5nb29n",
-            "bGUucHJvdG9idWYuRHVyYXRpb24SPAoYZmFzdF9mb3J3YXJkX3RhcmdldF90",
-            "aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJpbml0",
-            "aWFsX3NraXBfY291bnQYAyABKAUi/gEKEFRpbWVTa2lwcGluZ0luZm8SMAoM",
-            "Y3VycmVudF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFt",
-            "cBJEChBlZmZlY3RpdmVfY29uZmlnGAIgASgLMioudGVtcG9yYWwuYXBpLmNv",
-            "bW1vbi52MS5UaW1lU2tpcHBpbmdDb25maWcSTgoRZmFzdF9mb3J3YXJkX2lu",
-            "Zm8YBCABKAsyMy50ZW1wb3JhbC5hcGkuY29tbW9uLnYxLlRpbWVTa2lwcGlu",
-            "Z0Zhc3RGb3J3YXJkSW5mbxIiChpjdXJyZW50X3Nlc3Npb25fc2tpcF9jb3Vu",
-            "dBgGIAEoBSK4AQobVGltZVNraXBwaW5nRmFzdEZvcndhcmRJbmZvEjgKFWZh",
-            "c3RfZm9yd2FyZF9kdXJhdGlvbhgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5E",
-            "dXJhdGlvbhIXCg9mYXN0X2ZvcndhcmRfaWQYAiABKAkSLwoLdGFyZ2V0X3Rp",
-            "bWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDWhhc19j",
-            "b21wbGV0ZWQYBCABKAhCiQEKGWlvLnRlbXBvcmFsLmFwaS5jb21tb24udjFC",
-            "DE1lc3NhZ2VQcm90b1ABWiNnby50ZW1wb3JhbC5pby9hcGkvY29tbW9uL3Yx",
-            "O2NvbW1vbqoCGFRlbXBvcmFsaW8uQXBpLkNvbW1vbi5WMeoCG1RlbXBvcmFs",
-            "aW86OkFwaTo6Q29tbW9uOjpWMWIGcHJvdG8z"));
+            "dCI9CglQcmluY2lwYWwSDAoEdHlwZRgBIAEoCRIMCgRuYW1lGAIgASgJEhQK",
+            "DGF1dGhfY29udGV4dBgDIAEoDCI9ChFSZXNvbHZlZFByaW5jaXBhbBIMCgR0",
+            "eXBlGAEgASgJEhoKEm5hbWVfYXRfd3JpdGVfdGltZRgCIAEoCSJPCghQcmlv",
+            "cml0eRIUCgxwcmlvcml0eV9rZXkYASABKAUSFAoMZmFpcm5lc3Nfa2V5GAIg",
+            "ASgJEhcKD2ZhaXJuZXNzX3dlaWdodBgDIAEoAiI7Cg5Xb3JrZXJTZWxlY3Rv",
+            "chIdChN3b3JrZXJfaW5zdGFuY2Vfa2V5GAEgASgJSABCCgoIc2VsZWN0b3Ii",
+            "aQoRT25Db25mbGljdE9wdGlvbnMSGQoRYXR0YWNoX3JlcXVlc3RfaWQYASAB",
+            "KAgSIwobYXR0YWNoX2NvbXBsZXRpb25fY2FsbGJhY2tzGAIgASgIEhQKDGF0",
+            "dGFjaF9saW5rcxgDIAEoCCKqAQoSVGltZVNraXBwaW5nQ29uZmlnEg8KB2Vu",
+            "YWJsZWQYASABKAgSRgoTZmFzdF9mb3J3YXJkX2NvbmZpZxgCIAEoCzIpLnRl",
+            "bXBvcmFsLmFwaS5jb21tb24udjEuRmFzdEZvcndhcmRDb25maWcSGwoTZGlz",
+            "YWJsZV9wcm9wYWdhdGlvbhgDIAEoCBIeChZtYXhfc2Vzc2lvbl9za2lwX2Nv",
+            "dW50GAQgASgFInUKEUZhc3RGb3J3YXJkQ29uZmlnEgoKAmlkGAEgASgJEisK",
+            "CGR1cmF0aW9uGAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEicK",
+            "H2VuYWJsZV9mYXN0X2ZvcndhcmRfcHJvcGFnYXRpb24YAyABKAgitQEKHFRp",
+            "bWVTa2lwcGluZ1N0YXRlUHJvcGFnYXRpb24SOwoYaW5pdGlhbF9za2lwcGVk",
+            "X2R1cmF0aW9uGAEgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEjwK",
+            "GGZhc3RfZm9yd2FyZF90YXJnZXRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90",
+            "b2J1Zi5UaW1lc3RhbXASGgoSaW5pdGlhbF9za2lwX2NvdW50GAMgASgFIv4B",
+            "ChBUaW1lU2tpcHBpbmdJbmZvEjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdv",
+            "b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoQZWZmZWN0aXZlX2NvbmZpZxgC",
+            "IAEoCzIqLnRlbXBvcmFsLmFwaS5jb21tb24udjEuVGltZVNraXBwaW5nQ29u",
+            "ZmlnEk4KEWZhc3RfZm9yd2FyZF9pbmZvGAQgASgLMjMudGVtcG9yYWwuYXBp",
+            "LmNvbW1vbi52MS5UaW1lU2tpcHBpbmdGYXN0Rm9yd2FyZEluZm8SIgoaY3Vy",
+            "cmVudF9zZXNzaW9uX3NraXBfY291bnQYBiABKAUiuAEKG1RpbWVTa2lwcGlu",
+            "Z0Zhc3RGb3J3YXJkSW5mbxI4ChVmYXN0X2ZvcndhcmRfZHVyYXRpb24YASAB",
+            "KAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFwoPZmFzdF9mb3J3YXJk",
+            "X2lkGAIgASgJEi8KC3RhcmdldF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3Rv",
+            "YnVmLlRpbWVzdGFtcBIVCg1oYXNfY29tcGxldGVkGAQgASgIQokBChlpby50",
+            "ZW1wb3JhbC5hcGkuY29tbW9uLnYxQgxNZXNzYWdlUHJvdG9QAVojZ28udGVt",
+            "cG9yYWwuaW8vYXBpL2NvbW1vbi92MTtjb21tb26qAhhUZW1wb3JhbGlvLkFw",
+            "aS5Db21tb24uVjHqAhtUZW1wb3JhbGlvOjpBcGk6OkNvbW1vbjo6VjFiBnBy",
+            "b3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.EmptyReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Temporalio.Api.Enums.V1.CommonReflection.Descriptor, global::Temporalio.Api.Enums.V1.EventTypeReflection.Descriptor, global::Temporalio.Api.Enums.V1.ResetReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -173,7 +174,7 @@ namespace Temporalio.Api.Common.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Link.Types.NexusOperation), global::Temporalio.Api.Common.V1.Link.Types.NexusOperation.Parser, new[]{ "Namespace", "OperationId", "RunId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Link.Types.Workflow), global::Temporalio.Api.Common.V1.Link.Types.Workflow.Parser, new[]{ "Namespace", "WorkflowId", "RunId", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Link.Types.Callback), global::Temporalio.Api.Common.V1.Link.Types.Callback.Parser, new[]{ "Namespace", "Execution", "ComponentPath", "RequestId" }, null, null, null, null)}),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Principal), global::Temporalio.Api.Common.V1.Principal.Parser, new[]{ "Type", "Name" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Principal), global::Temporalio.Api.Common.V1.Principal.Parser, new[]{ "Type", "Name", "AuthContext" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.ResolvedPrincipal), global::Temporalio.Api.Common.V1.ResolvedPrincipal.Parser, new[]{ "Type", "NameAtWriteTime" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.Priority), global::Temporalio.Api.Common.V1.Priority.Parser, new[]{ "PriorityKey", "FairnessKey", "FairnessWeight" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Common.V1.WorkerSelector), global::Temporalio.Api.Common.V1.WorkerSelector.Parser, new[]{ "WorkerInstanceKey" }, new[]{ "Selector" }, null, null, null),
@@ -7987,6 +7988,7 @@ namespace Temporalio.Api.Common.V1 {
     public Principal(Principal other) : this() {
       type_ = other.type_;
       name_ = other.name_;
+      authContext_ = other.authContext_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -8026,6 +8028,22 @@ namespace Temporalio.Api.Common.V1 {
       }
     }
 
+    /// <summary>Field number for the "auth_context" field.</summary>
+    public const int AuthContextFieldNumber = 3;
+    private pb::ByteString authContext_ = pb::ByteString.Empty;
+    /// <summary>
+    /// Opaque authorization attributes, set by the server's authorizer (e.g., a Temporal Cloud identity's stable ID).
+    /// Must not hold any sensitive data as Principal may be persisted in history.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString AuthContext {
+      get { return authContext_; }
+      set {
+        authContext_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -8043,6 +8061,7 @@ namespace Temporalio.Api.Common.V1 {
       }
       if (Type != other.Type) return false;
       if (Name != other.Name) return false;
+      if (AuthContext != other.AuthContext) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -8052,6 +8071,7 @@ namespace Temporalio.Api.Common.V1 {
       int hash = 1;
       if (Type.Length != 0) hash ^= Type.GetHashCode();
       if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (AuthContext.Length != 0) hash ^= AuthContext.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -8078,6 +8098,10 @@ namespace Temporalio.Api.Common.V1 {
         output.WriteRawTag(18);
         output.WriteString(Name);
       }
+      if (AuthContext.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(AuthContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -8096,6 +8120,10 @@ namespace Temporalio.Api.Common.V1 {
         output.WriteRawTag(18);
         output.WriteString(Name);
       }
+      if (AuthContext.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(AuthContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8111,6 +8139,9 @@ namespace Temporalio.Api.Common.V1 {
       }
       if (Name.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (AuthContext.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(AuthContext);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -8129,6 +8160,9 @@ namespace Temporalio.Api.Common.V1 {
       }
       if (other.Name.Length != 0) {
         Name = other.Name;
+      }
+      if (other.AuthContext.Length != 0) {
+        AuthContext = other.AuthContext;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -8153,6 +8187,10 @@ namespace Temporalio.Api.Common.V1 {
             Name = input.ReadString();
             break;
           }
+          case 26: {
+            AuthContext = input.ReadBytes();
+            break;
+          }
         }
       }
     #endif
@@ -8174,6 +8212,10 @@ namespace Temporalio.Api.Common.V1 {
           }
           case 18: {
             Name = input.ReadString();
+            break;
+          }
+          case 26: {
+            AuthContext = input.ReadBytes();
             break;
           }
         }
