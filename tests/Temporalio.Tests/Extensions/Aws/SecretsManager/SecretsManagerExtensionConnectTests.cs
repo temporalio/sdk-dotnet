@@ -31,11 +31,23 @@ public class SecretsManagerExtensionConnectTests : WorkflowEnvironmentTestBase
 
         secrets.Put("id", "key2");
         await WaitUntilAsync(() => client.Connection.ApiKey == "key2");
+        var entry = Plugin(options).Cache.ApiKey!;
+        lock (entry.Lock)
+        {
+            Assert.Null(entry.FailedAt);
+        }
 
-        // A failed refresh keeps the current key
+        // A failed refresh keeps the current key. Wait for the cache to record the failure, not for
+        // another fetch. The failed fetch can occur before a fetch count is read, and after it the
+        // cache returns the stale key without a fetch until FailedRefreshRetryInterval has passed.
         secrets.Put("id", new InvalidOperationException("down"));
-        var calls = secrets.CallCount("id");
-        await WaitUntilAsync(() => secrets.CallCount("id") > calls);
+        await WaitUntilAsync(() =>
+        {
+            lock (entry.Lock)
+            {
+                return entry.FailedAt != null;
+            }
+        });
         Assert.Equal("key2", client.Connection.ApiKey);
         GC.KeepAlive(client);
     }
