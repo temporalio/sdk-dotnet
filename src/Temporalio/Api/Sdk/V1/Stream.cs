@@ -38,15 +38,19 @@ namespace Temporalio.Api.Sdk.V1 {
             "Hi50ZW1wb3JhbC5hcGkuc2RrLnYxLlN0cmVhbVJlZhIyCghwcm9kdWNlchgC",
             "IAEoCzIgLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuUHJvZHVjZXISNQoHcmVj",
             "b3JkcxgDIAMoCzIkLnRlbXBvcmFsLmFwaS5zdHJlYW0udjEuQXBwZW5kUmVj",
-            "b3JkIq8BChJSZWFkUmVjb3Jkc1JlcXVlc3QSMgoKc3RyZWFtX3JlZhgBIAEo",
-            "CzIeLnRlbXBvcmFsLmFwaS5zZGsudjEuU3RyZWFtUmVmEhQKDGFmdGVyX29m",
-            "ZnNldBgCIAEoDBITCgttYXhfcmVjb3JkcxgDIAEoBRIRCgltYXhfYnl0ZXMY",
-            "BCABKAMSJwoEd2FpdBgFIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlv",
-            "biJLChVEZXNjcmliZVN0cmVhbVJlcXVlc3QSMgoKc3RyZWFtX3JlZhgBIAEo",
-            "CzIeLnRlbXBvcmFsLmFwaS5zZGsudjEuU3RyZWFtUmVmQnkKFmlvLnRlbXBv",
-            "cmFsLmFwaS5zZGsudjFCC1N0cmVhbVByb3RvUAFaHWdvLnRlbXBvcmFsLmlv",
-            "L2FwaS9zZGsvdjE7c2RrqgIVVGVtcG9yYWxpby5BcGkuU2RrLlYx6gIYVGVt",
-            "cG9yYWxpbzo6QXBpOjpTZGs6OlYxYgZwcm90bzM="));
+            "b3JkInwKEkZsdXNoU3RyZWFtUmVxdWVzdBIyCgpzdHJlYW1fcmVmGAEgASgL",
+            "Mh4udGVtcG9yYWwuYXBpLnNkay52MS5TdHJlYW1SZWYSMgoIcHJvZHVjZXIY",
+            "AiABKAsyIC50ZW1wb3JhbC5hcGkuc3RyZWFtLnYxLlByb2R1Y2VyIioKE0Zs",
+            "dXNoU3RyZWFtUmVzcG9uc2USEwoLbGFzdF9vZmZzZXQYASABKAwirwEKElJl",
+            "YWRSZWNvcmRzUmVxdWVzdBIyCgpzdHJlYW1fcmVmGAEgASgLMh4udGVtcG9y",
+            "YWwuYXBpLnNkay52MS5TdHJlYW1SZWYSFAoMYWZ0ZXJfb2Zmc2V0GAIgASgM",
+            "EhMKC21heF9yZWNvcmRzGAMgASgFEhEKCW1heF9ieXRlcxgEIAEoAxInCgR3",
+            "YWl0GAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIksKFURlc2Ny",
+            "aWJlU3RyZWFtUmVxdWVzdBIyCgpzdHJlYW1fcmVmGAEgASgLMh4udGVtcG9y",
+            "YWwuYXBpLnNkay52MS5TdHJlYW1SZWZCeQoWaW8udGVtcG9yYWwuYXBpLnNk",
+            "ay52MUILU3RyZWFtUHJvdG9QAVodZ28udGVtcG9yYWwuaW8vYXBpL3Nkay92",
+            "MTtzZGuqAhVUZW1wb3JhbGlvLkFwaS5TZGsuVjHqAhhUZW1wb3JhbGlvOjpB",
+            "cGk6OlNkazo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Temporalio.Api.Enums.V1.StreamReflection.Descriptor, global::Temporalio.Api.Stream.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -54,6 +58,8 @@ namespace Temporalio.Api.Sdk.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamRequest), global::Temporalio.Api.Sdk.V1.CreateStreamRequest.Parser, new[]{ "NewStreamRef", "IdConflictPolicy" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.CreateStreamResponse), global::Temporalio.Api.Sdk.V1.CreateStreamResponse.Parser, new[]{ "StreamRef", "Created" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.AppendRecordsRequest), global::Temporalio.Api.Sdk.V1.AppendRecordsRequest.Parser, new[]{ "StreamRef", "Producer", "Records" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.FlushStreamRequest), global::Temporalio.Api.Sdk.V1.FlushStreamRequest.Parser, new[]{ "StreamRef", "Producer" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.FlushStreamResponse), global::Temporalio.Api.Sdk.V1.FlushStreamResponse.Parser, new[]{ "LastOffset" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.ReadRecordsRequest), global::Temporalio.Api.Sdk.V1.ReadRecordsRequest.Parser, new[]{ "StreamRef", "AfterOffset", "MaxRecords", "MaxBytes", "Wait" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.Sdk.V1.DescribeStreamRequest), global::Temporalio.Api.Sdk.V1.DescribeStreamRequest.Parser, new[]{ "StreamRef" }, null, null, null, null)
           }));
@@ -790,7 +796,8 @@ namespace Temporalio.Api.Sdk.V1 {
 
   /// <summary>
   /// Experimental. Might change in the future.
-  /// Uses the Store request contract, with a `StreamRef` for SDK routing.
+  /// A batch of Records to append to a Stream. Uses the Store request contract, with a `StreamRef`
+  /// for SDK routing.
   /// </summary>
   public sealed partial class AppendRecordsRequest : pb::IMessage<AppendRecordsRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1067,7 +1074,465 @@ namespace Temporalio.Api.Sdk.V1 {
 
   /// <summary>
   /// Experimental. Might change in the future.
-  /// Uses the Store request contract, with a `StreamRef` for SDK routing.
+  /// A flush waits for every append that this client or Workflow run has made to the Stream.
+  ///
+  /// - In Workflow code, the SDK sends a refused append again, before any append that the run made
+  ///   to the Stream after it. A flush fails with the refusal if the Store still refuses that append.
+  /// - In client or Activity code, the SDK doesn't send a refused append again. If the Store refused
+  ///   any append since the previous flush, the flush fails with the first refusal.
+  ///
+  /// The SDK handles a flush itself and doesn't send it to a Store or the server.
+  /// </summary>
+  public sealed partial class FlushStreamRequest : pb::IMessage<FlushStreamRequest>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<FlushStreamRequest> _parser = new pb::MessageParser<FlushStreamRequest>(() => new FlushStreamRequest());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<FlushStreamRequest> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamRequest() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamRequest(FlushStreamRequest other) : this() {
+      streamRef_ = other.streamRef_ != null ? other.streamRef_.Clone() : null;
+      producer_ = other.producer_ != null ? other.producer_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamRequest Clone() {
+      return new FlushStreamRequest(this);
+    }
+
+    /// <summary>Field number for the "stream_ref" field.</summary>
+    public const int StreamRefFieldNumber = 1;
+    private global::Temporalio.Api.Sdk.V1.StreamRef streamRef_;
+    /// <summary>
+    /// Required.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Api.Sdk.V1.StreamRef StreamRef {
+      get { return streamRef_; }
+      set {
+        streamRef_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "producer" field.</summary>
+    public const int ProducerFieldNumber = 2;
+    private global::Temporalio.Api.Stream.V1.Producer producer_;
+    /// <summary>
+    /// Required. Each Workflow Task is its own Producer, but a flush covers every append from the run.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Temporalio.Api.Stream.V1.Producer Producer {
+      get { return producer_; }
+      set {
+        producer_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as FlushStreamRequest);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(FlushStreamRequest other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(StreamRef, other.StreamRef)) return false;
+      if (!object.Equals(Producer, other.Producer)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (streamRef_ != null) hash ^= StreamRef.GetHashCode();
+      if (producer_ != null) hash ^= Producer.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (streamRef_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(StreamRef);
+      }
+      if (producer_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Producer);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (streamRef_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(StreamRef);
+      }
+      if (producer_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Producer);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (streamRef_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StreamRef);
+      }
+      if (producer_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Producer);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(FlushStreamRequest other) {
+      if (other == null) {
+        return;
+      }
+      if (other.streamRef_ != null) {
+        if (streamRef_ == null) {
+          StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+        }
+        StreamRef.MergeFrom(other.StreamRef);
+      }
+      if (other.producer_ != null) {
+        if (producer_ == null) {
+          Producer = new global::Temporalio.Api.Stream.V1.Producer();
+        }
+        Producer.MergeFrom(other.Producer);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            }
+            input.ReadMessage(StreamRef);
+            break;
+          }
+          case 18: {
+            if (producer_ == null) {
+              Producer = new global::Temporalio.Api.Stream.V1.Producer();
+            }
+            input.ReadMessage(Producer);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (streamRef_ == null) {
+              StreamRef = new global::Temporalio.Api.Sdk.V1.StreamRef();
+            }
+            input.ReadMessage(StreamRef);
+            break;
+          }
+          case 18: {
+            if (producer_ == null) {
+              Producer = new global::Temporalio.Api.Stream.V1.Producer();
+            }
+            input.ReadMessage(Producer);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Experimental. Might change in the future.
+  /// </summary>
+  public sealed partial class FlushStreamResponse : pb::IMessage<FlushStreamResponse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<FlushStreamResponse> _parser = new pb::MessageParser<FlushStreamResponse>(() => new FlushStreamResponse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<FlushStreamResponse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamResponse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamResponse(FlushStreamResponse other) : this() {
+      lastOffset_ = other.lastOffset_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FlushStreamResponse Clone() {
+      return new FlushStreamResponse(this);
+    }
+
+    /// <summary>Field number for the "last_offset" field.</summary>
+    public const int LastOffsetFieldNumber = 1;
+    private pb::ByteString lastOffset_ = pb::ByteString.Empty;
+    /// <summary>
+    /// Optional. The last offset that the Store returned for the appends before the flush, or empty
+    /// if none. A reader can start after this offset.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString LastOffset {
+      get { return lastOffset_; }
+      set {
+        lastOffset_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as FlushStreamResponse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(FlushStreamResponse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (LastOffset != other.LastOffset) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (LastOffset.Length != 0) hash ^= LastOffset.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (LastOffset.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteBytes(LastOffset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (LastOffset.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteBytes(LastOffset);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (LastOffset.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(LastOffset);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(FlushStreamResponse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.LastOffset.Length != 0) {
+        LastOffset = other.LastOffset;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            LastOffset = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            LastOffset = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Experimental. Might change in the future.
+  /// A request for the Records after an offset. Uses the Store request contract, with a `StreamRef`
+  /// for SDK routing.
   /// </summary>
   public sealed partial class ReadRecordsRequest : pb::IMessage<ReadRecordsRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1083,7 +1548,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1455,7 +1920,7 @@ namespace Temporalio.Api.Sdk.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Temporalio.Api.Sdk.V1.StreamReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
