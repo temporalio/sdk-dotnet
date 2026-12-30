@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 import zipfile
 
 from history_artifacts import case_artifacts
@@ -15,12 +15,13 @@ import publish_history_corpus as publisher
 
 
 class HistoryReleaseTests(unittest.TestCase):
-    def case(self, root, name, content=b"history"):
+    def case(self, root, name, content=b"history", **metadata):
         directory = root / "1.23.0.0" / name / "history"
         directory.mkdir(parents=True)
         (directory / "history.json").write_bytes(content)
         (directory / "manifest.json").write_text(json.dumps({
             "history_sha256": hashlib.sha256(content).hexdigest(),
+            **metadata,
         }))
         return directory / "manifest.json"
 
@@ -89,6 +90,68 @@ class HistoryReleaseTests(unittest.TestCase):
             }):
                 with self.assertRaisesRegex(ValueError, "requested runner SDK"):
                     release.strict_replay(root, None, root / "runner.dll", "10.0.11")
+
+    def test_release_replays_each_input_set_once_per_runner_on_the_catalog_runtime(self):
+        for same_runner in (True, False):
+            with self.subTest(same_runner=same_runner), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                version, historical_revision, fresh_revision = "1.23.0", "a" * 40, "b" * 40
+                baseline, fresh = root / "baseline", root / "fresh"
+                old = self.case(baseline, "old", b"published", source_revision=historical_revision,
+                                sdk_version="1.21.1.0")
+                new = self.case(fresh, "new", b"captured", source_revision=fresh_revision,
+                                sdk_version=version + ".0", workflow_environment="local")
+                (baseline / "corpus.json").write_text("{}")
+                producer = root / "producer/Tests.dll"
+                runner = producer if same_runner else root / "candidate/Tests.dll"
+                for path in {producer, runner}:
+                    path.parent.mkdir()
+                    path.write_bytes(b"identical managed runner")
+                    (path.parent / "Temporalio.dll").write_bytes(b"identical managed SDK")
+                    path.with_suffix(".runtimeconfig.json").write_text(json.dumps({"role": path.parent.name}))
+                historical = root / "historical/Tests.dll"
+                runtime = "10.0.11"
+                catalog = {"sources": [{"revision": historical_revision}], "runtime_version": runtime}
+                output = root / "output"
+                args = argparse.Namespace(
+                    checkout=root / "checkout", fresh=fresh, producer=producer, runner=runner,
+                    packages=root / "packages", version=version, release_revision="c" * 40,
+                    source_revision=fresh_revision, source_ref="refs/heads/history-corpus-release/test",
+                    dotnet_sdk="10.0.400", core_history=root / "core-history",
+                    source_analyzer=root / "HistorySource.dll", output=output, github_output=None,
+                )
+                args.core_history.touch()
+                baseline_files, fresh_files = release.snapshot(baseline), release.snapshot(fresh)
+                inputs = []
+
+                def replay_input(directory, *_):
+                    inputs.append(release.snapshot(directory))
+
+                with patch.object(release.ci, "validate_checkout", return_value=("d" * 40, baseline, catalog)), \
+                        patch.object(release.ci, "fetch_sources"), \
+                        patch.object(release, "verify_artifact_sdk", return_value="sdk"), \
+                        patch.object(release.corpus, "reconstruct", return_value=historical), \
+                        patch.object(release, "strict_replay", side_effect=replay_input) as replay, \
+                        patch.object(release, "publication_plan", return_value={
+                            "cases": [self.entry(baseline, old), self.entry(fresh, new)],
+                        }):
+                    release.validate(args)
+
+                view = output / "baseline-producers" / historical_revision
+                staged = output / "dotnet"
+                runners = [producer] if same_runner else [producer, runner]
+                self.assertEqual([
+                    call(view, None, historical, runtime),
+                    *(call(baseline, None, path, runtime) for path in runners),
+                    *(call(fresh, producer, path, runtime) for path in runners),
+                    *(call(staged, None, path, runtime) for path in runners),
+                ], replay.call_args_list)
+                self.assertEqual(
+                    [baseline_files] + [baseline_files] * len(runners) + [fresh_files] * len(runners) +
+                    [baseline_files | fresh_files] * len(runners),
+                    inputs,
+                )
+                self.assertEqual(1, json.loads((output / "validation.json").read_text())["additions"])
 
     def test_local_preview_cannot_be_published(self):
         with tempfile.TemporaryDirectory() as temporary:

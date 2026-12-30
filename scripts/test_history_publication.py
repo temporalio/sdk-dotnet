@@ -93,6 +93,8 @@ class HistoryPublicationTests(unittest.TestCase):
             receipt = {"version": 1, "files": files, "loaded": [result("producing")]}
             path = directory / "receipt.json"
             path.write_text(json.dumps(receipt))
+            publication.validation_evidence([case], directory, "producing")
+            self.assertEqual({"producing": [str(path)], "current": [str(path)]}, case["validation"])
             with self.assertRaisesRegex(ValueError, "Missing hash-bound"):
                 publication.validation_evidence([case], directory, "current")
             (directory / "current.json").write_text(json.dumps({

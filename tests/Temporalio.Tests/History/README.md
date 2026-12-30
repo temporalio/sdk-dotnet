@@ -299,11 +299,14 @@ The package-only harness is recorded as an SDK commit before capture. The
 recording binds histories to its real assembly identity and the verified package
 SDK. Publication validation strictly replays the approved baseline with its
 original producing SDKs, then replays the baseline and fresh histories with the
-release artifact and SDK-under-test runners. Core comparison and scoped
-application/configuration proof run over baseline first and the full fresh
-batch. Unknown comparisons retain cases. The staged append-only corpus is
-replayed again when additions exist. Raw failures stop automation; the bootstrap
-manual-protocol exclusions are not an automatic release whitelist.
+release artifact and SDK-under-test runners. When both roles use the same runner
+path, each input set is replayed once on the recorded runtime. Separate runner
+paths are checked independently even if their managed SDK hashes match.
+Core comparison and scoped application/configuration proof run over baseline
+first and the full fresh batch. Unknown comparisons retain cases. The staged
+append-only corpus is replayed again when additions exist. Raw failures stop
+automation; the bootstrap manual-protocol exclusions are not an automatic
+release whitelist.
 
 ### Failure and release-gating policy
 

@@ -122,6 +122,10 @@ def validate(args):
         data = json.loads(manifest.read_text())
         if data["source_revision"] != ci.commit(args.source_revision) or data["workflow_environment"] != "local":
             raise ValueError("Fresh cases do not identify the exact original local release sources")
+    runtime = catalog["runtime_version"]
+    # The release workflow uses the same runner for both roles. Do not equate
+    # separate runners by managed SDK hash: their native bridge or config can differ.
+    runners = dict.fromkeys((args.producer, args.runner))
     # Baseline producing evidence is rebuilt independently; the new release must
     # also replay the entire approved baseline, not just its own new cases.
     for source in catalog["sources"]:
@@ -132,13 +136,11 @@ def validate(args):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.symlink_to(manifest.parent.resolve(), target_is_directory=True)
         producer = corpus.reconstruct(source["revision"])
-        strict_replay(view, None, producer, catalog["runtime_version"])
-    strict_replay(baseline, None, args.producer, catalog["runtime_version"])
-    strict_replay(baseline, None, args.runner, catalog["runtime_version"])
-    strict_replay(args.fresh, args.producer, args.producer, catalog["runtime_version"])
-    strict_replay(args.fresh, args.producer, args.runner, catalog["runtime_version"])
-    # A release artifact is the baseline compatibility axis during publication.
-    # Extra current-source replay above remains a strict independent check.
+        strict_replay(view, None, producer, runtime)
+    for directory, assembly in ((baseline, None), (args.fresh, args.producer)):
+        for runner in runners:
+            strict_replay(directory, assembly, runner, runtime)
+    # The release artifact is the candidate SDK for publication evidence.
     plan = publication_plan(
         [baseline, args.fresh], args.core_history, corpus.STAGING / "validation", sdk,
         output / "deduplication.json", args.source_analyzer,
@@ -165,8 +167,8 @@ def validate(args):
             for p in sorted(candidate.rglob("*")) if p.is_file() and p != candidate / "corpus.json"
         }
         (candidate / "corpus.json").write_text(json.dumps(catalog, indent=2) + "\n")
-        strict_replay(candidate, None, args.producer, catalog["runtime_version"])
-        strict_replay(candidate, None, args.runner, catalog["runtime_version"])
+        for runner in runners:
+            strict_replay(candidate, None, runner, runtime)
     if before != (snapshot(baseline), snapshot(args.fresh)):
         raise ValueError("Release validation mutated baseline or fresh inputs")
     if sdk != verify_artifact_sdk(args.packages, args.producer, args.fresh, args.version, args.release_revision):
