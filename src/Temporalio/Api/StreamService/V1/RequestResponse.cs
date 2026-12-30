@@ -31,30 +31,30 @@ namespace Temporalio.Api.StreamService.V1 {
             "c3NhZ2UucHJvdG8icwoTQ3JlYXRlU3RyZWFtUmVxdWVzdBIRCglzdHJlYW1f",
             "aWQYASABKAkSSQoSaWRfY29uZmxpY3RfcG9saWN5GAIgASgOMi0udGVtcG9y",
             "YWwuYXBpLmVudW1zLnYxLlN0cmVhbUlkQ29uZmxpY3RQb2xpY3kiJwoUQ3Jl",
-            "YXRlU3RyZWFtUmVzcG9uc2USDwoHY3JlYXRlZBgBIAEoCCKUAQoUQXBwZW5k",
+            "YXRlU3RyZWFtUmVzcG9uc2USDwoHY3JlYXRlZBgBIAEoCCKmAQoUQXBwZW5k",
             "UmVjb3Jkc1JlcXVlc3QSEQoJc3RyZWFtX2lkGAEgASgJEjIKCHByb2R1Y2Vy",
             "GAIgASgLMiAudGVtcG9yYWwuYXBpLnN0cmVhbS52MS5Qcm9kdWNlchI1Cgdy",
             "ZWNvcmRzGAMgAygLMiQudGVtcG9yYWwuYXBpLnN0cmVhbS52MS5BcHBlbmRS",
-            "ZWNvcmQiQgoVQXBwZW5kUmVjb3Jkc1Jlc3BvbnNlEhQKDGZpcnN0X29mZnNl",
-            "dBgBIAEoDBITCgtsYXN0X29mZnNldBgCIAEoDCKOAQoSUmVhZFJlY29yZHNS",
-            "ZXF1ZXN0EhEKCXN0cmVhbV9pZBgBIAEoCRIUCgxhZnRlcl9vZmZzZXQYAiAB",
-            "KAwSEwoLbWF4X3JlY29yZHMYAyABKAUSEQoJbWF4X2J5dGVzGAQgASgDEicK",
-            "BHdhaXQYBSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24iTAoTUmVh",
-            "ZFJlY29yZHNSZXNwb25zZRI1CgdyZWNvcmRzGAEgAygLMiQudGVtcG9yYWwu",
-            "YXBpLnN0cmVhbS52MS5TdHJlYW1SZWNvcmQiKgoVRGVzY3JpYmVTdHJlYW1S",
-            "ZXF1ZXN0EhEKCXN0cmVhbV9pZBgBIAEoCSItChZEZXNjcmliZVN0cmVhbVJl",
-            "c3BvbnNlEhMKC2xhc3Rfb2Zmc2V0GAEgASgMQrQBCiBpby50ZW1wb3JhbC5h",
-            "cGkuc3RyZWFtc2VydmljZS52MUIUUmVxdWVzdFJlc3BvbnNlUHJvdG9QAVox",
-            "Z28udGVtcG9yYWwuaW8vYXBpL3N0cmVhbXNlcnZpY2UvdjE7c3RyZWFtc2Vy",
-            "dmljZaoCH1RlbXBvcmFsaW8uQXBpLlN0cmVhbVNlcnZpY2UuVjHqAiJUZW1w",
-            "b3JhbGlvOjpBcGk6OlN0cmVhbVNlcnZpY2U6OlYxYgZwcm90bzM="));
+            "ZWNvcmQSEAoIc2VxdWVuY2UYBCABKAMiLAoVQXBwZW5kUmVjb3Jkc1Jlc3Bv",
+            "bnNlEhMKC2xhc3Rfb2Zmc2V0GAIgASgMIo4BChJSZWFkUmVjb3Jkc1JlcXVl",
+            "c3QSEQoJc3RyZWFtX2lkGAEgASgJEhQKDGFmdGVyX29mZnNldBgCIAEoDBIT",
+            "CgttYXhfcmVjb3JkcxgDIAEoBRIRCgltYXhfYnl0ZXMYBCABKAMSJwoEd2Fp",
+            "dBgFIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiJMChNSZWFkUmVj",
+            "b3Jkc1Jlc3BvbnNlEjUKB3JlY29yZHMYASADKAsyJC50ZW1wb3JhbC5hcGku",
+            "c3RyZWFtLnYxLlN0cmVhbVJlY29yZCIqChVEZXNjcmliZVN0cmVhbVJlcXVl",
+            "c3QSEQoJc3RyZWFtX2lkGAEgASgJIi0KFkRlc2NyaWJlU3RyZWFtUmVzcG9u",
+            "c2USEwoLbGFzdF9vZmZzZXQYASABKAxCtAEKIGlvLnRlbXBvcmFsLmFwaS5z",
+            "dHJlYW1zZXJ2aWNlLnYxQhRSZXF1ZXN0UmVzcG9uc2VQcm90b1ABWjFnby50",
+            "ZW1wb3JhbC5pby9hcGkvc3RyZWFtc2VydmljZS92MTtzdHJlYW1zZXJ2aWNl",
+            "qgIfVGVtcG9yYWxpby5BcGkuU3RyZWFtU2VydmljZS5WMeoCIlRlbXBvcmFs",
+            "aW86OkFwaTo6U3RyZWFtU2VydmljZTo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.DurationReflection.Descriptor, global::Temporalio.Api.Enums.V1.StreamReflection.Descriptor, global::Temporalio.Api.Stream.V1.MessageReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.CreateStreamRequest), global::Temporalio.Api.StreamService.V1.CreateStreamRequest.Parser, new[]{ "StreamId", "IdConflictPolicy" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.CreateStreamResponse), global::Temporalio.Api.StreamService.V1.CreateStreamResponse.Parser, new[]{ "Created" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.AppendRecordsRequest), global::Temporalio.Api.StreamService.V1.AppendRecordsRequest.Parser, new[]{ "StreamId", "Producer", "Records" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.AppendRecordsResponse), global::Temporalio.Api.StreamService.V1.AppendRecordsResponse.Parser, new[]{ "FirstOffset", "LastOffset" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.AppendRecordsRequest), global::Temporalio.Api.StreamService.V1.AppendRecordsRequest.Parser, new[]{ "StreamId", "Producer", "Records", "Sequence" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.AppendRecordsResponse), global::Temporalio.Api.StreamService.V1.AppendRecordsResponse.Parser, new[]{ "LastOffset" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.ReadRecordsRequest), global::Temporalio.Api.StreamService.V1.ReadRecordsRequest.Parser, new[]{ "StreamId", "AfterOffset", "MaxRecords", "MaxBytes", "Wait" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.ReadRecordsResponse), global::Temporalio.Api.StreamService.V1.ReadRecordsResponse.Parser, new[]{ "Records" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Temporalio.Api.StreamService.V1.DescribeStreamRequest), global::Temporalio.Api.StreamService.V1.DescribeStreamRequest.Parser, new[]{ "StreamId" }, null, null, null, null),
@@ -505,9 +505,19 @@ namespace Temporalio.Api.StreamService.V1 {
 
   /// <summary>
   /// Experimental. Might change in the future.
-  /// Retries must use the same Producer, attempt, request id and batch. A remembered request id
-  /// returns the original offsets without duplicating Records. The Store sets its resend window per
-  /// Producer. An empty or forgotten request id permits a second write.
+  /// A batch of Records to append to a Stream.
+  ///
+  /// A Store writes the Records of a batch one time, also when it gets them again.
+  ///
+  /// - A retry repeats the request id. A Store remembers the request ids of the recent batches that
+  ///   it wrote. If it still remembers the id, it returns the original response and does not write
+  ///   the batch again. A retry with an empty or forgotten request id can write the batch a second
+  ///   time.
+  /// - A Store keeps nothing about a batch that it refused, because the SDK sends the Records of a
+  ///   refused batch of a `workflow` Producer again, with the same attempt and `sequence`.
+  /// - A Worker that replays a Workflow sends Records again, with the same `workflow` Producer and
+  ///   attempt. It can group them in other batches. A Store recognizes the Records by their
+  ///   positions (see `sequence`), so it doesn't keep the request id of each batch of a Workflow.
   /// </summary>
   public sealed partial class AppendRecordsRequest : pb::IMessage<AppendRecordsRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -546,6 +556,7 @@ namespace Temporalio.Api.StreamService.V1 {
       streamId_ = other.streamId_;
       producer_ = other.producer_ != null ? other.producer_.Clone() : null;
       records_ = other.records_.Clone();
+      sequence_ = other.sequence_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -599,6 +610,39 @@ namespace Temporalio.Api.StreamService.V1 {
       get { return records_; }
     }
 
+    /// <summary>Field number for the "sequence" field.</summary>
+    public const int SequenceFieldNumber = 4;
+    private long sequence_;
+    /// <summary>
+    /// Required for a `workflow` Producer, and 0 for any other Producer.
+    ///
+    /// The Records that one Workflow Task attempt appends to a Stream have the positions 1, 2, 3
+    /// and so on. `sequence` is the position of the first Record of this batch.
+    ///
+    /// For each attempt on a Stream, a Store keeps the positions of the first and the last Record
+    /// that it wrote. So it writes each Record one time, also when it gets the Record again in
+    /// another batch. For example, a Store wrote Records 1 to 3 of an attempt. Then it gets one of
+    /// these batches.
+    ///
+    /// - For Records 4 to 5, it writes both.
+    /// - For Records 2 to 5, it writes only 4 and 5.
+    /// - For Records 1 to 3, it writes nothing and returns success.
+    /// - For Records 5 to 6, it returns `OUT_OF_SEQUENCE`, because Record 4 is missing.
+    ///
+    /// The first Record that a Store writes for an attempt can have a position above 1, for example
+    /// after a Workflow reset. A batch that starts before that Record gets `OUT_OF_SEQUENCE`.
+    ///
+    /// A Store that fences may keep the positions for the newest attempt only.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Sequence {
+      get { return sequence_; }
+      set {
+        sequence_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -617,6 +661,7 @@ namespace Temporalio.Api.StreamService.V1 {
       if (StreamId != other.StreamId) return false;
       if (!object.Equals(Producer, other.Producer)) return false;
       if(!records_.Equals(other.records_)) return false;
+      if (Sequence != other.Sequence) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -627,6 +672,7 @@ namespace Temporalio.Api.StreamService.V1 {
       if (StreamId.Length != 0) hash ^= StreamId.GetHashCode();
       if (producer_ != null) hash ^= Producer.GetHashCode();
       hash ^= records_.GetHashCode();
+      if (Sequence != 0L) hash ^= Sequence.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -654,6 +700,10 @@ namespace Temporalio.Api.StreamService.V1 {
         output.WriteMessage(Producer);
       }
       records_.WriteTo(output, _repeated_records_codec);
+      if (Sequence != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Sequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -673,6 +723,10 @@ namespace Temporalio.Api.StreamService.V1 {
         output.WriteMessage(Producer);
       }
       records_.WriteTo(ref output, _repeated_records_codec);
+      if (Sequence != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Sequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -690,6 +744,9 @@ namespace Temporalio.Api.StreamService.V1 {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Producer);
       }
       size += records_.CalculateSize(_repeated_records_codec);
+      if (Sequence != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Sequence);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -712,6 +769,9 @@ namespace Temporalio.Api.StreamService.V1 {
         Producer.MergeFrom(other.Producer);
       }
       records_.Add(other.records_);
+      if (other.Sequence != 0L) {
+        Sequence = other.Sequence;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -740,6 +800,10 @@ namespace Temporalio.Api.StreamService.V1 {
           }
           case 26: {
             records_.AddEntriesFrom(input, _repeated_records_codec);
+            break;
+          }
+          case 32: {
+            Sequence = input.ReadInt64();
             break;
           }
         }
@@ -772,6 +836,10 @@ namespace Temporalio.Api.StreamService.V1 {
             records_.AddEntriesFrom(ref input, _repeated_records_codec);
             break;
           }
+          case 32: {
+            Sequence = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -781,7 +849,7 @@ namespace Temporalio.Api.StreamService.V1 {
 
   /// <summary>
   /// Experimental. Might change in the future.
-  /// The offsets of the first and the last Record of the batch.
+  /// The offset of the last Record of the batch.
   /// </summary>
   public sealed partial class AppendRecordsResponse : pb::IMessage<AppendRecordsResponse>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -817,7 +885,6 @@ namespace Temporalio.Api.StreamService.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public AppendRecordsResponse(AppendRecordsResponse other) : this() {
-      firstOffset_ = other.firstOffset_;
       lastOffset_ = other.lastOffset_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -828,26 +895,12 @@ namespace Temporalio.Api.StreamService.V1 {
       return new AppendRecordsResponse(this);
     }
 
-    /// <summary>Field number for the "first_offset" field.</summary>
-    public const int FirstOffsetFieldNumber = 1;
-    private pb::ByteString firstOffset_ = pb::ByteString.Empty;
-    /// <summary>
-    /// Required and nonempty.
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pb::ByteString FirstOffset {
-      get { return firstOffset_; }
-      set {
-        firstOffset_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-      }
-    }
-
     /// <summary>Field number for the "last_offset" field.</summary>
     public const int LastOffsetFieldNumber = 2;
     private pb::ByteString lastOffset_ = pb::ByteString.Empty;
     /// <summary>
-    /// Required and nonempty.
+    /// Optional. Empty if the Store writes the batch without learning its offset. A flush returns
+    /// the last one to user code.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -873,7 +926,6 @@ namespace Temporalio.Api.StreamService.V1 {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (FirstOffset != other.FirstOffset) return false;
       if (LastOffset != other.LastOffset) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -882,7 +934,6 @@ namespace Temporalio.Api.StreamService.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (FirstOffset.Length != 0) hash ^= FirstOffset.GetHashCode();
       if (LastOffset.Length != 0) hash ^= LastOffset.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -902,10 +953,6 @@ namespace Temporalio.Api.StreamService.V1 {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (FirstOffset.Length != 0) {
-        output.WriteRawTag(10);
-        output.WriteBytes(FirstOffset);
-      }
       if (LastOffset.Length != 0) {
         output.WriteRawTag(18);
         output.WriteBytes(LastOffset);
@@ -920,10 +967,6 @@ namespace Temporalio.Api.StreamService.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (FirstOffset.Length != 0) {
-        output.WriteRawTag(10);
-        output.WriteBytes(FirstOffset);
-      }
       if (LastOffset.Length != 0) {
         output.WriteRawTag(18);
         output.WriteBytes(LastOffset);
@@ -938,9 +981,6 @@ namespace Temporalio.Api.StreamService.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (FirstOffset.Length != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeBytesSize(FirstOffset);
-      }
       if (LastOffset.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeBytesSize(LastOffset);
       }
@@ -955,9 +995,6 @@ namespace Temporalio.Api.StreamService.V1 {
     public void MergeFrom(AppendRecordsResponse other) {
       if (other == null) {
         return;
-      }
-      if (other.FirstOffset.Length != 0) {
-        FirstOffset = other.FirstOffset;
       }
       if (other.LastOffset.Length != 0) {
         LastOffset = other.LastOffset;
@@ -977,10 +1014,6 @@ namespace Temporalio.Api.StreamService.V1 {
           default:
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
-          case 10: {
-            FirstOffset = input.ReadBytes();
-            break;
-          }
           case 18: {
             LastOffset = input.ReadBytes();
             break;
@@ -1000,10 +1033,6 @@ namespace Temporalio.Api.StreamService.V1 {
           default:
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
-          case 10: {
-            FirstOffset = input.ReadBytes();
-            break;
-          }
           case 18: {
             LastOffset = input.ReadBytes();
             break;

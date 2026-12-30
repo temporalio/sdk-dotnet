@@ -28,7 +28,7 @@ namespace Temporalio.Api.Enums.V1 {
             "bC5hcGkuZW51bXMudjEqkwEKFlN0cmVhbUlkQ29uZmxpY3RQb2xpY3kSKQol",
             "U1RSRUFNX0lEX0NPTkZMSUNUX1BPTElDWV9VTlNQRUNJRklFRBAAEiIKHlNU",
             "UkVBTV9JRF9DT05GTElDVF9QT0xJQ1lfRkFJTBABEioKJlNUUkVBTV9JRF9D",
-            "T05GTElDVF9QT0xJQ1lfVVNFX0VYSVNUSU5HEAIq2QMKEVN0cmVhbUVycm9y",
+            "T05GTElDVF9QT0xJQ1lfVVNFX0VYSVNUSU5HEAIqggQKEVN0cmVhbUVycm9y",
             "UmVhc29uEiMKH1NUUkVBTV9FUlJPUl9SRUFTT05fVU5TUEVDSUZJRUQQABIh",
             "Ch1TVFJFQU1fRVJST1JfUkVBU09OX05PVF9GT1VORBABEh8KG1NUUkVBTV9F",
             "UlJPUl9SRUFTT05fRVhQSVJFRBACEh4KGlNUUkVBTV9FUlJPUl9SRUFTT05f",
@@ -39,10 +39,11 @@ namespace Temporalio.Api.Enums.V1 {
             "T1JfUkVBU09OX1NUT1JFX1VOQVZBSUxBQkxFEAgSIwofU1RSRUFNX0VSUk9S",
             "X1JFQVNPTl9VTlNVUFBPUlRFRBAJEiYKIlNUUkVBTV9FUlJPUl9SRUFTT05f",
             "QUxSRUFEWV9FWElTVFMQChIlCiFTVFJFQU1fRVJST1JfUkVBU09OX1NUT1JF",
-            "X0NPUlJVUFQQC0KDAQoYaW8udGVtcG9yYWwuYXBpLmVudW1zLnYxQgtTdHJl",
-            "YW1Qcm90b1ABWiFnby50ZW1wb3JhbC5pby9hcGkvZW51bXMvdjE7ZW51bXOq",
-            "AhdUZW1wb3JhbGlvLkFwaS5FbnVtcy5WMeoCGlRlbXBvcmFsaW86OkFwaTo6",
-            "RW51bXM6OlYxYgZwcm90bzM="));
+            "X0NPUlJVUFQQCxInCiNTVFJFQU1fRVJST1JfUkVBU09OX09VVF9PRl9TRVFV",
+            "RU5DRRAMQoMBChhpby50ZW1wb3JhbC5hcGkuZW51bXMudjFCC1N0cmVhbVBy",
+            "b3RvUAFaIWdvLnRlbXBvcmFsLmlvL2FwaS9lbnVtcy92MTtlbnVtc6oCF1Rl",
+            "bXBvcmFsaW8uQXBpLkVudW1zLlYx6gIaVGVtcG9yYWxpbzo6QXBpOjpFbnVt",
+            "czo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Temporalio.Api.Enums.V1.StreamIdConflictPolicy), typeof(global::Temporalio.Api.Enums.V1.StreamErrorReason), }, null, null));
@@ -118,6 +119,12 @@ namespace Temporalio.Api.Enums.V1 {
     /// Stored data is invalid. Retrying cannot repair it (`DATA_LOSS`).
     /// </summary>
     [pbr::OriginalName("STREAM_ERROR_REASON_STORE_CORRUPT")] StoreCorrupt = 11,
+    /// <summary>
+    /// The batch doesn't continue the Records that the Store wrote for its Workflow Task attempt.
+    /// It leaves a gap after the last one, or it starts before the first one
+    /// (`FAILED_PRECONDITION`).
+    /// </summary>
+    [pbr::OriginalName("STREAM_ERROR_REASON_OUT_OF_SEQUENCE")] OutOfSequence = 12,
   }
 
   #endregion
