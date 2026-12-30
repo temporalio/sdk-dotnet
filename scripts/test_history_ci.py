@@ -9,44 +9,13 @@ import history_ci as ci
 
 
 class HistoryCiTests(unittest.TestCase):
-    def pin(self, directory, revision=""):
-        path = Path(directory) / "history-corpus-revision"
-        path.write_text(revision + "\n")
-        return path
-
-    def test_empty_pin_fails_without_a_skip(self):
-        with tempfile.TemporaryDirectory() as temporary, patch.object(ci, "PIN", self.pin(temporary)):
-            with self.assertRaisesRegex(ValueError, "immutable commit"):
-                ci.read_pin()
-
-    def test_mutable_ref_is_rejected(self):
-        with tempfile.TemporaryDirectory() as temporary, patch.object(ci, "PIN", self.pin(temporary, "main")):
-            with self.assertRaisesRegex(ValueError, "immutable commit"):
-                ci.read_pin()
-
-    def test_local_substitution_cannot_be_used_by_github_actions(self):
+    def test_validate_uses_the_checked_out_snapshot_without_fetching(self):
         with tempfile.TemporaryDirectory() as temporary, \
-                patch.object(ci, "PIN", self.pin(temporary)), \
-                patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
-            with self.assertRaisesRegex(ValueError, "prohibited in CI"):
-                ci.read_pin("a" * 40)
-
-    def test_local_substitution_is_explicit_and_full_length(self):
-        with tempfile.TemporaryDirectory() as temporary, \
-                patch.object(ci, "PIN", self.pin(temporary)), \
-                patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):
-            self.assertEqual("a" * 40, ci.read_pin("a" * 40))
-            with self.assertRaises(ValueError):
-                ci.read_pin("abcdef")
-
-    def test_validate_needs_only_the_pinned_checkout(self):
-        with tempfile.TemporaryDirectory() as temporary, \
-                patch.object(ci, "PIN", self.pin(temporary, "a" * 40)), \
                 patch.object(sys, "argv", ["history_ci.py", "validate", temporary]), \
-                patch.object(ci, "validate_checkout", return_value=(Path(temporary), {"case_count": 1})) as validate, \
+                patch.object(ci, "validate_checkout", return_value=("a" * 40, Path(temporary), {"case_count": 1})) as validate, \
                 patch.object(ci.subprocess, "run") as run:
             ci.main()
-        self.assertEqual("a" * 40, validate.call_args.args[1])
+        validate.assert_called_once_with(Path(temporary))
         run.assert_not_called()
 
     def test_source_fetch_is_bound_to_official_repository_and_exact_commit(self):

@@ -129,7 +129,7 @@ def publish(data, checkout, run_url):
         f"Append {data['additions']} unchanged cases captured with the verified .NET {version} release artifact "
         f"and strictly replayed against the pinned baseline, fresh batch, and staged corpus.\n\n"
         f"Recorded SDK sources: `{data['source_revision']}`.\nSource run: {run_url}\n\n"
-        "SDK corpus pin updates remain a separate reviewed change after merge.", cwd=checkout,
+        "SDK replay picks up these histories on the next run after merge.", cwd=checkout,
     ))
 
 

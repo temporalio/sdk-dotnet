@@ -194,7 +194,7 @@ class HistoryReleaseTests(unittest.TestCase):
                 comparator = root / "core-history"
                 comparator.touch()
                 args = argparse.Namespace(
-                    output=root / "output", local_validation_revision="b" * 40,
+                    output=root / "output",
                     checkout=root / "checkout", fresh=fresh, packages=root / "packages",
                     producer=root / "producer.dll", runner=root / "current.dll",
                     version="1.23.0", release_revision="c" * 40, source_revision="a" * 40,
@@ -206,8 +206,8 @@ class HistoryReleaseTests(unittest.TestCase):
                     output="Complete workflow machine does not handle this event: "
                            "HistoryEvent(id: 5, WorkflowExecutionCanceled)",
                 )
-                with patch.object(release.ci, "read_pin", return_value="b" * 40), \
-                        patch.object(release.ci, "validate_checkout", return_value=(root / "baseline", catalog)), \
+                with patch.object(release.ci, "validate_checkout",
+                                  return_value=("b" * 40, root / "baseline", catalog)), \
                         patch.object(release.ci, "fetch_sources"), \
                         patch.object(release, "snapshot", return_value={"case": "digest"}), \
                         patch.object(release, "verify_artifact_sdk", return_value="sdk"), \

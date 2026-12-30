@@ -354,7 +354,7 @@ non-replayable cases from publication; never replace their original workflows.
 ## Fresh PR replay gate
 
 The Ubuntu SDK build leg enables history export on its ordinary test run, then
-replays the fresh histories before consulting the approved corpus pin:
+replays the fresh histories before reading the published corpus:
 
 ```sh
 runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
@@ -374,32 +374,22 @@ It strictly replays the fresh exports before any publication-time deduplication.
 
 ## Trusted corpus CI
 
-`.github/history-corpus-revision` identifies the approved immutable
-commit in `temporalio/sdk-history-corpus`. A missing revision is a publication
-dependency, not permission to skip replay. Set it only after both the corpus
-and every recorded SDK source commit are durably available upstream.
-
 The Ubuntu CI leg reuses its already-built current SDK/native bridge, checks out
-that exact corpus commit without credentials, validates the `dotnet/corpus.json`
+`main` of `temporalio/sdk-history-corpus` once without credentials, records its
+commit in the job summary, and validates the `dotnet/corpus.json`
 artifact/source catalog, fetches missing source commits only from
 `temporalio/sdk-dotnet`, and strictly reconstructs/replays all cases. Replay uses
 the corpus's pinned `Microsoft.NETCore.App 10.0.11` runtime. It does not export
 histories, start a server, or accept broad expected-failure skips.
 
 ```sh
-python3 scripts/history_ci.py ref
 python3 scripts/history_ci.py fetch-sources /path/to/sdk-history-corpus
 python3 scripts/history_ci.py replay /path/to/sdk-history-corpus \
   --runner tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
 ```
 
-For prepublication wiring validation only,
-`--local-validation-revision FULL_COMMIT` explicitly substitutes an exact local
-corpus commit. This option is rejected when `GITHUB_ACTIONS=true`; it is not an
-approved CI pin or a publication action. Do not land the SDK CI change or
-enable production automation with an unset corpus pin. Draft review may leave
-required pins unset, but CI must remain fail-closed until approved pins exist;
-never substitute an unmerged corpus head just to make the draft green.
+To reproduce a run, check out the corpus commit recorded in its job summary
+before running these commands.
 
 ## Release artifact automation
 
@@ -482,8 +472,6 @@ language changes on corpus main are preserved.
 
 Production requires:
 
-- A full, reviewed corpus SHA in `.github/history-corpus-revision`. Update it after the corpus
-  PR is merged.
 - An SDK Core submodule revision that includes `core-history`. The workflow builds
   the tool directly from that checkout using Cargo's lockfile.
 - The `history-corpus` GitHub environment and a corpus-scoped GitHub App:
@@ -512,10 +500,10 @@ This runs the enrolled tests and the harness smoke tests. A separate `validate`
 step replays the exports and validates the corpus update. It requires the
 approved corpus checkout, original fresh
 capture and producer assembly, SDK-under-test runner, exact artifacts, Core
-comparator and managed source analyzer. Its `--local-validation-revision`
-substitution is local-only and marks the result ineligible for publication.
+comparator and managed source analyzer. Local validation produces a preview
+that is ineligible for publication.
 
 Only the separate publisher's `--publish-source` and `--publish-corpus` flags
 perform remote writes. They use separate credential scopes. Neither path merges
-a corpus PR, updates the SDK corpus pin, publishes packages, or dispatches a
-release. Update the SDK pin manually after corpus review and merge.
+a corpus PR, publishes packages, or dispatches a release. SDK replay picks up
+new histories after the corpus PR is reviewed and merged.

@@ -112,8 +112,7 @@ def validate(args):
         raise ValueError("Build core-history from this SDK's Core submodule before validating release histories")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    baseline_revision = ci.read_pin(args.local_validation_revision)
-    baseline, catalog = ci.validate_checkout(args.checkout, baseline_revision)
+    baseline_revision, baseline, catalog = ci.validate_checkout(args.checkout)
     ci.fetch_sources(catalog)
     before = snapshot(baseline), snapshot(args.fresh)
     if not before[1]:
@@ -177,7 +176,7 @@ def validate(args):
         "source_revision": args.source_revision, "source_ref": args.source_ref,
         "baseline": baseline_revision, "additions": len(additions), "candidate": str(candidate),
         "files": snapshot(candidate), "current_sdk_sha256": digest(args.runner.parent / "Temporalio.dll"),
-        "release_sdk_sha256": sdk, "local_validation": args.local_validation_revision is not None,
+        "release_sdk_sha256": sdk, "local_validation": os.environ.get("GITHUB_ACTIONS") != "true",
         "candidate_files": {
             p.relative_to(candidate).as_posix(): digest(p) for p in candidate.rglob("*") if p.is_file()
         },
@@ -205,7 +204,6 @@ def main():
     for name in ("version", "release-revision", "source-revision", "source-ref", "dotnet-sdk"):
         check.add_argument("--" + name, required=True)
     check.add_argument("--github-output", type=Path)
-    check.add_argument("--local-validation-revision")
     args = parser.parse_args()
     if args.command == "prepare":
         args.output.resolve().mkdir(parents=True, exist_ok=False)

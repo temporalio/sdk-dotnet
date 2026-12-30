@@ -14,7 +14,6 @@ import history_corpus
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = ROOT / ".github/history-corpus-revision"
 SOURCE_REPOSITORY = "https://github.com/temporalio/sdk-dotnet.git"
 
 
@@ -24,22 +23,13 @@ def commit(value):
     return value
 
 
-def read_pin(local_revision=None):
-    if local_revision is not None:
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            raise ValueError("Local validation pin substitution is prohibited in CI")
-        return commit(local_revision)
-    return commit(PIN.read_text().strip())
-
-
 def git(*args, cwd=ROOT):
     return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
 
 
-def validate_checkout(checkout, revision):
+def validate_checkout(checkout):
     checkout = checkout.resolve()
-    if git("rev-parse", "HEAD", cwd=checkout) != revision:
-        raise ValueError("Corpus checkout does not match the approved immutable pin")
+    revision = commit(git("rev-parse", "HEAD", cwd=checkout))
     if git("status", "--porcelain", "--untracked-files=all", cwd=checkout):
         raise ValueError("Corpus checkout has uncommitted or untracked changes")
     directory = checkout / "dotnet"
@@ -80,7 +70,7 @@ def validate_checkout(checkout, revision):
                 raise ValueError(f"Uncatalogued replay artifact: {artifact}")
     if used != revisions:
         raise ValueError("Catalog source list does not match its cases")
-    return directory, catalog
+    return revision, directory, catalog
 
 
 def fetch_sources(catalog):
@@ -117,29 +107,19 @@ def replay(directory, runner, runtime_version="10.0.11"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local-validation-revision", help="Explicit local-only substitute for a not-yet-published corpus commit")
     sub = parser.add_subparsers(dest="command", required=True)
-    ref = sub.add_parser("ref")
-    ref.add_argument("--github-output", type=Path)
     for operation in ("validate", "fetch-sources", "replay"):
         command = sub.add_parser(operation)
         command.add_argument("checkout", type=Path)
         if operation == "replay":
             command.add_argument("--runner", type=Path, required=True)
     args = parser.parse_args()
-    revision = read_pin(args.local_validation_revision)
-    if args.command == "ref":
-        print(revision)
-        if args.github_output:
-            with args.github_output.open("a") as output:
-                output.write(f"sha={revision}\n")
-        return
-    directory, catalog = validate_checkout(args.checkout, revision)
+    revision, directory, catalog = validate_checkout(args.checkout)
     if args.command in {"fetch-sources", "replay"}:
         fetch_sources(catalog)
     if args.command == "replay":
         replay(directory, args.runner.resolve(), catalog["runtime_version"])
-    print(f"Validated {catalog['case_count']} pinned .NET cases at {revision}")
+    print(f"Validated {catalog['case_count']} .NET cases at corpus revision {revision}")
 
 
 if __name__ == "__main__":

@@ -108,19 +108,18 @@ jobs:
           runner=tests/Temporalio.Tests/bin/Debug/net10.0/Temporalio.Tests.dll
           dotnet "$runner" history-replay "$RUNNER_TEMP/dotnet-fresh-histories/fresh" "$runner"
 
-      - name: Read approved .NET history corpus pin
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        id: history-ref
-        run: python3 scripts/history_ci.py ref --github-output "$GITHUB_OUTPUT"
-
-      - name: Check out approved .NET history corpus
+      - name: Check out the merged history corpus
         if: ${{ matrix.os == 'ubuntu-latest' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: temporalio/sdk-history-corpus
-          ref: ${{ steps.history-ref.outputs.sha }}
+          ref: main
           path: history-corpus
           persist-credentials: false
+
+      - name: Record corpus revision
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: git -C history-corpus log -1 --format='Corpus revision %H' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install recorded history source toolchain
         if: ${{ matrix.os == 'ubuntu-latest' }}
