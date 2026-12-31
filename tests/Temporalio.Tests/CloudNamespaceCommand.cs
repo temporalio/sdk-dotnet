@@ -2,7 +2,9 @@ using System.Diagnostics;
 using Google.Protobuf;
 using Temporalio.Api.Cloud.Namespace.V1;
 using Temporalio.Api.Cloud.Operation.V1;
+using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
+using CloudSearchAttributeType = Temporalio.Api.Cloud.Namespace.V1.NamespaceSpec.Types.SearchAttributeType;
 
 namespace Temporalio.Tests;
 
@@ -41,6 +43,24 @@ internal static class CloudNamespaceCommand
             Name = $"sdk-dotnet-ci-{RequiredEnv("GITHUB_RUN_ID")}-{RequiredEnv("GITHUB_RUN_ATTEMPT")}-{authMethod}",
             RetentionDays = 1,
             Replicas = { new ReplicaSpec { Region = CloudRegion } },
+            // Cloud refuses the OperatorService calls that tests use to add these elsewhere.
+            SearchAttributes =
+            {
+                WorkflowEnvironmentTestBase.CustomSearchAttributes.ToDictionary(
+                    key => key.Name,
+                    key => key.ValueType switch
+                    {
+                        IndexedValueType.Bool => CloudSearchAttributeType.Bool,
+                        IndexedValueType.Datetime => CloudSearchAttributeType.Datetime,
+                        IndexedValueType.Double => CloudSearchAttributeType.Double,
+                        IndexedValueType.Int => CloudSearchAttributeType.Int,
+                        IndexedValueType.Keyword => CloudSearchAttributeType.Keyword,
+                        IndexedValueType.KeywordList => CloudSearchAttributeType.KeywordList,
+                        IndexedValueType.Text => CloudSearchAttributeType.Text,
+                        _ => throw new InvalidOperationException(
+                            $"No Cloud search attribute type for {key.ValueType}"),
+                    }),
+            },
         };
         // Cloud fixes a namespace's auth method at creation and rejects enabling both, so each
         // auth method needs its own namespace.

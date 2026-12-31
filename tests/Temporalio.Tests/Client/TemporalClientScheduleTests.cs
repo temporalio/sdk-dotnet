@@ -50,7 +50,7 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
     [Fact]
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Relies on schedule state and visibility becoming immediately consistent.")]
+        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task CreateScheduleAsync_Basics_Succeeds()
     {
         // Create a schedule with a lot of stuff
@@ -242,15 +242,20 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             return actualIds;
         });
 
-        // Confirm list with query works
+        // Confirm list with query works. A later query can still miss schedules that the last
+        // list returned, so this one retries too.
         var actualIds = new List<string>();
-        await foreach (var sched in Client.ListSchedulesAsync(
-            new() { Query = $"{AttrKeyword.Name} = 'SomeKeyword'" }))
+        await AssertMore.EqualEventuallyAsync(new List<string> { handle3.Id, handle4.Id }, async () =>
         {
-            actualIds.Add(sched.Id);
-        }
-        actualIds.Sort();
-        Assert.Equal(new List<string> { handle3.Id, handle4.Id }, actualIds);
+            actualIds = new List<string>();
+            await foreach (var sched in Client.ListSchedulesAsync(
+                               new() { Query = $"{AttrKeyword.Name} = 'SomeKeyword'" }))
+            {
+                actualIds.Add(sched.Id);
+            }
+            actualIds.Sort();
+            return actualIds;
+        });
 
         // Update the SAs of the 3rd schedule, wipe out the SAs of the 4th, confirm they
         // are no longer in the list with 'SomeKeyword'
@@ -437,19 +442,21 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
             },
             new() { TriggerImmediately = true });
 
-        // Confirm workflow result
-        var desc = await handle.DescribeAsync();
-        Assert.Equal(1, desc.Info.NumActions);
-        var exec = Assert.IsType<ScheduleActionExecutionStartWorkflow>(desc.Info.RecentActions.Single().Action);
+        // Confirm workflow result. The schedule can take the triggered action after the create
+        // call returns.
+        var action = await AssertMore.EventuallyAsync(async () =>
+        {
+            var desc = await handle.DescribeAsync();
+            Assert.Equal(1, desc.Info.NumActions);
+            return Assert.Single(desc.Info.RecentActions).Action;
+        });
+        var exec = Assert.IsType<ScheduleActionExecutionStartWorkflow>(action);
         Assert.Equal(
             "some result",
             await Client.GetWorkflowHandle(exec.WorkflowId, exec.FirstExecutionRunId).GetResultAsync<string>());
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Relies on backfill action counts becoming immediately consistent.")]
     public async Task CreateScheduleAsync_Backfill_CreatesProperActions()
     {
         // Create paused schedule that runs every minute and has two backfills
@@ -481,7 +488,8 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
                         Overlap: ScheduleOverlapPolicy.AllowAll),
                 },
             });
-        Assert.Equal(2, (await handle.DescribeAsync()).Info.NumActions);
+        // The schedule can take backfill actions after the call returns.
+        await AssertMore.EqualEventuallyAsync(2, async () => (await handle.DescribeAsync()).Info.NumActions);
 
         // Add two more backfills and -2m will be deduped
         await handle.BackfillAsync(new List<ScheduleBackfill>
@@ -496,8 +504,11 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
                 Overlap: ScheduleOverlapPolicy.AllowAll),
         });
         // Servers < 1.24 this is 6, servers >= 1.24 this is 7
-        var numActions = (await handle.DescribeAsync()).Info.NumActions;
-        Assert.True(numActions == 6 || numActions == 7, $"Invalid num actions: {numActions}");
+        await AssertMore.EventuallyAsync(async () =>
+        {
+            var numActions = (await handle.DescribeAsync()).Info.NumActions;
+            Assert.True(numActions == 6 || numActions == 7, $"Invalid num actions: {numActions}");
+        });
     }
 
     [Fact]
