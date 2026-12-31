@@ -331,6 +331,15 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         await AssertScenarioFailsTask(
             StandardLibraryCallsWorkflow.Scenario.DataflowReceiveAsync,
             "not scheduled on workflow scheduler");
+#if NETFRAMEWORK
+        // Task.WhenAny with results always continues on the default scheduler on .NET Framework
+        await AssertScenarioFailsTask(
+            StandardLibraryCallsWorkflow.Scenario.TaskWhenAnyWithResultTwoParam,
+            "not scheduled on workflow scheduler");
+        await AssertScenarioFailsTask(
+            StandardLibraryCallsWorkflow.Scenario.TaskWhenAnyWithResultThreeParam,
+            "not scheduled on workflow scheduler");
+#endif
         await AssertScenarioFailsTask(
             StandardLibraryCallsWorkflow.Scenario.ListenerDisabledCreateCommand,
             "Function during tracing event listener disabling created workflow commands");
@@ -354,9 +363,11 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.TaskFactoryStartNew);
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.TaskStart);
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.TaskContinueWith);
+#if !NETFRAMEWORK
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.TaskWhenAnyWithResultTwoParam);
         // Starting in .NET 8, https://github.com/dotnet/runtime/issues/87481 is fixed
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.TaskWhenAnyWithResultThreeParam);
+#endif
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.WorkflowWhenAnyWithResultThreeParam);
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.WorkflowWhenAll);
         await AssertScenarioSucceeds(StandardLibraryCallsWorkflow.Scenario.WorkflowRunTask);
@@ -2776,8 +2787,14 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
                 Assert.StartsWith(
                     "Task waiting at:\n   at Temporalio.Workflows.Workflow.ExecuteActivityAsync",
                     traces[1]);
+#if NETFRAMEWORK
+                // .NET Framework does not resolve async methods from their state machines
+                const string startChildMethod = "<StartChildWorkflowAsync>";
+#else
+                const string startChildMethod = "StartChildWorkflowAsync";
+#endif
                 Assert.StartsWith(
-                    "Task waiting at:\n   at Temporalio.Workflows.Workflow.StartChildWorkflowAsync",
+                    $"Task waiting at:\n   at Temporalio.Workflows.Workflow.{startChildMethod}",
                     traces[2]);
                 Assert.StartsWith(
                     "Task waiting at:\n   at Temporalio.Workflows.Workflow.WaitConditionAsync",
@@ -5993,6 +6010,9 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
         }
     }
 
+#if !NETFRAMEWORK
+    // SemaphoreSlim resumes async waiters on the thread pool on .NET Framework, which is not
+    // deterministic
     [Fact]
     public async Task ExecuteWorkflowAsync_StdlibSemaphore_AsyncSlimWorks()
     {
@@ -6043,6 +6063,7 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             },
             new TemporalWorkerOptions().AddAllActivities(acts));
     }
+#endif
 
     [Fact]
     public async Task ExecuteWorkflowAsync_StdlibSemaphore_NonAsyncDeadlocks()

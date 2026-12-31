@@ -303,6 +303,7 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
         await Assert.ThrowsAsync<WorkflowNondeterminismException>(
             () => replayer.ReplayWorkflowsAsync(HistoryIter(), throwOnReplayFailure: true));
 
+#if NETCOREAPP3_0_OR_GREATER
         static async IAsyncEnumerable<WorkflowHistory> HistoryIterAsync()
         {
             yield return WorkflowHistory.FromJson(
@@ -330,5 +331,6 @@ public class WorkflowReplayerTests : WorkflowEnvironmentTestBase
             {
             }
         });
+#endif
     }
 }

@@ -9,6 +9,16 @@ using Xunit;
 
 public class DotnetRuntimeInfoTests
 {
+#if NETFRAMEWORK
+    private const Bridge.Interop.TemporalCoreRuntimeType CurrentRuntimeType =
+        Bridge.Interop.TemporalCoreRuntimeType.DotnetFramework;
+#elif NETCOREAPP
+    private const Bridge.Interop.TemporalCoreRuntimeType CurrentRuntimeType =
+        Bridge.Interop.TemporalCoreRuntimeType.DotnetCore;
+#else
+#error Set the expected runtime type for this target framework
+#endif
+
     // The runtime type is internal, so it cannot appear in a public xunit test signature.
     [Theory]
     [InlineData("System.Private.CoreLib", true)]
@@ -72,13 +82,11 @@ public class DotnetRuntimeInfoTests
             Bridge.Interop.TemporalCoreRuntimeType.Unspecified));
 
     [Fact]
-    public void DotnetRuntimeInfo_RunningOnDotnetCore_ReportsTypeAndVersion()
+    public void DotnetRuntimeInfo_CurrentRuntime_ReportsTypeAndVersion()
     {
-        // Tests consume the netcoreapp3.1 asset, where the type is a compile-time constant;
-        // RuntimeTypeOf and DetectRuntimeVersion cover the .NET Framework side.
+        Assert.Equal(CurrentRuntimeType, DotnetRuntimeInfo.RuntimeType);
         Assert.Equal(
-            Bridge.Interop.TemporalCoreRuntimeType.DotnetCore, DotnetRuntimeInfo.RuntimeType);
-        Assert.Equal(Environment.Version.ToString(), DotnetRuntimeInfo.Version);
+            DotnetRuntimeInfo.DetectRuntimeVersion(CurrentRuntimeType), DotnetRuntimeInfo.Version);
     }
 
     [Fact]
@@ -91,7 +99,7 @@ public class DotnetRuntimeInfoTests
         Assert.Equal((byte)0, options.disable_environment_info);
 
         var runtime = options.runtime_info.data[0];
-        Assert.Equal(Bridge.Interop.TemporalCoreRuntimeType.DotnetCore, runtime.runtime_type);
+        Assert.Equal(CurrentRuntimeType, runtime.runtime_type);
         Assert.Equal(
             DotnetRuntimeInfo.Version,
             Encoding.UTF8.GetString(runtime.version.data, (int)runtime.version.size));

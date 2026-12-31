@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using Temporalio.Client;
 using Temporalio.Common;
@@ -13,13 +14,20 @@ namespace Temporalio.Tests;
 
 public static class TestUtils
 {
+    public static bool IsDotnetFramework { get; } =
+        RuntimeInformation.FrameworkDescription.StartsWith(".NET Framework", StringComparison.Ordinal);
+
     public static string ReadAllFileText(
         string relativePath, [CallerFilePath] string sourceFilePath = "") =>
         File.ReadAllText(Path.Join(sourceFilePath, "..", relativePath));
 
     public static int FreePort()
     {
+#if NETFRAMEWORK
+        var l = new TcpListener(IPAddress.Loopback, 0);
+#else
         using var l = new TcpListener(IPAddress.Loopback, 0);
+#endif
         l.Start();
         int port = ((IPEndPoint)l.LocalEndpoint).Port;
         l.Stop();

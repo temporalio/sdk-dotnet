@@ -84,9 +84,22 @@ jobs:
       - name: Test
         shell: bash
         run: |
-          dotnet test --no-build \
+          dotnet test --no-build --framework net10.0 \
             --logger "console;verbosity=minimal" \
             --logger "trx;LogFilePrefix=test-results" \
+            --results-directory tests/Temporalio.Tests/TestResults \
+            --blame-crash --blame-crash-dump-type mini \
+            --blame-hang-timeout 10m --blame-hang-dump-type full
+
+      # The SDK's net462 build has its own code paths and runtime behavior that the .NET Core
+      # tests above never load.
+      - name: Test .NET Framework
+        if: ${{ !cancelled() && startsWith(matrix.os, 'windows-') }}
+        shell: bash
+        run: |
+          dotnet test --no-build --framework net472 \
+            --logger "console;verbosity=minimal" \
+            --logger "trx;LogFilePrefix=test-results-netfx" \
             --results-directory tests/Temporalio.Tests/TestResults \
             --blame-crash --blame-crash-dump-type mini \
             --blame-hang-timeout 10m --blame-hang-dump-type full
@@ -207,7 +220,7 @@ jobs:
         id: create-mtls-namespace
         env:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
-        run: dotnet run --project tests/Temporalio.Tests -- cloud-namespace create mtls
+        run: dotnet run --project tests/Temporalio.Tests -f net10.0 -- cloud-namespace create mtls
 
       - name: Test cloud (mTLS)
         env:
@@ -215,7 +228,7 @@ jobs:
           TEMPORAL_ADDRESS: ${{ steps.create-mtls-namespace.outputs.namespace }}.tmprl.cloud:7233
           TEMPORAL_NAMESPACE: ${{ steps.create-mtls-namespace.outputs.namespace }}
         run: |
-          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
+          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build --framework net10.0 \
             --filter "CloudTest!=Excluded" \
             --logger "console;verbosity=minimal" \
             --logger "trx;LogFilePrefix=cloud-mtls-results" \
@@ -228,7 +241,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
-        run: dotnet run --project tests/Temporalio.Tests -- cloud-namespace create api-key
+        run: dotnet run --project tests/Temporalio.Tests -f net10.0 -- cloud-namespace create api-key
 
       # TreatNoTestsAsError keeps a renamed test from turning these narrow filters into silent
       # no-op passes.
@@ -241,7 +254,7 @@ jobs:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
           TEMPORAL_TEST_VERBOSE: "true"
         run: |
-          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
+          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build --framework net10.0 \
             --filter "FullyQualifiedName=Temporalio.Tests.Worker.WorkflowWorkerTests.ExecuteWorkflowAsync_Simple_Succeeds" \
             --logger "console;verbosity=minimal" \
             --logger "trx;LogFilePrefix=cloud-api-key-results" \
@@ -257,7 +270,7 @@ jobs:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
           TEMPORAL_TEST_VERBOSE: "true"
         run: |
-          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build \
+          dotnet test tests/Temporalio.Tests/Temporalio.Tests.csproj --no-build --framework net10.0 \
             --filter "FullyQualifiedName~Temporalio.Tests.Client.TemporalCloudOperationsClientTests." \
             --logger "console;verbosity=minimal" \
             --logger "trx;LogFilePrefix=cloud-operations-results" \
@@ -305,7 +318,7 @@ jobs:
         continue-on-error: true
         env:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
-        run: dotnet run --project tests/Temporalio.Tests -- cloud-namespace delete "${{ steps.create-mtls-namespace.outputs.namespace }}"
+        run: dotnet run --project tests/Temporalio.Tests -f net10.0 -- cloud-namespace delete "${{ steps.create-mtls-namespace.outputs.namespace }}"
 
       - name: Delete Cloud namespace (API key)
         id: delete-api-key-namespace
@@ -313,7 +326,7 @@ jobs:
         continue-on-error: true
         env:
           TEMPORAL_CLIENT_CLOUD_API_KEY: ${{ secrets.TEMPORAL_CLIENT_CLOUD_API_KEY }}
-        run: dotnet run --project tests/Temporalio.Tests -- cloud-namespace delete "${{ steps.create-api-key-namespace.outputs.namespace }}"
+        run: dotnet run --project tests/Temporalio.Tests -f net10.0 -- cloud-namespace delete "${{ steps.create-api-key-namespace.outputs.namespace }}"
 
       - name: Report Cloud namespace cleanup failure
         if: ${{ always() && (steps.delete-mtls-namespace.outcome == 'failure' || steps.delete-api-key-namespace.outcome == 'failure') }}

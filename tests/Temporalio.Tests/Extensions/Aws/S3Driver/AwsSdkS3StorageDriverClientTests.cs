@@ -1,5 +1,6 @@
 namespace Temporalio.Tests.Extensions.Aws.S3Driver;
 
+using System.Collections.Concurrent;
 using System.Net;
 using Amazon;
 using Amazon.Runtime;
@@ -12,20 +13,20 @@ public class AwsSdkS3StorageDriverClientTests
     [Fact]
     public async Task ObjectExistsAsync_Returns200AsTrueAnd404AsFalse()
     {
-        var handler = new StubHandler(_ => new(HttpStatusCode.OK));
-        using var amazonClient = NewAmazonS3Client(handler);
+        using var server = new FakeS3Server();
+        using var amazonClient = server.NewAmazonS3Client();
         var client = new AwsSdkS3StorageDriverClient(amazonClient);
         Assert.True(await client.ObjectExistsAsync("my-bucket", "my-key", default));
 
-        handler.Respond = _ => new(HttpStatusCode.NotFound);
+        server.Status = HttpStatusCode.NotFound;
         Assert.False(await client.ObjectExistsAsync("my-bucket", "my-key", default));
     }
 
     [Fact]
     public async Task ObjectExistsAsync_ErrorOtherThan404_Throws()
     {
-        var handler = new StubHandler(_ => new(HttpStatusCode.Forbidden));
-        using var amazonClient = NewAmazonS3Client(handler);
+        using var server = new FakeS3Server { Status = HttpStatusCode.Forbidden };
+        using var amazonClient = server.NewAmazonS3Client();
         var client = new AwsSdkS3StorageDriverClient(amazonClient);
 
         var err = await Assert.ThrowsAsync<AmazonS3Exception>(
@@ -36,14 +37,14 @@ public class AwsSdkS3StorageDriverClientTests
     [Fact]
     public async Task PutObjectAsync_SendsDataToBucketAndKey()
     {
-        var handler = new StubHandler(_ => new(HttpStatusCode.OK));
-        using var amazonClient = NewAmazonS3Client(handler);
+        using var server = new FakeS3Server();
+        using var amazonClient = server.NewAmazonS3Client();
         var client = new AwsSdkS3StorageDriverClient(amazonClient);
 
         await client.PutObjectAsync("my-bucket", "my-key", new byte[] { 0, 1 }, default);
 
-        var request = Assert.Single(handler.Requests);
-        Assert.Equal(HttpMethod.Put, request.Method);
+        var request = Assert.Single(server.Requests);
+        Assert.Equal("PUT", request.Method);
         Assert.Equal("/my-bucket/my-key", request.Path);
         Assert.Equal(new byte[] { 0, 1 }, request.Body);
     }
@@ -51,11 +52,8 @@ public class AwsSdkS3StorageDriverClientTests
     [Fact]
     public async Task GetObjectAsync_ReturnsTheResponseBody()
     {
-        var handler = new StubHandler(_ => new(HttpStatusCode.OK)
-        {
-            Content = new ByteArrayContent(new byte[] { 0, 1 }),
-        });
-        using var amazonClient = NewAmazonS3Client(handler);
+        using var server = new FakeS3Server { Body = new byte[] { 0, 1 } };
+        using var amazonClient = server.NewAmazonS3Client();
         var client = new AwsSdkS3StorageDriverClient(amazonClient);
 
         Assert.Equal(new byte[] { 0, 1 }, await client.GetObjectAsync("my-bucket", "my-key", default));
@@ -70,42 +68,73 @@ public class AwsSdkS3StorageDriverClientTests
         Assert.Equal(new Dictionary<string, string> { ["client_region"] = "us-west-2" }, client.Describe());
     }
 
-    private static AmazonS3Client NewAmazonS3Client(StubHandler handler) =>
-        new(
-            new AnonymousAWSCredentials(),
-            new AmazonS3Config
-            {
-                ServiceURL = "http://localhost",
-                ForcePathStyle = true,
-                HttpClientFactory = new StubHttpClientFactory(handler),
-            });
+    private sealed record RecordedRequest(string Method, string Path, byte[] Body);
 
-    private sealed record RecordedRequest(HttpMethod Method, string Path, byte[] Body);
-
-    private sealed class StubHandler : HttpMessageHandler
+    /// <summary>
+    /// A fake S3 server that responds with the given status and body, recording requests. This is a
+    /// real server because AWSSDK's .NET Framework build sends requests through HttpWebRequest, so
+    /// it has no HttpClientFactory hook to stub responses with.
+    /// </summary>
+    private sealed class FakeS3Server : IDisposable
     {
-        public StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) => Respond = respond;
+        private readonly HttpListener listener;
+        private readonly string url;
 
-        public Func<HttpRequestMessage, HttpResponseMessage> Respond { get; set; }
-
-        public List<RecordedRequest> Requests { get; } = new();
-
-        protected override async Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken cancellationToken)
+        public FakeS3Server()
         {
-            var body = request.Content == null ?
-                Array.Empty<byte>() : await request.Content.ReadAsByteArrayAsync(cancellationToken);
-            Requests.Add(new(request.Method, request.RequestUri!.AbsolutePath, body));
-            return Respond(request);
+            // HttpListener can't bind port 0, so get a free port first. Something else may take it
+            // before HttpListener binds it, so retry with another if that happens.
+            for (var attempt = 1; ; attempt++)
+            {
+                url = $"http://localhost:{TestUtils.FreePort()}/";
+                listener = new();
+                listener.Prefixes.Add(url);
+                try
+                {
+                    listener.Start();
+                    break;
+                }
+                catch (HttpListenerException) when (attempt < 5)
+                {
+                    listener.Close();
+                }
+            }
+            _ = Task.Run(LoopAsync);
         }
-    }
 
-    private sealed class StubHttpClientFactory : HttpClientFactory
-    {
-        private readonly StubHandler handler;
+        public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
-        public StubHttpClientFactory(StubHandler handler) => this.handler = handler;
+        public byte[] Body { get; set; } = Array.Empty<byte>();
 
-        public override HttpClient CreateHttpClient(IClientConfig clientConfig) => new(handler, false);
+        public ConcurrentQueue<RecordedRequest> Requests { get; } = new();
+
+        public AmazonS3Client NewAmazonS3Client() =>
+            new(
+                new AnonymousAWSCredentials(),
+                new AmazonS3Config { ServiceURL = url, ForcePathStyle = true });
+
+        public void Dispose() => listener.Close();
+
+        private async Task LoopAsync()
+        {
+            while (true)
+            {
+                HttpListenerContext context;
+                try
+                {
+                    context = await listener.GetContextAsync();
+                }
+                catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException)
+                {
+                    return;
+                }
+                using var body = new MemoryStream();
+                await context.Request.InputStream.CopyToAsync(body);
+                Requests.Enqueue(
+                    new(context.Request.HttpMethod, context.Request.Url!.AbsolutePath, body.ToArray()));
+                context.Response.StatusCode = (int)Status;
+                context.Response.Close(Body, willBlock: true);
+            }
+        }
     }
 }

@@ -416,6 +416,7 @@ public class TemporalClientActivityTests : WorkflowEnvironmentTestBase
                     });
             }
 
+#if NETCOREAPP3_0_OR_GREATER
             // List and verify
             await AssertMore.EventuallyAsync(async () =>
             {
@@ -433,6 +434,7 @@ public class TemporalClientActivityTests : WorkflowEnvironmentTestBase
                     Assert.Equal(ActivityExecutionStatus.Completed, act.Status);
                 }
             });
+#endif
 
             // Verify count
             await AssertMore.EventuallyAsync(async () =>

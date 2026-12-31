@@ -510,7 +510,11 @@ api_key = ""my-api-key""
         [Fact]
         public void Test_Load_Profile_Tls_From_Paths()
         {
-            var tempDir = Path.GetTempPath();
+            // Each target framework runs this test at the same time on Windows, so fixed file
+            // names in the shared temp directory would collide.
+            var tempDir = Path.Combine(
+                Path.GetTempPath(), $"ClientConfigTests-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(tempDir);
             var caPath = Path.Combine(tempDir, "ca.pem");
             var certPath = Path.Combine(tempDir, "client.crt");
             var keyPath = Path.Combine(tempDir, "client.key");
@@ -557,9 +561,7 @@ client_key_path = ""{keyPath.Replace('\\', '/')}""
             }
             finally
             {
-                File.Delete(caPath);
-                File.Delete(certPath);
-                File.Delete(keyPath);
+                Directory.Delete(tempDir, recursive: true);
             }
         }
 

@@ -31,6 +31,15 @@ public class ActivityScopeTests : WorkflowEnvironmentTestBase
         public ActivityInboundInterceptor InterceptActivity(ActivityInboundInterceptor nextInterceptor) =>
             new ActivityInbound(serviceProvider, nextInterceptor);
 
+#if !NETCOREAPP3_0_OR_GREATER
+        public WorkflowInboundInterceptor InterceptWorkflow(WorkflowInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+
+        public NexusOperationInboundInterceptor InterceptNexusOperation(
+            NexusOperationInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+#endif
+
         private class ActivityInbound : ActivityInboundInterceptor
         {
             private readonly IServiceProvider serviceProvider;

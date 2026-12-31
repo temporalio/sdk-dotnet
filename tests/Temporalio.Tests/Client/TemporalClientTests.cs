@@ -69,13 +69,14 @@ public class TemporalClientTests : WorkflowEnvironmentTestBase
         // call got that far into core. This catches cases where we didn't add all string call names
         // in Rust for our C# methods.
         var captureMeter = new CaptureRpcCallsMeter();
-        await using var env = await Temporalio.Testing.WorkflowEnvironment.StartLocalAsync(new()
+        var env = await Temporalio.Testing.WorkflowEnvironment.StartLocalAsync(new()
         {
             Runtime = new(new()
             {
                 Telemetry = new() { Metrics = new() { CustomMetricMeter = captureMeter } },
             }),
         });
+        await using var envDisposer = new WorkflowEnvironmentDisposer(env);
 
         // Check workflow, operator, and cloud service
         await AssertAllRpcsAsync(captureMeter.Calls, env.Client.WorkflowService);

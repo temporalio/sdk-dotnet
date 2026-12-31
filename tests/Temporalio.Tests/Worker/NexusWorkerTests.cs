@@ -1212,6 +1212,14 @@ public class NexusWorkerTests : WorkflowEnvironmentTestBase
             NexusOperationInboundInterceptor nextInterceptor) =>
             new NexusInbound(this, nextInterceptor);
 
+#if !NETCOREAPP3_0_OR_GREATER
+        public WorkflowInboundInterceptor InterceptWorkflow(WorkflowInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+
+        public ActivityInboundInterceptor InterceptActivity(ActivityInboundInterceptor nextInterceptor) =>
+            nextInterceptor;
+#endif
+
         private class NexusInbound : NexusOperationInboundInterceptor
         {
             private readonly EventCaptureWorkerInterceptor capture;

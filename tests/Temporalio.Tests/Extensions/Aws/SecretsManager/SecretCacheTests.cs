@@ -206,6 +206,8 @@ public class SecretCacheTests
             tel.Take(Telemetry.MetricCacheLookup));
     }
 
+    // The extension only checks that the key matches the cert on .NET 5+.
+#if !NETFRAMEWORK
     [Fact]
     public async Task GetAsync_MismatchedClientCertAndKeyKeepThePreviousPair()
     {
@@ -228,13 +230,16 @@ public class SecretCacheTests
         pair = await cache.GetAsync(cache.ClientCert!, tel);
         Assert.Equal(TestCertB, System.Text.Encoding.ASCII.GetString(pair.Cert));
     }
+#endif
 
     [Theory]
     [InlineData("no cert", "no PEM certificate found in TLS client cert secret \"cert\"")]
     [InlineData("no key", "no PEM private key found in TLS client key secret \"key\"")]
+#if !NETFRAMEWORK
     [InlineData(
         "mismatched",
         "failed loading TLS client cert/key from AWS Secrets Manager secrets \"cert\" and \"key\": ")]
+#endif
     public async Task GetAsync_InvalidClientCertAndKey(string invalidCase, string message)
     {
         var (cert, key) = invalidCase switch
