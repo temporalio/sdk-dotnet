@@ -186,7 +186,10 @@ public class FetcherTests
 
         public void Dispose()
         {
-            listener.Stop();
+            // Stop only pauses the listener so that Start can resume it, and Close shuts it down
+            // (https://learn.microsoft.com/dotnet/api/system.net.httplistener.close). Close after
+            // Stop also binds the port again on macOS and Linux, which fails if another socket
+            // took it.
             listener.Close();
         }
 
