@@ -1397,9 +1397,6 @@ public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task MetadataCommands_CarryMarkers()
     {
         await EnsureSearchAttributesPresentAsync();
