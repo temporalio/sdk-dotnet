@@ -16,6 +16,10 @@ inputs:
     description: "Set to 'false' to skip the .NET install."
     required: false
     default: "true"
+  rust:
+    description: "Set to 'false' to skip the Rust install and cache."
+    required: false
+    default: "true"
   rust-cache-key:
     description: "Extra key segment for Swatinem/rust-cache."
     required: false
@@ -32,13 +36,13 @@ runs:
     # The channel here only sets rustup's default. The bridge builds with the channel pinned in
     # src/Temporalio/Bridge/rust-toolchain.toml, which rustup installs on demand.
     - name: Install Rust
-      if: ${{ inputs.install != 'false' }}
+      if: ${{ inputs.install != 'false' && inputs.rust != 'false' }}
       uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
       with:
         toolchain: stable
 
     - name: Setup Rust cache
-      if: ${{ inputs.install != 'false' }}
+      if: ${{ inputs.install != 'false' && inputs.rust != 'false' }}
       uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       with:
         workspaces: src/Temporalio/Bridge
