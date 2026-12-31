@@ -66,9 +66,6 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "The host-created client omits Cloud TLS and authentication options.")]
     public async Task TemporalWorkerService_ExecuteAsync_SimpleWorker()
     {
         using var loggerFactory = new TestUtils.LogCaptureFactory(NullLoggerFactory.Instance);
@@ -78,7 +75,11 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
             // Configure a client
             services.AddTemporalClient(
                 clientTargetHost: Client.Connection.Options.TargetHost,
-                clientNamespace: Client.Options.Namespace);
+                clientNamespace: Client.Options.Namespace).Configure(options =>
+                {
+                    options.Tls = Client.Connection.Options.Tls;
+                    options.ApiKey = Client.Connection.Options.ApiKey;
+                });
 
             // Add the rest of the services
             services.
@@ -124,9 +125,6 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "The service-created client omits Cloud TLS and authentication options.")]
     public async Task TemporalWorkerService_ExecuteAsync_ServiceOptionsConstructor()
     {
         var taskQueue = $"tq-{Guid.NewGuid()}";
@@ -135,6 +133,8 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
             ClientOptions = new(Client.Connection.Options.TargetHost!)
             {
                 Namespace = Client.Options.Namespace,
+                Tls = Client.Connection.Options.Tls,
+                ApiKey = Client.Connection.Options.ApiKey,
             },
         };
         options.AddWorkflow<ServiceOptionsWorkflow>();
@@ -208,9 +208,6 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "The secondary host-created client omits Cloud TLS and authentication options.")]
     public async Task TemporalWorkerService_ExecuteAsync_MultipleWorkers()
     {
         var taskQueue1 = $"tq-{Guid.NewGuid()}";
@@ -231,6 +228,11 @@ public class TemporalWorkerServiceTests : WorkflowEnvironmentTestBase
                 clientTargetHost: Client.Connection.Options.TargetHost!,
                 clientNamespace: Client.Options.Namespace,
                 taskQueue: taskQueue2).
+            ConfigureOptions(options =>
+            {
+                options.ClientOptions!.Tls = Client.Connection.Options.Tls;
+                options.ClientOptions.ApiKey = Client.Connection.Options.ApiKey;
+            }).
             AddSingletonActivities<SingletonCounter>().
             AddScopedActivities<ScopedCounter>();
 
