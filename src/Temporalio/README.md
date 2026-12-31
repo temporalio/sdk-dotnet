@@ -784,7 +784,8 @@ with .NET tasks inside of workflows:
 * Do not use `Task.WhenAny`.
   * Use `Workflow.WhenAnyAsync` instead.
   * Technically this only applies to an enumerable set of tasks with results or more than 2 tasks with results. Other
-    uses are safe. See [this issue](https://github.com/dotnet/runtime/issues/87481).
+    uses are safe. See [this issue](https://github.com/dotnet/runtime/issues/87481). On .NET Framework, this applies to
+    any number of tasks with results.
 * Do not use `Task.WhenAll`
   * Use `Workflow.WhenAllAsync` instead.
   * Technically `Task.WhenAll` is currently deterministic in .NET and safe, but it is better to use the wrapper to be
@@ -795,6 +796,8 @@ with .NET tasks inside of workflows:
   * Use `Temporalio.Workflows.Semaphore` or `Temporalio.Workflows.Mutex` instead.
   * _Technically_ `SemaphoreSlim` does work if only the async form of `WaitAsync` is used without no timeouts and
     `Release` is used. But anything else can deadlock the workflow and its use is cumbersome since it must be disposed.
+    On .NET Framework, `SemaphoreSlim` is never safe because it resumes waiters on the thread pool, which is
+    non-deterministic.
 * Be wary of additional libraries' implicit use of the default scheduler.
   * For example, while there are articles for `Dataflow` about
     [using a specific scheduler](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-a-task-scheduler-in-a-dataflow-block),
