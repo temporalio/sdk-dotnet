@@ -112,7 +112,9 @@ namespace Temporalio.Bridge
         {
             using (var stream = new MemoryStream())
             {
-                using (var writer = new StreamWriter(stream, encoding: StrictUTF8, bufferSize: -1, leaveOpen: true) { AutoFlush = true })
+                // .NET Framework does not accept -1 to mean the default buffer size, so pass the
+                // default explicitly
+                using (var writer = new StreamWriter(stream, encoding: StrictUTF8, bufferSize: 1024, leaveOpen: true) { AutoFlush = true })
                 {
                     writer.Write(pair.Key);
                     writer.Write('\n');

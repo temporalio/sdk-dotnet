@@ -238,9 +238,11 @@ namespace Temporalio.Extensions.WorkflowStreams
                 {
                     if (pending != null)
                     {
-                        var elapsed = TimeSpan.FromSeconds(
-                            (Stopwatch.GetTimestamp() - pendingStartedAt) /
-                            (double)Stopwatch.Frequency);
+                        // Not TimeSpan.FromSeconds because it rounds to the nearest millisecond on
+                        // .NET Framework
+                        var elapsed = TimeSpan.FromTicks((long)(
+                            (Stopwatch.GetTimestamp() - pendingStartedAt) *
+                            ((double)TimeSpan.TicksPerSecond / Stopwatch.Frequency)));
                         if (elapsed > maxRetryDuration)
                         {
                             sequence = pendingSequence;
