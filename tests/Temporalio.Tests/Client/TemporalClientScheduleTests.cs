@@ -491,24 +491,24 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
         // The schedule can take backfill actions after the call returns.
         await AssertMore.EqualEventuallyAsync(2, async () => (await handle.DescribeAsync()).Info.NumActions);
 
-        // Add two more backfills and -2m will be deduped
+        // These ranges must not share a minute boundary. An action in both ranges gets the same
+        // workflow ID twice, and the server rejects the second start only while the first run is
+        // still open, so the count would change with the speed of the worker. Each range starts
+        // 1 second before a boundary because servers before 1.24 do not include the start time.
         await handle.BackfillAsync(new List<ScheduleBackfill>
         {
             new(
-                StartAt: now - TimeSpan.FromMinutes(4),
+                StartAt: now - TimeSpan.FromMinutes(4) - TimeSpan.FromSeconds(1),
                 EndAt: now - TimeSpan.FromMinutes(2),
                 Overlap: ScheduleOverlapPolicy.AllowAll),
             new(
-                StartAt: now - TimeSpan.FromMinutes(2),
+                StartAt: now - TimeSpan.FromMinutes(1) - TimeSpan.FromSeconds(1),
                 EndAt: now,
                 Overlap: ScheduleOverlapPolicy.AllowAll),
         });
-        // Servers < 1.24 this is 6, servers >= 1.24 this is 7
-        await AssertMore.EventuallyAsync(async () =>
-        {
-            var numActions = (await handle.DescribeAsync()).Info.NumActions;
-            Assert.True(numActions == 6 || numActions == 7, $"Invalid num actions: {numActions}");
-        });
+        // 2 actions from the first backfill, 3 from the range that ends 2 minutes before now, and
+        // 2 from the range that ends now
+        await AssertMore.EqualEventuallyAsync(7, async () => (await handle.DescribeAsync()).Info.NumActions);
     }
 
     [Fact]
