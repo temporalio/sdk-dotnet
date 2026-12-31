@@ -247,28 +247,32 @@ public static class TestUtils
         string expectedCurrentBuildId,
         string? expectedRampingBuildId = null)
     {
-        await AssertMore.EventuallyAsync(async () =>
-        {
-            var response = await client.WorkflowService.DescribeWorkerDeploymentAsync(
-                new()
-                {
-                    Namespace = client.Options.Namespace,
-                    DeploymentName = deploymentName,
-                });
-
-            var info = response.WorkerDeploymentInfo;
-            Assert.NotNull(info.RoutingConfig);
-            Assert.NotNull(info.RoutingConfig.CurrentDeploymentVersion);
-            Assert.Equal(expectedCurrentBuildId, info.RoutingConfig.CurrentDeploymentVersion.BuildId);
-            if (expectedRampingBuildId != null)
+        // Cloud can take several seconds longer than the default retry window to propagate a
+        // routing config change.
+        await AssertMore.EventuallyAsync(
+            async () =>
             {
-                Assert.NotNull(info.RoutingConfig.RampingDeploymentVersion);
-                Assert.Equal(expectedRampingBuildId, info.RoutingConfig.RampingDeploymentVersion.BuildId);
-            }
-            Assert.NotEqual(
-                Temporalio.Api.Enums.V1.RoutingConfigUpdateState.InProgress,
-                info.RoutingConfigUpdateState);
-        });
+                var response = await client.WorkflowService.DescribeWorkerDeploymentAsync(
+                    new()
+                    {
+                        Namespace = client.Options.Namespace,
+                        DeploymentName = deploymentName,
+                    });
+
+                var info = response.WorkerDeploymentInfo;
+                Assert.NotNull(info.RoutingConfig);
+                Assert.NotNull(info.RoutingConfig.CurrentDeploymentVersion);
+                Assert.Equal(expectedCurrentBuildId, info.RoutingConfig.CurrentDeploymentVersion.BuildId);
+                if (expectedRampingBuildId != null)
+                {
+                    Assert.NotNull(info.RoutingConfig.RampingDeploymentVersion);
+                    Assert.Equal(expectedRampingBuildId, info.RoutingConfig.RampingDeploymentVersion.BuildId);
+                }
+                Assert.NotEqual(
+                    Temporalio.Api.Enums.V1.RoutingConfigUpdateState.InProgress,
+                    info.RoutingConfigUpdateState);
+            },
+            iterations: 100);
     }
 
     public static async Task WaitForWorkflowRunningOnVersionAsync(
