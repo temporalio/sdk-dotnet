@@ -63,6 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-arm, macos-arm, windows-latest, windows-arm]
+        framework: [net10.0]
         include:
           - os: ubuntu-latest
             docsTarget: true
@@ -71,6 +72,15 @@ jobs:
           - os: macos-arm
             runsOn: macos-15
           - os: windows-arm
+            runsOn: windows-11-arm
+          # The SDK's net462 build has its own code paths and runtime behavior that the .NET Core
+          # tests never load. These legs run on their own so that a Windows run does not take as
+          # long as both test suites in sequence. An include entry that adds a leg gets no values
+          # from the entries above, so the windows-arm leg must repeat runsOn.
+          - os: windows-latest
+            framework: net472
+          - os: windows-arm
+            framework: net472
             runsOn: windows-11-arm
     runs-on: ${{ matrix.runsOn || matrix.os }}
     steps:
@@ -97,22 +107,9 @@ jobs:
       - name: Test
         shell: bash
         run: |
-          dotnet test --no-build --framework net10.0 \
+          dotnet test --no-build --framework ${{ matrix.framework }} \
             --logger "console;verbosity=minimal" \
             --logger "trx;LogFilePrefix=test-results" \
-            --results-directory tests/Temporalio.Tests/TestResults \
-            --blame-crash --blame-crash-dump-type mini \
-            --blame-hang-timeout 10m --blame-hang-dump-type full
-
-      # The SDK's net462 build has its own code paths and runtime behavior that the .NET Core
-      # tests above never load.
-      - name: Test .NET Framework
-        if: ${{ !cancelled() && startsWith(matrix.os, 'windows-') }}
-        shell: bash
-        run: |
-          dotnet test --no-build --framework net472 \
-            --logger "console;verbosity=minimal" \
-            --logger "trx;LogFilePrefix=test-results-netfx" \
             --results-directory tests/Temporalio.Tests/TestResults \
             --blame-crash --blame-crash-dump-type mini \
             --blame-hang-timeout 10m --blame-hang-dump-type full
@@ -127,7 +124,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-${{ matrix.os }}-${{ matrix.framework }}
           path: tests/Temporalio.Tests/TestResults/**/*.trx
           if-no-files-found: warn
           overwrite: true
@@ -138,7 +135,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-blame-${{ matrix.os }}
+          name: test-blame-${{ matrix.os }}-${{ matrix.framework }}
           path: |
             tests/Temporalio.Tests/TestResults/**/Sequence_*.xml
             !tests/Temporalio.Tests/TestResults/**/In/**
@@ -150,7 +147,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-dumps-${{ matrix.os }}
+          name: test-dumps-${{ matrix.os }}-${{ matrix.framework }}
           path: |
             tests/Temporalio.Tests/TestResults/**/*.dmp
             !tests/Temporalio.Tests/TestResults/**/In/**
@@ -165,7 +162,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ failure() }}
         with:
-          name: symbols-native-${{ matrix.os }}
+          name: symbols-native-${{ matrix.os }}-${{ matrix.framework }}
           if-no-files-found: error
           overwrite: true
           path: |
@@ -178,7 +175,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ failure() }}
         with:
-          name: symbols-managed-${{ matrix.os }}
+          name: symbols-managed-${{ matrix.os }}-${{ matrix.framework }}
           if-no-files-found: error
           overwrite: true
           path: |
