@@ -847,9 +847,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Activity cancellation can complete after worker shutdown begins, exposing a bridge finalization race.")]
     public async Task ExecuteWorkflowAsync_Cancel_ProperlyCanceled()
     {
         Task AssertProperlyCanceled(
@@ -1500,9 +1497,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task ExecuteWorkflowAsync_SearchAttributes_ProperlyUpserted()
     {
         await EnsureSearchAttributesPresentAsync();
@@ -1560,9 +1554,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task ExecuteWorkflowAsync_ChildWorkflowSearchAttributes_SetProperly()
     {
         await EnsureSearchAttributesPresentAsync();
@@ -1737,9 +1728,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task ExecuteWorkflowAsync_ContinueAsNewSearchAttributes_SetProperly()
     {
         await EnsureSearchAttributesPresentAsync();
@@ -2951,9 +2939,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Requires custom search attributes that the Cloud harness does not provision.")]
     public async Task ExecuteWorkflowAsync_PatchSearchAttribute_ReturnsProperly()
     {
         await EnsureSearchAttributesPresentAsync();
@@ -4176,72 +4161,77 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
                     (CustomMetricsWorkflow wf) => wf.RunAsync(),
                     new(id: $"workflow-{Guid.NewGuid()}", taskQueue: worker.Options.TaskQueue!));
 
-                // Get Prometheus dump
+                // Core records workflow metrics only after the server accepts the workflow task
+                // completion, and the client can see the result before that.
                 using var httpClient = new HttpClient();
-                var resp = await httpClient.GetAsync(new Uri($"http://{promAddr}/metrics"));
-                var body = await resp.Content.ReadAsStringAsync();
-                var bodyLines = body.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-                // Intentionally naive metric checker
-                void AssertMetricExists(
-                    string name,
-                    IEnumerable<KeyValuePair<string, string>> atLeastLabels,
-                    int value) => Assert.Contains(bodyLines, line =>
+                await AssertMore.EventuallyAsync(async () =>
                 {
-                    // Must have metric name
-                    if (!line.StartsWith(name + "{"))
+                    // Get Prometheus dump
+                    var resp = await httpClient.GetAsync(new Uri($"http://{promAddr}/metrics"));
+                    var body = await resp.Content.ReadAsStringAsync();
+                    var bodyLines = body.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                    // Intentionally naive metric checker
+                    void AssertMetricExists(
+                        string name,
+                        IEnumerable<KeyValuePair<string, string>> atLeastLabels,
+                        int value) => Assert.Contains(bodyLines, line =>
                     {
-                        return false;
-                    }
-                    // Must have labels (which we don't escape in this test)
-                    foreach (var pair in atLeastLabels)
-                    {
-                        if (!line.Contains($"{pair.Key}=\"{pair.Value}\""))
+                        // Must have metric name
+                        if (!line.StartsWith(name + "{"))
                         {
                             return false;
                         }
-                    }
-                    return line.EndsWith($" {value}");
+                        // Must have labels (which we don't escape in this test)
+                        foreach (var pair in atLeastLabels)
+                        {
+                            if (!line.Contains($"{pair.Key}=\"{pair.Value}\""))
+                            {
+                                return false;
+                            }
+                        }
+                        return line.EndsWith($" {value}");
+                    });
+                    void AssertMetricDescriptionExists(string name, string description) =>
+                        Assert.Contains($"# HELP {name} {description}", bodyLines);
+
+                    // Check some metrics are as we expect
+                    AssertMetricDescriptionExists("my_runtime_gauge", "my-runtime-description");
+                    AssertMetricExists(
+                        "my_runtime_gauge",
+                        new Dictionary<string, string>()
+                        {
+                            { "my_runtime_extra_tag", "true" },
+                            // Let's also check the global service name label
+                            { "service_name", "temporal-core-sdk" },
+                        },
+                        90);
+                    AssertMetricDescriptionExists(
+                        "my_workflow_histogram", "my-workflow-description");
+                    AssertMetricExists(
+                        "my_workflow_histogram_sum",
+                        new Dictionary<string, string>(),
+                        56);
+                    AssertMetricExists(
+                        "my_workflow_histogram_sum",
+                        new Dictionary<string, string>() { { "my_workflow_extra_tag", "1234" } },
+                        78);
+                    AssertMetricDescriptionExists(
+                        "my_activity_counter", "my-activity-description");
+                    AssertMetricExists(
+                        "my_activity_counter",
+                        new Dictionary<string, string>(),
+                        12);
+                    AssertMetricExists(
+                        "my_activity_counter",
+                        new Dictionary<string, string>() { { "my_activity_extra_tag", "12.34" } },
+                        34);
+
+                    // Also check a Temporal metric got its prefix
+                    AssertMetricExists(
+                        "foo_workflow_completed",
+                        new Dictionary<string, string>() { { "workflow_type", "CustomMetricsWorkflow" } },
+                        1);
                 });
-                void AssertMetricDescriptionExists(string name, string description) =>
-                    Assert.Contains($"# HELP {name} {description}", bodyLines);
-
-                // Check some metrics are as we expect
-                AssertMetricDescriptionExists("my_runtime_gauge", "my-runtime-description");
-                AssertMetricExists(
-                    "my_runtime_gauge",
-                    new Dictionary<string, string>()
-                    {
-                        { "my_runtime_extra_tag", "true" },
-                        // Let's also check the global service name label
-                        { "service_name", "temporal-core-sdk" },
-                    },
-                    90);
-                AssertMetricDescriptionExists(
-                    "my_workflow_histogram", "my-workflow-description");
-                AssertMetricExists(
-                    "my_workflow_histogram_sum",
-                    new Dictionary<string, string>(),
-                    56);
-                AssertMetricExists(
-                    "my_workflow_histogram_sum",
-                    new Dictionary<string, string>() { { "my_workflow_extra_tag", "1234" } },
-                    78);
-                AssertMetricDescriptionExists(
-                    "my_activity_counter", "my-activity-description");
-                AssertMetricExists(
-                    "my_activity_counter",
-                    new Dictionary<string, string>(),
-                    12);
-                AssertMetricExists(
-                    "my_activity_counter",
-                    new Dictionary<string, string>() { { "my_activity_extra_tag", "12.34" } },
-                    34);
-
-                // Also check a Temporal metric got its prefix
-                AssertMetricExists(
-                    "foo_workflow_completed",
-                    new Dictionary<string, string>() { { "workflow_type", "CustomMetricsWorkflow" } },
-                    1);
             },
             new TemporalWorkerOptions().AddActivity(CustomMetricsActivities.DoActivity),
             client);
@@ -6055,9 +6045,6 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Leaves background workers with in-flight activities during shutdown, exposing a bridge finalization race.")]
     public async Task ExecuteWorkflowAsync_StdlibSemaphore_NonAsyncDeadlocks()
     {
         async Task AssertDeadlocks(Expression<Func<StdlibSemaphoreWorkflow, Task>> updateExpr)
