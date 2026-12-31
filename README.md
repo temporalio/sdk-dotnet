@@ -167,6 +167,9 @@ The following environment variables can be set to override the environment:
 * `TEMPORAL_TEST_CLIENT_CERT` - Optional, must be present if below is
 * `TEMPORAL_TEST_CLIENT_KEY` - Optional, must be present if above is
 
+For instructions about how to write and fix tests, see
+[tests/Temporalio.Tests/README.md](tests/Temporalio.Tests/README.md).
+
 ### Regenerating code
 
 Every generator is a [mise](https://mise.jdx.dev/) task. The .NET tools they need are pinned in
