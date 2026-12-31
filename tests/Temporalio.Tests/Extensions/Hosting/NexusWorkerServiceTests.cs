@@ -7,7 +7,6 @@ using Temporalio.Extensions.Hosting;
 using Temporalio.Nexus;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Extensions.Hosting;
 

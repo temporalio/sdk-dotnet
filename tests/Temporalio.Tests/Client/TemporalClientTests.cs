@@ -8,7 +8,6 @@ using System.Text;
 using Temporalio.Client;
 using Temporalio.Runtime;
 using Xunit;
-using Xunit.Abstractions;
 
 public class TemporalClientTests : WorkflowEnvironmentTestBase
 {

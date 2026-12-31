@@ -2,7 +2,6 @@ namespace Temporalio.Tests;
 
 using System.Reflection;
 using Xunit;
-using Xunit.Sdk;
 
 public class CloudTestExclusionTests
 {
@@ -26,8 +25,8 @@ public class CloudTestExclusionTests
                 ["CloudTest"] = "Excluded",
                 ["CloudTestExclusionReason"] = expectedReasonName,
             },
-            new CloudTestExclusionDiscoverer().
-                GetTraits(GetAttributeInfo(methodName)).
+            GetAttribute(methodName).
+                GetTraits().
                 ToDictionary(pair => pair.Key, pair => pair.Value));
     }
 
@@ -35,45 +34,42 @@ public class CloudTestExclusionTests
     public void GetTraits_UnknownReason_Throws()
     {
         Assert.Throws<InvalidOperationException>(() =>
-            new CloudTestExclusionDiscoverer().
-                GetTraits(GetAttributeInfo(nameof(UnknownReason))).
-                ToList());
+            GetAttribute(nameof(UnknownReason)).GetTraits());
     }
 
-    private static ReflectionAttributeInfo GetAttributeInfo(string methodName)
+    private static CloudTestExclusionAttribute GetAttribute(string methodName)
     {
         var method = typeof(CloudTestExclusionTests).GetMethod(
             methodName,
             BindingFlags.Instance | BindingFlags.NonPublic) ??
             throw new InvalidOperationException($"Missing test method {methodName}");
-        return new(method.CustomAttributes.Single(
-            attr => attr.AttributeType == typeof(CloudTestExclusionAttribute)));
+        return method.GetCustomAttribute<CloudTestExclusionAttribute>()!;
     }
 
     [CloudTestExclusion(
         CloudTestExclusionReason.RequiresCloudProvisioning,
-        "Provides attribute metadata for the discoverer test.")]
+        "Provides attribute metadata for the trait test.")]
     private void RequiresCloudProvisioning()
     {
     }
 
     [CloudTestExclusion(
         CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Provides attribute metadata for the discoverer test.")]
+        "Provides attribute metadata for the trait test.")]
     private void NeedsCloudAdaptation()
     {
     }
 
     [CloudTestExclusion(
         CloudTestExclusionReason.RequiresLocalServer,
-        "Provides attribute metadata for the discoverer test.")]
+        "Provides attribute metadata for the trait test.")]
     private void RequiresLocalServer()
     {
     }
 
     [CloudTestExclusion(
         (CloudTestExclusionReason)int.MaxValue,
-        "Provides attribute metadata for the discoverer test.")]
+        "Provides attribute metadata for the trait test.")]
     private void UnknownReason()
     {
     }

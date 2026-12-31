@@ -7,7 +7,7 @@ using Temporalio.Tests.Converters;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
+using Xunit.Sdk;
 
 public class WorkflowHandleTests : WorkflowEnvironmentTestBase
 {
@@ -140,10 +140,10 @@ public class WorkflowHandleTests : WorkflowEnvironmentTestBase
         Assert.Equal(Exceptions.RpcException.StatusCode.NotFound, err.Code);
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task GetResultAsync_Timeout_Throws()
     {
-        throw new SkipException(
+        throw SkipException.ForSkip(
             "Bug in server on respecting deadline: https://github.com/temporalio/temporal/issues/8970");
 #pragma warning disable CS0162 // Skipping because the above
         var arg = new KSWorkflowParams(new KSAction(Sleep: new(Millis: 50000)));

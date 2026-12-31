@@ -2,7 +2,6 @@ namespace Temporalio.Tests;
 
 using System.Reflection;
 using Xunit;
-using Xunit.Abstractions;
 
 public class GeneralTests : TestBase
 {

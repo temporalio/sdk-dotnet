@@ -12,7 +12,6 @@ using Temporalio.Extensions.Hosting;
 using Temporalio.Worker.Interceptors;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class ActivityScopeTests : WorkflowEnvironmentTestBase
 {

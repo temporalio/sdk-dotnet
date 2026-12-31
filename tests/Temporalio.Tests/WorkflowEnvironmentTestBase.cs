@@ -6,7 +6,6 @@ using Temporalio.Client;
 using Temporalio.Common;
 using Temporalio.Runtime;
 using Xunit;
-using Xunit.Abstractions;
 
 [Collection("Environment")]
 public abstract class WorkflowEnvironmentTestBase : TestBase

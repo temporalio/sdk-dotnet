@@ -3,7 +3,6 @@ namespace Temporalio.Tests.Extensions.Aws.SecretsManager;
 using Temporalio.Client;
 using Temporalio.Extensions.Aws.SecretsManager;
 using Xunit;
-using Xunit.Abstractions;
 using static Temporalio.Tests.Extensions.Aws.SecretsManager.SecretsManagerExtensionTests;
 using static Temporalio.Tests.Extensions.Aws.SecretsManager.TestHelpers;
 

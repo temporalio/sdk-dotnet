@@ -3,7 +3,6 @@ namespace Temporalio.Tests.Client;
 using Temporalio.Client;
 using Temporalio.Converters;
 using Xunit;
-using Xunit.Abstractions;
 
 public class PayloadCacheClientOptionsTests : TestBase
 {

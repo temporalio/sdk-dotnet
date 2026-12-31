@@ -11,7 +11,6 @@ using Temporalio.Converters;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 // A failing driver makes every store and retrieve throw, so the worker must report the failure as a
 // retryable task failure with the external storage cause rather than failing the execution.

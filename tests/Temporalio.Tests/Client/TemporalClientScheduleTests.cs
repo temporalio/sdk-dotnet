@@ -8,7 +8,6 @@ using Temporalio.Common;
 using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Xunit;
-using Xunit.Abstractions;
 
 public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLifetime
 {
@@ -19,31 +18,41 @@ public class TemporalClientScheduleTests : WorkflowEnvironmentTestBase, IAsyncLi
     {
     }
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
     // Deleting in teardown rather than at the end of each test ensures a failed assertion
     // cannot leak a schedule into the shared namespace.
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        // Keep going after a failed delete so one failure does not leak the remaining schedules,
-        // then rethrow so the cleanup failure is not hidden.
-        var errors = new List<Exception>();
-        foreach (var handle in createdSchedules)
+        try
         {
-            try
+            // Keep going after a failed delete so one failure does not leak the remaining
+            // schedules, then rethrow so the cleanup failure is not hidden.
+            var errors = new List<Exception>();
+            foreach (var handle in createdSchedules)
             {
-                await handle.DeleteAsync();
-            }
+                try
+                {
+                    await handle.DeleteAsync();
+                }
 #pragma warning disable CA1031 // Rethrown below in an AggregateException
-            catch (Exception e)
+                catch (Exception e)
 #pragma warning restore CA1031
+                {
+                    errors.Add(e);
+                }
+            }
+            if (errors.Count > 0)
             {
-                errors.Add(e);
+                throw new AggregateException(errors);
             }
         }
-        if (errors.Count > 0)
+        finally
         {
-            throw new AggregateException(errors);
+            // xUnit calls only DisposeAsync when a test class has both, so the base class's
+            // Dispose must be invoked here.
+            Dispose();
+            GC.SuppressFinalize(this);
         }
     }
 

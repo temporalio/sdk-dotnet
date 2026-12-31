@@ -1,6 +1,5 @@
 using Temporalio.Common.EnvConfig;
 using Xunit;
-using Xunit.Abstractions;
 using BridgeByteArrayRef = Temporalio.Bridge.ByteArrayRef;
 using BridgeEnvConfig = Temporalio.Bridge.EnvConfig;
 using BridgeScope = Temporalio.Bridge.Scope;

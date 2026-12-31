@@ -54,10 +54,8 @@ updates:
         applies-to: security-updates
         patterns:
           - "OpenTelemetry*"
-      # Xunit.SkippableFact is third-party and intentionally not part of this group.
       xunit:
         applies-to: security-updates
         patterns:
-          - "xunit"
-          - "xunit.console"
           - "xunit.runner.visualstudio"
+          - "xunit.v3.mtp-off"

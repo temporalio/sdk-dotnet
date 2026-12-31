@@ -6,7 +6,6 @@ using Temporalio.Api.Common.V1;
 using Temporalio.Api.Failure.V1;
 using Temporalio.Converters;
 using Xunit;
-using Xunit.Abstractions;
 
 public class PayloadCodecTests : TestBase
 {

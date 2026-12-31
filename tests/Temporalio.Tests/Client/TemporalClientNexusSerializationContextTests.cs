@@ -11,7 +11,6 @@ using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Temporalio.Worker;
 using Xunit;
-using Xunit.Abstractions;
 
 /// <summary>
 /// Coverage that the standalone Nexus client scopes its data converter to the endpoint, service and

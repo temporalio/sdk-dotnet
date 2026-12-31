@@ -1,11 +1,8 @@
 namespace Temporalio.Tests;
 
-using Xunit.Sdk;
+using Xunit.v3;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false)]
-[TraitDiscoverer(
-    "Temporalio.Tests.CloudTestExclusionDiscoverer",
-    "Temporalio.Tests")]
 public sealed class CloudTestExclusionAttribute : Attribute, ITraitAttribute
 {
     public CloudTestExclusionAttribute(CloudTestExclusionReason reason, string note)
@@ -17,4 +14,17 @@ public sealed class CloudTestExclusionAttribute : Attribute, ITraitAttribute
     public CloudTestExclusionReason Reason { get; }
 
     public string Note { get; }
+
+    public IReadOnlyCollection<KeyValuePair<string, string>> GetTraits()
+    {
+        if (!Enum.IsDefined(typeof(CloudTestExclusionReason), Reason))
+        {
+            throw new InvalidOperationException($"Unknown exclusion reason: {Reason}");
+        }
+        return new KeyValuePair<string, string>[]
+        {
+            new("CloudTest", "Excluded"),
+            new("CloudTestExclusionReason", Reason.ToString()),
+        };
+    }
 }

@@ -11,7 +11,6 @@ using Temporalio.Api.Common.V1;
 using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Xunit;
-using Xunit.Abstractions;
 
 public class ExternalStoragePayloadCacheTests : TestBase
 {

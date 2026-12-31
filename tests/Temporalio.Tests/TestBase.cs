@@ -2,7 +2,7 @@ namespace Temporalio.Tests;
 
 using System;
 using Microsoft.Extensions.Logging;
-using Xunit.Abstractions;
+using Xunit;
 
 public abstract class TestBase : IDisposable
 {

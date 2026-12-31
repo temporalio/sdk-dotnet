@@ -12,7 +12,6 @@ using Temporalio.Bridge.Api.WorkflowActivation;
 using Temporalio.Bridge.Api.WorkflowCompletion;
 using Temporalio.Worker;
 using Xunit;
-using Xunit.Abstractions;
 
 public class PayloadVisitorsTests : TestBase
 {

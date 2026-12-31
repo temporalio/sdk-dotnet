@@ -4,7 +4,6 @@ using Temporalio.Extensions.WorkflowStreams;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class WorkflowStreamTests : WorkflowEnvironmentTestBase
 {

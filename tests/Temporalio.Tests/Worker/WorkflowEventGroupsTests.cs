@@ -18,7 +18,6 @@ using Temporalio.Exceptions;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class WorkflowEventGroupsTests : WorkflowEnvironmentTestBase
 {

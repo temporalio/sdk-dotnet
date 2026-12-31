@@ -6,7 +6,6 @@ using Temporalio.Runtime;
 using Temporalio.Tests.Converters;
 using Temporalio.Worker;
 using Temporalio.Workflows;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Common;
 

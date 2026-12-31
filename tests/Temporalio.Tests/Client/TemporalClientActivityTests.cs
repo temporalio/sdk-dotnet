@@ -10,7 +10,6 @@ using Temporalio.Client.Interceptors;
 using Temporalio.Exceptions;
 using Temporalio.Worker;
 using Xunit;
-using Xunit.Abstractions;
 
 public class TemporalClientActivityTests : WorkflowEnvironmentTestBase
 {

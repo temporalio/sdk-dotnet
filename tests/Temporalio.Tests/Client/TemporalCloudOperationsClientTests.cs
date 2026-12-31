@@ -1,6 +1,6 @@
 using Temporalio.Client;
 using Xunit;
-using Xunit.Abstractions;
+using Xunit.Sdk;
 
 namespace Temporalio.Tests.Client;
 
@@ -11,12 +11,12 @@ public class TemporalCloudOperationsClientTests : TestBase
     {
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task ConnectAsync_SimpleCall_Succeeds()
     {
         var client = await TemporalCloudOperationsClient.ConnectAsync(
             new(Environment.GetEnvironmentVariable("TEMPORAL_CLIENT_CLOUD_API_KEY") ??
-                throw new SkipException("No cloud API key"))
+                throw SkipException.ForSkip("No cloud API key"))
             {
                 Version = Environment.GetEnvironmentVariable("TEMPORAL_CLIENT_CLOUD_API_VERSION"),
             });

@@ -7,7 +7,6 @@ using Temporalio.Api.Sdk.V1;
 using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Xunit;
-using Xunit.Abstractions;
 
 public class ExternalStorageReferencesTests : TestBase
 {

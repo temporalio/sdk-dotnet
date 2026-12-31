@@ -4,7 +4,6 @@ using Temporalio.Exceptions;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Worker;
 

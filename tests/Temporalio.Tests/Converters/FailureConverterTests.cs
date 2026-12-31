@@ -5,7 +5,6 @@ using Temporalio.Api.Enums.V1;
 using Temporalio.Converters;
 using Temporalio.Exceptions;
 using Xunit;
-using Xunit.Abstractions;
 
 public class FailureConverterTests : TestBase
 {

@@ -1,6 +1,7 @@
 namespace Temporalio.Tests.Testing;
 
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Temporalio.Activities;
 using Temporalio.Api.Enums.V1;
@@ -11,7 +12,6 @@ using Temporalio.Testing;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 [CloudTestExclusion(
     CloudTestExclusionReason.RequiresLocalServer,
@@ -21,7 +21,10 @@ public class WorkflowEnvironmentTests : TestBase
     // Time-skipping test server only runs on x86/x64
     public sealed class OnlyIntelFactAttribute : FactAttribute
     {
-        public OnlyIntelFactAttribute()
+        public OnlyIntelFactAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1)
+            : base(sourceFilePath, sourceLineNumber)
         {
             if (RuntimeInformation.ProcessArchitecture != Architecture.X86 &&
                 RuntimeInformation.ProcessArchitecture != Architecture.X64)

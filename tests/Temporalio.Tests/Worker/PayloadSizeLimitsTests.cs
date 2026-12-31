@@ -11,7 +11,6 @@ using Temporalio.Testing;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 // Payload/memo size-limit enforcement lives in sdk-core. These tests only assert that the .NET
 // plumbing reaches core: an oversized worker completion is failed proactively (with a forwarded

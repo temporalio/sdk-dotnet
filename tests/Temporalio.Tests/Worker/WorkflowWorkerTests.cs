@@ -25,7 +25,7 @@ using Temporalio.Worker;
 using Temporalio.Worker.Tuning;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
+using Xunit.Sdk;
 using Failure = Temporalio.Api.Failure.V1.Failure;
 
 public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
@@ -6412,14 +6412,14 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
             new TemporalWorkerOptions().AddAllActivities(acts));
     }
 
-    [SkippableTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task ExecuteWorkflowAsync_Semaphore_Cancellation(bool useWorkflowCancellation)
     {
         if (useWorkflowCancellation)
         {
-            throw new SkipException(
+            throw SkipException.ForSkip(
                 "Unable to cancel workflow for this test: https://github.com/temporalio/sdk-rust/issues/772");
         }
         // This tests that cancellation works. We will make a semaphore with 1 allowed and submit 2

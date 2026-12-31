@@ -1,7 +1,6 @@
 #pragma warning disable CS0618 // Testing obsolete APIs
 using Temporalio.Client;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Temporalio.Tests.Client;
 
@@ -12,10 +11,10 @@ public class TemporalClientTaskQueueTests : WorkflowEnvironmentTestBase
     {
     }
 
-    [SkippableFact]
+    [Fact]
     public async Task BasicSeriesOfUpdates_Succeeds()
     {
-        Skip.IfNot(await ServerSupportsWorkerVersioning());
+        Assert.SkipUnless(await ServerSupportsWorkerVersioning(), "Server does not support worker versioning");
         var taskQueue = Guid.NewGuid().ToString();
 
         await Client.UpdateWorkerBuildIdCompatibilityAsync(taskQueue, new BuildIdOp.AddNewDefault("1.0"));

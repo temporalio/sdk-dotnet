@@ -6,7 +6,6 @@ using Google.Protobuf;
 using Temporalio.Api.Common.V1;
 using Temporalio.Converters;
 using Xunit;
-using Xunit.Abstractions;
 
 public class PayloadExtensionsTests : TestBase
 {

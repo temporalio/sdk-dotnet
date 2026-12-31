@@ -9,7 +9,6 @@ using Temporalio.Runtime;
 using Temporalio.Worker;
 using Temporalio.Workflows;
 using Xunit;
-using Xunit.Abstractions;
 
 public class CustomMetricMeterTests : WorkflowEnvironmentTestBase
 {
