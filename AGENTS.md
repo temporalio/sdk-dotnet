@@ -141,6 +141,8 @@ Reviewers will look for:
   - `src/Temporalio.Extensions.DiagnosticSource/` – `System.Diagnostics.Metrics` support
   - `src/Temporalio.Extensions.Hosting/` – dependency injection and generic-host Worker support
   - `src/Temporalio.Extensions.OpenTelemetry/` – OpenTelemetry tracing support
+  - `src/Temporalio.NativeBridge/` – runs cargo on the `Bridge/Cargo.toml` workspace; the native
+    library goes to the output of every project that references it, directly or not
 - `tests/` – test projects.
   - `tests/Temporalio.Tests/` – the main test suite (unit + integration)
   - `tests/Temporalio.SimpleBench/`, `tests/Temporalio.SmokeTest*/` – benchmarks and smoke tests

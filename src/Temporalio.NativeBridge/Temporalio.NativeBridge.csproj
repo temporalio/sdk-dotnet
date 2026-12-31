@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+
+  <PropertyGroup>
+    <CargoWorkspace>$(MSBuildThisFileDirectory)../Temporalio/Bridge/</CargoWorkspace>
+    <IsPackable>false</IsPackable>
+    <!-- Nothing is compiled, but a ProjectReference needs a target framework that each target
+         framework of the referencing project accepts. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <CargoProfile>release-lto</CargoProfile>
+    <CargoProfileDirectory>release-lto</CargoProfileDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <CargoProfile>dev</CargoProfile>
+    <!-- Cargo writes the dev profile to target/debug, not target/dev. -->
+    <CargoProfileDirectory>debug</CargoProfileDirectory>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <BridgeLibraryFile>temporalio_sdk_core_c_bridge.dll</BridgeLibraryFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <BridgeLibraryFile>libtemporalio_sdk_core_c_bridge.so</BridgeLibraryFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BridgeLibraryFile>libtemporalio_sdk_core_c_bridge.dylib</BridgeLibraryFile>
+  </PropertyGroup>
+
+  <!-- A build that sets BridgeLibraryRoot packs libraries that were built elsewhere, so it has
+       nothing to build or copy here. -->
+  <ItemGroup Condition="'$(BridgeLibraryRoot)' == ''">
+    <!-- Content flows to the output of every project that references this one, directly or
+         through another project. -->
+    <Content Include="$(CargoWorkspace)target/$(CargoProfileDirectory)/$(BridgeLibraryFile)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>$(BridgeLibraryFile)</Link>
+      <PublishState>Included</PublishState>
+    </Content>
+  </ItemGroup>
+
+  <!-- BeforeBuild runs before the build copies the library to the output directory. -->
+  <Target Name="CargoBuild" BeforeTargets="BeforeBuild" Condition="'$(BridgeLibraryRoot)' == ''">
+    <Exec Command="cargo build --locked --profile $(CargoProfile)" WorkingDirectory="$(CargoWorkspace)" />
+  </Target>
+
+  <ItemGroup>
+    <BridgeRuntime Include="linux-arm64;linux-musl-arm64;linux-musl-x64;linux-x64" LibraryFile="libtemporalio_sdk_core_c_bridge.so" />
+    <BridgeRuntime Include="osx-arm64;osx-x64" LibraryFile="libtemporalio_sdk_core_c_bridge.dylib" />
+    <BridgeRuntime Include="win-arm64;win-x64" LibraryFile="temporalio_sdk_core_c_bridge.dll" />
+  </ItemGroup>
+
+  <!-- Returns the library of every runtime under BridgeLibraryRoot, with its RuntimeIdentifier.
+       The release workflow downloads each runtime's library artifact, named <runtime>-bridge, to
+       BridgeLibraryRoot. -->
+  <Target Name="GetBridgeRuntimeLibraries" Returns="@(BridgeRuntimeLibrary)">
+    <ItemGroup>
+      <BridgeRuntimeLibrary Include="$(BridgeLibraryRoot)/%(BridgeRuntime.Identity)-bridge/%(BridgeRuntime.LibraryFile)" RuntimeIdentifier="%(BridgeRuntime.Identity)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
