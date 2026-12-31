@@ -87,9 +87,6 @@ public class ActivityScopeTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "The host-created client omits Cloud TLS and authentication options.")]
     public async Task ActivityScope_CustomInstance_IsAccessible()
     {
         // Create the host
@@ -100,7 +97,11 @@ public class ActivityScopeTests : WorkflowEnvironmentTestBase
             // Configure a client
             services.AddTemporalClient(
                 clientTargetHost: Client.Connection.Options.TargetHost,
-                clientNamespace: Client.Options.Namespace);
+                clientNamespace: Client.Options.Namespace).Configure(options =>
+                {
+                    options.Tls = Client.Connection.Options.Tls;
+                    options.ApiKey = Client.Connection.Options.ApiKey;
+                });
 
             // Add the rest of the services
             services.

@@ -401,9 +401,6 @@ public class TemporalClientActivityTests : WorkflowEnvironmentTestBase
     }
 
     [Fact]
-    [CloudTestExclusion(
-        CloudTestExclusionReason.NeedsCloudAdaptation,
-        "Cloud visibility may return a next-page token that resolves to an empty final page.")]
     public async Task ListActivitiesAsync_SimpleList_IsAccurate()
     {
         await ExecuteActivityWorkerAsync(SimpleActivityAsync, async taskQueue =>
@@ -462,7 +459,14 @@ public class TemporalClientActivityTests : WorkflowEnvironmentTestBase
                 var thirdPage = await Client.ListActivitiesPaginatedAsync(
                     $"TaskQueue = '{taskQueue}'", secondPage.NextPageToken, options);
                 Assert.Single(thirdPage.Activities);
-                Assert.Null(thirdPage.NextPageToken);
+                // Cloud can return a token for a partial last page that leads to an empty page.
+                if (thirdPage.NextPageToken != null)
+                {
+                    var emptyPage = await Client.ListActivitiesPaginatedAsync(
+                        $"TaskQueue = '{taskQueue}'", thirdPage.NextPageToken, options);
+                    Assert.Empty(emptyPage.Activities);
+                    Assert.Null(emptyPage.NextPageToken);
+                }
             });
         });
     }

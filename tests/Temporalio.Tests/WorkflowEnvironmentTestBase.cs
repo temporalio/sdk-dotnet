@@ -2,7 +2,6 @@ using Temporalio.Exceptions;
 
 namespace Temporalio.Tests;
 
-using Temporalio.Api.Enums.V1;
 using Temporalio.Client;
 using Temporalio.Common;
 using Temporalio.Runtime;
@@ -42,6 +41,12 @@ public abstract class WorkflowEnvironmentTestBase : TestBase
         Client = new TemporalClient(env.Client.Connection, newOptions);
     }
 
+    internal static IReadOnlyCollection<SearchAttributeKey> CustomSearchAttributes =>
+        new SearchAttributeKey[]
+        {
+            AttrBool, AttrDateTime, AttrDouble, AttrKeyword, AttrKeywordList, AttrLong, AttrText,
+        };
+
     protected WorkflowEnvironment Env { get; private init; }
 
     protected ITemporalClient Client { get; private init; }
@@ -77,32 +82,34 @@ public abstract class WorkflowEnvironmentTestBase : TestBase
 
     protected async Task EnsureSearchAttributesPresentAsync()
     {
-        // Only add search attributes if not present
-        var resp = await Client.OperatorService.ListSearchAttributesAsync(
-            new() { Namespace = Client.Options.Namespace });
-        if (resp.CustomAttributes.ContainsKey(AttrBool.Name))
+        try
         {
+            // Only add search attributes if not present
+            var resp = await Client.OperatorService.ListSearchAttributesAsync(
+                new() { Namespace = Client.Options.Namespace });
+            if (resp.CustomAttributes.ContainsKey(AttrBool.Name))
+            {
+                return;
+            }
+            await Client.OperatorService.AddSearchAttributesAsync(new()
+            {
+                Namespace = Client.Options.Namespace,
+                SearchAttributes = { CustomSearchAttributes.ToDictionary(key => key.Name, key => key.ValueType) },
+            });
+        }
+        catch (RpcException e) when (e.Code == RpcException.StatusCode.PermissionDenied ||
+                                     e.Code == RpcException.StatusCode.Unimplemented)
+        {
+            // Cloud refuses OperatorService calls, so the Cloud CI harness adds these search
+            // attributes when it creates the namespace. A namespace from somewhere else can lack
+            // them, and then a test that upserts a missing attribute hangs while its workflow task
+            // fails and retries. This visibility query fails immediately on an undefined attribute.
+            await Client.CountWorkflowsAsync(string.Join(
+                " AND ", CustomSearchAttributes.Select(key => $"{key.Name} IS NULL")));
             return;
         }
-        await Client.OperatorService.AddSearchAttributesAsync(new()
-        {
-            Namespace = Client.Options.Namespace,
-            SearchAttributes =
-            {
-                new Dictionary<string, IndexedValueType>
-                {
-                    [AttrBool.Name] = AttrBool.ValueType,
-                    [AttrDateTime.Name] = AttrDateTime.ValueType,
-                    [AttrDouble.Name] = AttrDouble.ValueType,
-                    [AttrKeyword.Name] = AttrKeyword.ValueType,
-                    [AttrKeywordList.Name] = AttrKeywordList.ValueType,
-                    [AttrLong.Name] = AttrLong.ValueType,
-                    [AttrText.Name] = AttrText.ValueType,
-                },
-            },
-        });
-        resp = await Client.OperatorService.ListSearchAttributesAsync(
+        var listResp = await Client.OperatorService.ListSearchAttributesAsync(
             new() { Namespace = Client.Options.Namespace });
-        Assert.Contains(AttrBool.Name, resp.CustomAttributes.Keys);
+        Assert.Contains(AttrBool.Name, listResp.CustomAttributes.Keys);
     }
 }
