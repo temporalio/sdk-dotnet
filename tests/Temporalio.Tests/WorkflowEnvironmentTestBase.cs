@@ -102,7 +102,11 @@ public abstract class WorkflowEnvironmentTestBase : TestBase
                                      e.Code == RpcException.StatusCode.Unimplemented)
         {
             // Cloud refuses OperatorService calls, so the Cloud CI harness adds these search
-            // attributes when it creates the namespace.
+            // attributes when it creates the namespace. A namespace from somewhere else can lack
+            // them, and then a test that upserts a missing attribute hangs while its workflow task
+            // fails and retries. This visibility query fails immediately on an undefined attribute.
+            await Client.CountWorkflowsAsync(string.Join(
+                " AND ", CustomSearchAttributes.Select(key => $"{key.Name} IS NULL")));
             return;
         }
         var listResp = await Client.OperatorService.ListSearchAttributesAsync(
