@@ -8851,6 +8851,9 @@ public class WorkflowWorkerTests : WorkflowEnvironmentTestBase
                 // Disable sticky to avoid penalty when stopping worker
                 MaxCachedWorkflows = 0,
             }.AddAllActivities(acts));
+        await AssertMore.HasEventEventuallyAsync(
+            parentHandle!,
+            evt => evt.ChildWorkflowExecutionStartedEventAttributes != null);
         // Run child workflow to completion
         await ExecuteWorkerAsync<StartCompleteSameTaskChildWorkflow>(
             async worker =>
